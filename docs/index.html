@@ -241,7 +241,7 @@
         <button type="button" data-view="agreement">用户协议</button>
         <button type="button" data-view="disclaimer">免责声明</button>
       </nav>
-      <button type="button" class="dl" onclick="location.href='https://github.com/fanhongtao165-bilitube/BiliTube/releases/download/v7.5/BiliTube.apk'">下载 App</button>
+      <button type="button" class="dl" data-download>下载 App</button>
     </div>
   </header>
 
@@ -252,7 +252,7 @@
       <h1>熟悉的 B 站，<br /><span class="grad">YouTube 的样子</span></h1>
       <p class="tagline">BiliTube 是一款 YouTube 风格的 Bilibili 第三方客户端——液态玻璃界面、完整弹幕、横屏全屏，轻得只有 87KB。</p>
       <div class="cta">
-        <a class="btn-download" href="#" onclick="location.href='https://github.com/fanhongtao165-bilitube/BiliTube/releases/download/v7.5/BiliTube.apk'">
+        <a class="btn-download" href="#" data-download>
           <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
           <span>下载 Android 版<small>APK v7.5 · 约 87KB · Android 7.0+</small></span>
         </a>
@@ -349,7 +349,7 @@
       <div class="glass-card" style="text-align:center;padding:clamp(34px,6vw,56px)">
         <h2 style="margin:0 0 10px;font-size:clamp(26px,4.6vw,36px);font-weight:850;letter-spacing:-.02em">87KB，装下整个 B 站</h2>
         <p style="color:var(--ink-2);max-width:520px;margin:0 auto 28px">没有开屏广告，没有臃肿的后台。下载安装，登录你的账号，开始刷。</p>
-        <a class="btn-download" href="#" onclick="location.href='https://github.com/fanhongtao165-bilitube/BiliTube/releases/download/v7.5/BiliTube.apk'">
+        <a class="btn-download" href="#" data-download>
           <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
           <span>下载 BiliTube<small>Android APK v7.5 · Android 7.0+</small></span>
         </a>
@@ -484,7 +484,7 @@
         <div class="foot-links">
           <div>
             <h4>产品</h4>
-            <button type="button" onclick="location.href='https://github.com/fanhongtao165-bilitube/BiliTube/releases/download/v7.5/BiliTube.apk'">下载 Android 版</button>
+            <button type="button" data-download>下载 Android 版</button>
             <button type="button" data-view="home" data-anchor="features">功能介绍</button>
           </div>
           <div>
@@ -539,10 +539,11 @@
     });
   });
 
-  document.querySelectorAll('[onclick="location.href='https://github.com/fanhongtao165-bilitube/BiliTube/releases/download/v7.5/BiliTube.apk'"]').forEach(function(el){
+  document.querySelectorAll('[data-download]').forEach(function(el){
     el.addEventListener('click', function(e){
       e.preventDefault();
       showToast('正在跳转下载…');
+      location.href = 'https://github.com/fanhongtao165-bilitube/BiliTube/releases/download/v7.5/BiliTube.apk';
     });
   });
 
