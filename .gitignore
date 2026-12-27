@@ -1,0 +1,6 @@
+*.keystore
+.bilitube_cookies.json
+android/build/
+__pycache__/
+*.log
+*.idsig
