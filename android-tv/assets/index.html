@@ -1,0 +1,3561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><!-- hdslb CDN rejects foreign referers -->
+<title>BiliTube</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%23ff0033'/><path d='M10 8l6 4-6 4z' fill='white'/></svg>">
+<style>
+:root{
+  --bg:#0f0f0f; --bg2:#212121; --chip:#272727; --chip-hover:#3d3d3d;
+  --text:#f1f1f1; --text2:#aaa; --border:#303030; --search-bg:#121212;
+  --btn:#272727; --btn-hover:#3d3d3d; --accent:#3ea6ff;
+}
+body.light{
+  --bg:#fff; --bg2:#fff; --chip:#f2f2f2; --chip-hover:#e5e5e5;
+  --text:#0f0f0f; --text2:#606060; --border:#ccc; --search-bg:#fff;
+  --btn:#f2f2f2; --btn-hover:#e5e5e5; --accent:#065fd4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Roboto,Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+img{background:var(--chip)}
+::-webkit-scrollbar{width:12px}::-webkit-scrollbar-thumb{background:#4d4d4d;border-radius:6px;border:3px solid var(--bg)}
+
+/* ---------- header ---------- */
+header{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 16px;background:var(--bg);z-index:100;gap:16px}
+.h-left,.h-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+.icon-btn:hover{background:var(--chip)}
+.icon-btn svg{width:24px;height:24px;fill:var(--text)}
+.logo{display:flex;align-items:center;gap:4px;padding:0 8px;user-select:none}
+.logo .play{width:30px;height:21px;background:#ff0033;border-radius:5px;display:flex;align-items:center;justify-content:center}
+.logo .play svg{width:12px;height:12px;fill:#fff;margin-left:2px}
+.logo .word{font-size:19px;font-weight:700;letter-spacing:-1.2px}
+.logo sup{font-size:10px;color:var(--text2);font-weight:400;letter-spacing:0;margin-left:2px;align-self:flex-start;margin-top:2px}
+.h-center{flex:1;display:flex;align-items:center;justify-content:center;max-width:732px}
+.searchbox{flex:1;display:flex;height:40px}
+.searchbox input{flex:1;min-width:0;background:var(--search-bg);border:1px solid var(--border);
+  border-right:none;border-radius:40px 0 0 40px;padding:0 16px;font-size:16px;color:var(--text);outline:none}
+.searchbox input:focus{border-color:#1c62b9}
+.searchbox input::placeholder{color:#888}
+.search-btn{width:64px;background:var(--chip);border:1px solid var(--border);border-radius:0 40px 40px 0;
+  display:flex;align-items:center;justify-content:center}
+.search-btn:hover{background:var(--chip-hover)}
+.search-btn svg{width:24px;height:24px;fill:var(--text)}
+.mic{margin-left:12px;background:var(--chip)}
+.create-btn{display:flex;align-items:center;gap:6px;background:var(--chip);height:36px;
+  padding:0 14px;border-radius:18px;font-size:14px;font-weight:500}
+.create-btn:hover{background:var(--chip-hover)}
+.create-btn svg{width:20px;height:20px;fill:var(--text)}
+.badge{position:absolute;top:2px;right:0;background:#c00;color:#fff;font-size:11px;
+  min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--bg)}
+.avatar-me{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#fb7299,#ff9a9e);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;margin-left:8px;cursor:pointer;flex-shrink:0}
+
+/* ---------- sidebar ---------- */
+nav#sidebar{position:fixed;top:56px;left:0;bottom:0;width:240px;padding:12px;overflow-y:auto;background:var(--bg);z-index:90}
+nav#sidebar:hover::-webkit-scrollbar-thumb{background:#4d4d4d}
+nav#sidebar::-webkit-scrollbar-thumb{background:transparent}
+.side-item{display:flex;align-items:center;gap:24px;height:40px;padding:0 12px;border-radius:10px;font-size:14px;white-space:nowrap}
+.side-item:hover{background:var(--chip)}
+.side-item.active{background:var(--chip);font-weight:500}
+.side-item svg{width:24px;height:24px;fill:var(--text);flex-shrink:0}
+.side-sec{border-top:1px solid var(--border);margin:12px 0;padding-top:12px}
+.side-sec h3{font-size:16px;font-weight:500;padding:6px 12px}
+.side-foot{color:var(--text2);font-size:12px;line-height:1.7;padding:12px}
+body.mini nav#sidebar{width:72px;padding:4px}
+body.mini .side-item{flex-direction:column;gap:6px;height:64px;justify-content:center;font-size:10px;padding:0}
+body.mini .side-sec,body.mini .side-foot{display:none}
+
+/* ---------- main / chips / grid ---------- */
+main{margin:56px 0 0 240px}
+body.mini main{margin-left:72px}
+.chips{position:sticky;top:56px;background:var(--bg);display:flex;gap:12px;padding:12px 24px;overflow-x:auto;z-index:50;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--chip);padding:0 12px;height:32px;border-radius:8px;font-size:14px;font-weight:500;
+  display:flex;align-items:center;white-space:nowrap}
+.chip:hover{background:var(--chip-hover)}
+.chip.active{background:var(--text);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:40px 16px;padding:8px 24px 48px}
+.card{cursor:pointer;min-width:0}
+.thumb{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.card:hover .thumb img{transform:scale(1.03)}
+.dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);color:#fff;
+  font-size:12px;font-weight:500;padding:1px 4px;border-radius:4px}
+.card-meta{display:flex;gap:12px;margin-top:12px}
+.card-meta .ava{width:36px;height:36px;border-radius:50%;flex-shrink:0;object-fit:cover}
+.card-text{flex:1;min-width:0}
+.card-title{font-size:16px;font-weight:500;line-height:1.4;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-sub{color:var(--text2);font-size:14px;line-height:1.5;margin-top:2px}
+.card-sub .up:hover{color:var(--text)}
+.menu-btn{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;opacity:0}
+.card:hover .menu-btn{opacity:1}
+.menu-btn:hover{background:var(--chip)}
+.menu-btn svg{width:20px;height:20px;fill:var(--text)}
+.skel .thumb,.skel .line{background:linear-gradient(100deg,var(--chip) 40%,var(--chip-hover) 50%,var(--chip) 60%);
+  background-size:200% 100%;animation:sh 1.2s infinite}
+.skel .line{height:14px;border-radius:4px;margin-top:10px}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{padding:80px 24px;text-align:center;color:var(--text2);font-size:16px;line-height:2}
+.dropdown{position:fixed;background:var(--bg2);border-radius:12px;padding:8px 0;min-width:220px;
+  box-shadow:0 4px 24px rgba(0,0,0,.5);z-index:200}
+.dropdown button{display:flex;gap:12px;align-items:center;width:100%;padding:0 16px;height:40px;font-size:14px;text-align:left}
+.dropdown button:hover{background:var(--chip)}
+.toast{position:fixed;left:24px;bottom:24px;background:var(--text);color:var(--bg);
+  padding:12px 16px;border-radius:8px;font-size:14px;z-index:300;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+
+/* ---------- search results ---------- */
+.results{max-width:1096px;margin:0 auto;padding:16px 24px 48px;display:flex;flex-direction:column;gap:16px}
+.result{display:flex;gap:16px;cursor:pointer}
+.result .thumb{width:360px;flex-shrink:0}
+.result .r-title{font-size:18px;font-weight:400;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.result .r-meta{color:var(--text2);font-size:12px;margin:4px 0 12px}
+.result .r-up{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:14px;margin-bottom:12px}
+.result .r-up img{width:24px;height:24px;border-radius:50%}
+.result .r-desc{color:var(--text2);font-size:12px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.page-title{font-size:20px;font-weight:700;padding:20px 24px 4px}
+
+/* ---------- watch ---------- */
+.watch{display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:24px;padding:24px;max-width:1754px;margin:0 auto}
+.player{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;position:relative}
+.player:fullscreen{border-radius:0}
+#danmaku{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.pill.on{color:#3ea6ff}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;
+ align-items:center;justify-content:center;padding:20px}
+.modal-box{background:var(--bg2,#212121);color:var(--text);border-radius:16px;
+ padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;
+ max-width:340px;width:100%;text-align:center}
+.modal-box h3{margin:0;font-size:20px}
+#qrcanvas{background:#fff;border-radius:8px}
+.player video{width:100%;height:100%;display:block;background:#000}
+.w-title{font-size:20px;font-weight:700;line-height:1.4;margin:14px 0 10px}
+.w-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.chan{display:flex;align-items:center;gap:12px}
+.chan img{width:40px;height:40px;border-radius:50%}
+.chan .c-name{font-size:16px;font-weight:500;display:flex;align-items:center;gap:4px}
+.chan .c-sub{color:var(--text2);font-size:12px}
+.sub-btn{background:var(--text);color:var(--bg);height:36px;padding:0 16px;border-radius:18px;font-weight:500;font-size:14px;margin-left:16px}
+.sub-btn.done{background:var(--chip);color:var(--text)}
+.w-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;background:var(--btn);height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:500}
+.pill:hover{background:var(--btn-hover)}
+.pill svg{width:20px;height:20px;fill:var(--text)}
+.like-pill{padding:0;overflow:hidden}
+.like-pill button{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:14px;font-weight:500}
+.like-pill button:hover{background:var(--btn-hover)}
+.like-pill .sep{width:1px;height:20px;background:var(--border)}
+.desc-box{background:var(--chip);border-radius:12px;padding:12px;margin-top:14px;font-size:14px;line-height:1.6;cursor:pointer}
+.desc-box:hover{background:var(--chip-hover)}
+.desc-box .d-head{font-weight:500}
+.desc-box .d-body{white-space:pre-wrap;word-break:break-all}
+.desc-box.clamped .d-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.parts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.comments{margin-top:28px}
+.comments h2{font-size:16px;font-weight:700;margin-bottom:24px}
+.comment{display:flex;gap:16px;margin-bottom:24px}
+.comment img{width:40px;height:40px;border-radius:50%;flex-shrink:0}
+.comment .cm-head{font-size:13px;margin-bottom:4px}
+.comment .cm-head span{color:var(--text2);margin-left:6px}
+.comment .cm-body{font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+.comment .cm-actions{display:flex;align-items:center;gap:4px;color:var(--text2);font-size:12px;margin-top:6px}
+.comment .cm-actions svg{width:16px;height:16px;fill:var(--text2)}
+.upnext{display:flex;flex-direction:column;gap:8px}
+.upnext .chips{position:static;padding:0 0 8px}
+.mini-card{display:flex;gap:8px;cursor:pointer}
+.mini-card .thumb{width:168px;flex-shrink:0;border-radius:8px}
+.mini-card .m-title{font-size:14px;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini-card .m-sub{color:var(--text2);font-size:12px;line-height:1.6;margin-top:4px}
+
+/* ---------- responsive ---------- */
+#bottomnav{display:none}
+#mobilesearch,#searchclose{display:none}
+#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85}
+body.drawer-open #scrim{display:block}
+@media(max-width:1100px){.watch{grid-template-columns:minmax(0,1fr)}.upnext{margin-top:8px}}
+@media(max-width:800px){
+  header{padding:0 8px;gap:8px}
+  .logo sup{display:none}
+  .h-center{display:none}
+  body.search-open .h-center{display:flex;position:fixed;top:0;left:0;right:0;
+    height:56px;background:var(--bg);padding:0 8px;z-index:110;max-width:none}
+  #mobilesearch{display:flex}
+  #searchclose{display:flex;flex-shrink:0}
+  nav#sidebar{display:block;width:240px;transform:translateX(-100%);
+    transition:transform .2s ease;z-index:95;box-shadow:2px 0 16px rgba(0,0,0,.4)}
+  body.drawer-open nav#sidebar{transform:none}
+  body.mini nav#sidebar{width:240px;padding:12px}
+  body.mini .side-item{flex-direction:row;gap:24px;height:40px;
+    justify-content:flex-start;font-size:14px;padding:0 12px}
+  body.mini .side-sec,body.mini .side-foot{display:block}
+  main,body.mini main{margin-left:0}
+  .create-btn,.mic,#themebtn{display:none}
+  .result .thumb{width:44vw}
+  .grid{grid-template-columns:1fr;padding:8px 0 80px;gap:32px}
+  .card-meta{padding:0 12px}.thumb{border-radius:0}
+  .watch{padding:0 0 80px}.player{border-radius:0}
+  .w-pad{padding:0 12px}
+  #bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);
+    border-top:1px solid var(--border);z-index:100;justify-content:space-around}
+  #bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;flex:1}
+  #bottomnav svg{width:24px;height:24px;fill:var(--text)}
+}
+/* native-feel polish */
+*{-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none}
+.pill,.chip,.side-item,.card,.msg-row,.up-row,.me-entry{user-select:none}
+.card{transition:transform .15s ease}
+.card:active{transform:scale(.985)}
+.pill:active,.chip:active{transform:scale(.96)}
+.pill,.chip{transition:transform .12s ease,background .15s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#main.page-in{animation:pageIn .22s ease}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast{animation:toastIn .2s ease}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.18;
+ transform:scale(0);pointer-events:none;animation:rippleAnim .45s ease-out forwards}
+@keyframes rippleAnim{to{transform:scale(2.4);opacity:0}}
+.pill,.chip,.side-item{position:relative;overflow:hidden}
+#ptr{position:fixed;top:78px;left:50%;transform:translate(-50%,-40px);z-index:90;
+ background:var(--bg2,#212121);color:var(--text);border-radius:20px;
+ padding:7px 16px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.35);
+ transition:transform .2s ease;pointer-events:none}
+#ptr.show{transform:translate(-50%,10px)}
+/* bottom sheet */
+#sheetwrap{position:fixed;inset:0;z-index:210}
+.sheet-back{position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .22s}
+#sheetwrap.open .sheet-back{background:rgba(0,0,0,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg2,#212121);
+ color:var(--text);border-radius:20px 20px 0 0;padding:10px 8px 26px;
+ transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.25,1);
+ max-height:78vh;overflow:auto}
+#sheetwrap.open .sheet{transform:none}
+.sheet-handle{width:40px;height:4px;border-radius:2px;background:var(--text2);
+ opacity:.5;margin:2px auto 12px}
+.sheet-title{font-size:16px;font-weight:600;padding:2px 16px 12px}
+.sheet-item{display:flex;width:100%;align-items:center;justify-content:space-between;
+ padding:14px 16px;font-size:15px;border-radius:12px;text-align:left;color:var(--text)}
+.sheet-item:active{background:rgba(127,127,127,.15)}
+.sheet-item.sel{color:#3ea6ff;font-weight:600}
+.sheet-check{font-size:17px}
+.sheet-row{display:flex;align-items:center;gap:14px;padding:13px 16px;font-size:15px}
+.sheet-row input[type=range]{flex:1;accent-color:#fb7299}
+/* messages / lists */
+.msg-row,.up-row{display:flex;gap:14px;padding:14px 20px;align-items:center;cursor:pointer}
+.msg-row:active,.up-row:active{background:rgba(127,127,127,.12)}
+.msg-ava{position:relative;flex-shrink:0}
+.msg-ava img,.up-row img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.ava-fallback{width:48px;height:48px;border-radius:50%;display:flex;
+ align-items:center;justify-content:center;background:linear-gradient(135deg,#fb7299,#ff9a9e);
+ color:#fff;font-weight:600}
+.nav-badge{position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;
+ border-radius:9px;background:#fb7299;color:#fff;font-size:11px;display:none;
+ align-items:center;justify-content:center;padding:0 5px;font-weight:600}
+.msg-main{flex:1;min-width:0}
+.msg-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-verb{color:var(--text2);font-weight:400;font-size:13px}
+.msg-last{color:var(--text2);font-size:13px;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis;margin-top:3px}
+.msg-title{color:var(--text2);font-size:12px;margin-top:3px;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+.msg-time{color:var(--text2);font-size:12px;flex-shrink:0}
+.tab-badge{background:#fb7299;color:#fff;border-radius:9px;font-size:11px;
+ padding:1px 6px;margin-left:6px;font-weight:600}
+#bottomnav button{position:relative}
+#bottomnav .nav-badge{top:2px;right:calc(50% - 22px)}
+#bottomnav button.active{color:#fb7299}
+#bottomnav button.active svg{fill:#fb7299}
+.bell-wrap{position:relative}
+.bell-wrap .nav-badge{top:-2px;right:-4px}
+/* chat */
+.chat-head{display:flex;align-items:center;gap:8px;padding:10px 12px;
+ border-bottom:1px solid rgba(127,127,127,.2);position:sticky;top:56px;
+ background:var(--bg);z-index:5}
+.chat-name{font-size:16px;font-weight:600}
+.chat-body{padding:16px 14px 90px;display:flex;flex-direction:column;gap:10px;
+ max-width:760px;margin:0 auto}
+.bubble-row{display:flex}
+.bubble-row.mine{justify-content:flex-end}
+.bubble{max-width:76%;padding:10px 14px;border-radius:18px;font-size:15px;
+ line-height:1.45;background:var(--bg2,#272727);color:var(--text);
+ border-bottom-left-radius:6px;word-break:break-word}
+.bubble-row.mine .bubble{background:#fb7299;color:#fff;
+ border-bottom-left-radius:18px;border-bottom-right-radius:6px}
+.chat-input{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;
+ padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+ background:var(--bg);border-top:1px solid rgba(127,127,127,.2);z-index:6}
+.chat-input input{flex:1;background:var(--bg2,#272727);border:none;outline:none;
+ border-radius:22px;padding:11px 18px;color:var(--text);font-size:15px}
+@media(max-width:800px){.chat-input{bottom:56px}.chat-body{padding-bottom:160px}}
+/* me / up */
+.me-head,.up-head{display:flex;gap:16px;align-items:center;padding:24px 20px 16px}
+.up-ava{width:72px;height:72px;border-radius:50%;object-fit:cover}
+.up-name{font-size:21px;font-weight:700}
+.me-list{display:flex;flex-direction:column}
+.me-entry{display:flex;align-items:center;gap:16px;padding:16px 20px;
+ font-size:15px;color:var(--text);cursor:pointer}
+.me-entry:active{background:rgba(127,127,127,.12)}
+.me-entry svg{width:24px;height:24px;fill:var(--text)}
+.me-entry span:nth-child(2){flex:1}
+.me-arrow{color:var(--text2);font-size:20px}
+/* comments */
+.cm-input{display:flex;gap:12px;align-items:center;margin:14px 0 20px}
+.cm-input img,.cm-input .ava-fallback{width:36px;height:36px;flex-shrink:0}
+.cm-input input{flex:1;background:none;border:none;outline:none;
+ border-bottom:1px solid rgba(127,127,127,.4);padding:8px 2px;
+ color:var(--text);font-size:14px}
+.cm-input input:focus{border-bottom-color:#3ea6ff}
+.cm-actions{display:flex;gap:18px;align-items:center;color:var(--text2);
+ font-size:13px;margin-top:6px}
+.cm-actions svg{width:16px;height:16px;fill:var(--text2);vertical-align:-3px}
+.cm-reply,.cm-expand,.cm-like{color:var(--text2);font-size:13px;font-weight:500;padding:2px 4px;display:inline-flex;align-items:center;gap:4px}
+.cm-like svg{width:15px;height:15px;fill:currentColor}
+.cm-like.on{color:#fb7299}
+.cm-expand{color:#3ea6ff}
+.cm-sub{margin-top:10px}
+.cm-sub .comment img{width:28px;height:28px}
+.cm-box .cm-input{margin:10px 0}
+/* search suggest */
+.h-center{position:relative}
+#suggest{position:absolute;top:calc(100% + 6px);left:0;right:40px;
+ background:var(--bg2,#212121);border-radius:14px;overflow:hidden;z-index:120;
+ box-shadow:0 8px 28px rgba(0,0,0,.45);display:none}
+#suggest button{display:flex;width:100%;gap:12px;align-items:center;
+ padding:12px 16px;font-size:15px;color:var(--text);text-align:left}
+#suggest button:active{background:rgba(127,127,127,.15)}
+#suggest svg{width:18px;height:18px;fill:var(--text2);flex-shrink:0}
+/* ---------- liquid glass ---------- */
+:root{--glass:rgba(28,28,32,.55);--glass-strong:rgba(38,38,44,.68);
+ --glass-border:rgba(255,255,255,.16);--glass-hi:rgba(255,255,255,.22)}
+body.light{--glass:rgba(255,255,255,.55);--glass-strong:rgba(255,255,255,.72);
+ --glass-border:rgba(0,0,0,.08);--glass-hi:rgba(255,255,255,.85)}
+header{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);
+ -webkit-backdrop-filter:blur(22px) saturate(180%);
+ border-bottom:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi);transition:transform .28s ease}
+
+nav#sidebar{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);
+ -webkit-backdrop-filter:blur(22px) saturate(180%)}
+.chip,.pill,.create-btn,.mic,.icon-btn{background:var(--glass-strong);
+ backdrop-filter:blur(14px) saturate(170%);
+ -webkit-backdrop-filter:blur(14px) saturate(170%);
+ border:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi),0 2px 10px rgba(0,0,0,.14)}
+.chip.active{background:var(--text);color:var(--bg)}
+.searchbox input{background:var(--glass);backdrop-filter:blur(14px);
+ border-color:var(--glass-border)}
+.search-btn{background:var(--glass-strong);border-color:var(--glass-border)}
+.sheet{background:var(--glass-strong);backdrop-filter:blur(30px) saturate(190%);
+ -webkit-backdrop-filter:blur(30px) saturate(190%);
+ border-top:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi),0 -12px 44px rgba(0,0,0,.35)}
+.modal-box{background:var(--glass-strong);backdrop-filter:blur(30px) saturate(190%);
+ -webkit-backdrop-filter:blur(30px) saturate(190%);
+ border:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi),0 24px 60px rgba(0,0,0,.4)}
+.toast{background:var(--glass-strong);backdrop-filter:blur(20px) saturate(180%);
+ border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi)}
+#suggest,.dropdown{background:var(--glass-strong);
+ backdrop-filter:blur(26px) saturate(190%);
+ -webkit-backdrop-filter:blur(26px) saturate(190%);
+ border:1px solid var(--glass-border)}
+.desc-box{background:var(--glass);backdrop-filter:blur(16px) saturate(160%);
+ border:1px solid var(--glass-border)}
+#ptr{background:var(--glass-strong);backdrop-filter:blur(18px) saturate(180%);
+ border:1px solid var(--glass-border)}
+.chat-input{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);
+ -webkit-backdrop-filter:blur(22px) saturate(180%)}
+.chat-input input{background:var(--glass-strong);
+ border:1px solid var(--glass-border)}
+@media(max-width:800px){
+ #bottomnav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));
+  height:62px;border-radius:32px;background:var(--glass);
+  backdrop-filter:blur(26px) saturate(190%);
+  -webkit-backdrop-filter:blur(26px) saturate(190%);
+  border:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 0 var(--glass-hi),0 14px 38px rgba(0,0,0,.38);
+  padding:6px 8px}
+ #bottomnav button{border-radius:24px;transition:background .2s ease}
+ #bottomnav button.active{background:var(--glass-strong);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+ #main{padding-bottom:104px}
+ .chat-input{bottom:86px}
+}
+/* skeleton shimmer */
+.skel .thumb,.skel .line{position:relative;overflow:hidden}
+.skel .thumb::after,.skel .line::after{content:'';position:absolute;inset:0;
+ background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.09) 50%,transparent 70%);
+ animation:shimmer 1.4s infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* fake fullscreen landscape */
+body.fs-mode header,body.fs-mode #bottomnav,body.fs-mode nav#sidebar{display:none!important}
+.player.fs{position:fixed;inset:0;z-index:300;border-radius:0;aspect-ratio:auto;
+ background:#000}
+.player.fs video{width:100%;height:100%;object-fit:contain}
+.fs-exit{position:absolute;top:14px;left:14px;z-index:5;display:none;
+ width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;
+ background:rgba(20,20,24,.5);backdrop-filter:blur(16px) saturate(180%);
+ border:1px solid rgba(255,255,255,.22);color:#fff;font-size:19px}
+.player.fs .fs-exit{display:flex}
+.gesture-layer{position:absolute;left:0;right:0;top:0;bottom:52px;z-index:3}
+.seek-flash{position:absolute;top:50%;transform:translateY(-50%);z-index:4;
+ background:rgba(20,20,24,.55);backdrop-filter:blur(14px);color:#fff;
+ border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:10px 18px;
+ font-size:15px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .18s}
+.seek-flash.show{opacity:1}
+.speed-badge{position:absolute;top:16px;left:50%;transform:translateX(-50%);
+ z-index:4;background:rgba(20,20,24,.55);backdrop-filter:blur(14px);color:#fff;
+ border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 16px;
+ font-size:13px;font-weight:600;display:none}
+/* media (bangumi/ft) search + season page */
+.media-card{display:flex;gap:16px;padding:14px 0;cursor:pointer}
+.media-card img{width:104px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;flex-shrink:0}
+.media-title{font-size:17px;font-weight:600;line-height:1.35}
+.media-meta{color:var(--text2);font-size:13px;margin:6px 0}
+.media-desc{color:var(--text2);font-size:13px;line-height:1.55;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.score{color:#ffa726;font-weight:700}
+.ep-grid{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
+.ep-btn{min-width:52px;padding:9px 12px;border-radius:12px;font-size:14px;
+ background:var(--glass-strong);border:1px solid var(--glass-border);
+ backdrop-filter:blur(12px);position:relative}
+.ep-btn.active{background:#fb7299;color:#fff;border-color:transparent}
+.ep-badge{position:absolute;top:-7px;right:-4px;background:#fb7299;color:#fff;
+ font-size:10px;border-radius:7px;padding:1px 5px}
+.season-head{display:flex;gap:16px;padding:18px 0 6px}
+.season-head img{width:110px;aspect-ratio:3/4;object-fit:cover;border-radius:14px}
+/* ---------- liquid glass v2: stronger ---------- */
+:root{--glass:rgba(24,24,30,.38);--glass-strong:rgba(34,34,42,.46);
+ --glass-border:rgba(255,255,255,.28);--glass-hi:rgba(255,255,255,.38)}
+body.light{--glass:rgba(255,255,255,.38);--glass-strong:rgba(255,255,255,.5);
+ --glass-border:rgba(255,255,255,.65);--glass-hi:rgba(255,255,255,.95)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(560px 380px at 12% -6%,rgba(251,114,153,.34),transparent 65%),
+  radial-gradient(640px 420px at 96% 8%,rgba(62,166,255,.30),transparent 65%),
+  radial-gradient(700px 520px at 55% 112%,rgba(124,77,255,.26),transparent 65%),
+  var(--bg)}
+body.light::before{background:
+  radial-gradient(560px 380px at 12% -6%,rgba(251,114,153,.30),transparent 65%),
+  radial-gradient(640px 420px at 96% 8%,rgba(62,166,255,.28),transparent 65%),
+  radial-gradient(700px 520px at 55% 112%,rgba(255,183,77,.30),transparent 65%),
+  var(--bg)}
+header{background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 55%),var(--glass);
+ backdrop-filter:blur(28px) saturate(210%) brightness(1.12);
+ -webkit-backdrop-filter:blur(28px) saturate(210%) brightness(1.12);
+ border-bottom:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 34px rgba(0,0,0,.22)}
+.chip,.pill,.create-btn,.mic,.icon-btn,.ep-btn{
+ background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 55%),var(--glass-strong);
+ backdrop-filter:blur(20px) saturate(200%) brightness(1.1);
+ -webkit-backdrop-filter:blur(20px) saturate(200%) brightness(1.1);
+ border:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(255,255,255,.08),
+  0 6px 20px rgba(0,0,0,.20)}
+.chip.active{background:linear-gradient(180deg,rgba(255,255,255,.35),transparent),var(--text)}
+.sheet,.modal-box,#suggest,.dropdown,.toast,#ptr{
+ background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.03) 40%),var(--glass-strong);
+ backdrop-filter:blur(38px) saturate(220%) brightness(1.12);
+ -webkit-backdrop-filter:blur(38px) saturate(220%) brightness(1.12);
+ border:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi),0 24px 60px rgba(0,0,0,.38)}
+.desc-box{background:linear-gradient(180deg,rgba(255,255,255,.12),transparent),var(--glass);
+ backdrop-filter:blur(22px) saturate(190%) brightness(1.08);
+ border:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi)}
+.card .thumb{border:1px solid var(--glass-border);
+ box-shadow:0 10px 28px rgba(0,0,0,.28)}
+@media(max-width:800px){
+ header{left:12px;right:12px;top:10px;height:54px;border-radius:28px;
+  border:1px solid var(--glass-border);padding:0 10px}
+
+ #main{padding-top:76px}
+ #bottomnav{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 55%),var(--glass);
+  backdrop-filter:blur(34px) saturate(220%) brightness(1.14);
+  -webkit-backdrop-filter:blur(34px) saturate(220%) brightness(1.14);
+  border:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(255,255,255,.10),
+   0 18px 44px rgba(0,0,0,.42)}
+ #bottomnav button.active{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.06)),var(--glass-strong);
+  border:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+ .chat-head{top:74px}
+}
+/* custom player controls */
+.player .gesture-layer{bottom:0}
+.p-controls{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;
+ display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:22px;
+ background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05)),rgba(18,18,24,.42);
+ backdrop-filter:blur(24px) saturate(200%) brightness(1.12);
+ -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.12);
+ border:1px solid rgba(255,255,255,.30);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.40),0 12px 32px rgba(0,0,0,.35);
+ color:#fff;opacity:1;transition:opacity .25s ease,transform .25s ease}
+.p-controls.hidden{opacity:0;transform:translateY(8px);pointer-events:none}
+.p-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+ justify-content:center;font-size:15px;color:#fff;flex-shrink:0;
+ background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.p-btn:active{transform:scale(.92)}
+.p-time{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;
+ text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.p-seek{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;
+ background:linear-gradient(90deg,#fb7299 var(--fill,0%),rgba(255,255,255,.32) var(--fill,0%));
+ outline:none;cursor:pointer}
+.p-seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;
+ border-radius:50%;background:#fff;border:2px solid #fb7299;
+ box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.p-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+ background:#fff;border:2px solid #fb7299}
+.p-spinner{position:absolute;top:50%;left:50%;width:52px;height:52px;z-index:5;
+ margin:-26px 0 0 -26px;border-radius:50%;display:none;
+ border:3px solid rgba(255,255,255,.25);border-top-color:#fb7299;
+ animation:pspin .8s linear infinite}
+@keyframes pspin{to{transform:rotate(360deg)}}
+.big-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ z-index:5;width:68px;height:68px;border-radius:50%;display:none;
+ align-items:center;justify-content:center;font-size:26px;color:#fff;
+ background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06)),rgba(18,18,24,.42);
+ backdrop-filter:blur(20px) saturate(200%);
+ border:1px solid rgba(255,255,255,.35);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 16px 40px rgba(0,0,0,.4)}
+/* ---------- chips fix: full text, wider ---------- */
+.chips{gap:10px;padding:12px 16px;top:74px;background:transparent}
+.chip{flex:0 0 auto;padding:0 18px;height:38px;border-radius:19px;
+ font-size:15px;overflow:visible}
+@media(min-width:801px){.chips{top:56px}}
+/* ---------- bottom nav sliding glass indicator ---------- */
+#bottomnav{position:fixed}
+#bottomnav .nav-indicator{position:absolute;top:6px;bottom:6px;left:0;
+ width:64px;border-radius:26px;pointer-events:none;z-index:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 55%),rgba(255,255,255,.14);
+ backdrop-filter:blur(18px) saturate(220%) brightness(1.25);
+ -webkit-backdrop-filter:blur(18px) saturate(220%) brightness(1.25);
+ border:1px solid rgba(255,255,255,.42);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),
+  inset 0 -8px 16px rgba(255,255,255,.10),0 8px 22px rgba(0,0,0,.28);
+ transition:transform .55s cubic-bezier(.34,1.45,.4,1),
+  width .55s cubic-bezier(.34,1.45,.4,1),opacity .3s}
+#bottomnav button{position:relative;z-index:1;background:transparent!important;
+ border:none!important;box-shadow:none!important;
+ transition:color .25s ease,transform .18s ease}
+#bottomnav button:active{transform:scale(.9)}
+#bottomnav button.active{background:transparent!important}
+/* ---------- settings ---------- */
+.set-wrap{max-width:680px;margin:0 auto;padding:6px 16px 30px}
+.set-sec{margin:20px 0 8px;font-size:13px;color:var(--text2);
+ letter-spacing:.4px;padding-left:6px}
+.set-card{border-radius:22px;overflow:hidden;
+ background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),var(--glass);
+ backdrop-filter:blur(24px) saturate(200%) brightness(1.1);
+ -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.1);
+ border:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 32px rgba(0,0,0,.20)}
+.set-row{display:flex;align-items:center;gap:12px;padding:15px 18px;
+ cursor:pointer;position:relative}
+.set-row+.set-row::before{content:'';position:absolute;top:0;left:18px;
+ right:18px;height:1px;background:var(--glass-border);opacity:.55}
+.set-row:active{background:rgba(255,255,255,.06)}
+.set-main{flex:1;min-width:0}
+.set-title{font-size:15px;font-weight:500}
+.set-sub{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.45}
+.set-val{color:var(--text2);font-size:14px;white-space:nowrap}
+.set-arrow{color:var(--text2);font-size:18px}
+.set-row input[type=range]{width:130px;accent-color:#fb7299}
+.switch{width:50px;height:30px;border-radius:15px;flex-shrink:0;
+ background:var(--chip);border:1px solid var(--glass-border);
+ position:relative;transition:background .25s}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:24px;
+ height:24px;border-radius:50%;background:#fff;
+ box-shadow:0 2px 8px rgba(0,0,0,.35);
+ transition:transform .3s cubic-bezier(.34,1.4,.4,1)}
+.switch.on{background:#fb7299}
+.switch.on::after{transform:translateX(20px)}
+.style-picker{display:flex;gap:12px;padding:16px 18px}
+.style-opt{flex:1;border-radius:18px;padding:14px;cursor:pointer;
+ border:2px solid var(--glass-border);text-align:center;
+ transition:border-color .2s,transform .15s}
+.style-opt:active{transform:scale(.97)}
+.style-opt.active{border-color:#fb7299}
+.style-preview{height:64px;border-radius:14px;margin-bottom:10px;
+ position:relative;overflow:hidden}
+.style-preview.glass{background:
+ radial-gradient(90px 60px at 20% 10%,rgba(251,114,153,.8),transparent),
+ radial-gradient(90px 60px at 85% 90%,rgba(62,166,255,.8),transparent),#1a1a22}
+.style-preview.glass::after{content:'';position:absolute;left:14px;right:14px;
+ bottom:10px;height:24px;border-radius:12px;
+ background:rgba(255,255,255,.22);backdrop-filter:blur(8px);
+ border:1px solid rgba(255,255,255,.5)}
+.style-preview.md3{background:#f7eef4}
+.style-preview.md3::after{content:'';position:absolute;left:0;right:0;
+ bottom:0;height:26px;background:#f3e5f0;
+ border-top:1px solid #e8d5e2}
+.style-preview.md3::before{content:'';position:absolute;left:50%;
+ bottom:5px;transform:translateX(-50%);width:44px;height:16px;
+ border-radius:8px;background:#f8d7e8;z-index:1}
+/* ---------- Material Design 3 style ---------- */
+body.md3{--bg:#141218;--bg2:#1d1b20;--chip:#2b2930;--chip-hover:#36343b;
+ --text:#e6e0e9;--text2:#cac4d0;--border:#49454f;--search-bg:#1d1b20;
+ --btn:#2b2930;--btn-hover:#36343b;--accent:#d0bcff;
+ --glass:#211f26;--glass-strong:#2b2930;
+ --glass-border:#3a3742;--glass-hi:transparent}
+body.md3.light{--bg:#fef7ff;--bg2:#f7f2fa;--chip:#ece6f0;
+ --chip-hover:#e6e0e9;--text:#1d1b20;--text2:#49454f;--border:#cac4d0;
+ --search-bg:#f7f2fa;--btn:#ece6f0;--btn-hover:#e6e0e9;--accent:#6750a4;
+ --glass:#f7f2fa;--glass-strong:#ece6f0;--glass-border:#e2dbe8;
+ --glass-hi:transparent}
+body.md3::before{background:var(--bg)}
+body.md3 header,body.md3 nav#sidebar,body.md3 .sheet,body.md3 .modal-box,
+body.md3 #suggest,body.md3 .dropdown,body.md3 .toast,body.md3 .desc-box,
+body.md3 .set-card,body.md3 .chat-input{
+ background:var(--glass);backdrop-filter:none;
+ -webkit-backdrop-filter:none;box-shadow:none;
+ border-color:var(--glass-border)}
+body.md3 .chip,body.md3 .pill,body.md3 .create-btn,body.md3 .mic,
+body.md3 .icon-btn,body.md3 .ep-btn{
+ background:var(--chip);backdrop-filter:none;
+ -webkit-backdrop-filter:none;box-shadow:none;
+ border:1px solid var(--border);border-radius:12px}
+body.md3 .chip{border-radius:10px}
+body.md3 .chip.active{background:#4a4458;color:#e8def8;border-color:transparent}
+body.md3.light .chip.active{background:#e8def8;color:#1d192b}
+body.md3 .pill.on{background:#4a4458;color:#e8def8}
+body.md3.light .pill.on{background:#e8def8;color:#1d192b}
+body.md3 .card .thumb{border:none;box-shadow:none;border-radius:16px}
+body.md3 .searchbox input{background:var(--search-bg);
+ border-color:var(--border);backdrop-filter:none}
+body.md3 .search-btn{background:var(--chip);border-color:var(--border)}
+body.md3 .sheet{border-radius:28px 28px 0 0}
+body.md3 .modal-box{border-radius:28px}
+body.md3 .switch{border-radius:16px;border:2px solid var(--text2);
+ background:var(--chip)}
+body.md3 .switch.on{background:#d0bcff;border-color:#d0bcff}
+body.md3.light .switch.on{background:#6750a4;border-color:#6750a4}
+body.md3 .switch::after{background:var(--text2);width:16px;height:16px;
+ top:5px;left:5px;box-shadow:none}
+body.md3 .switch.on::after{background:#381e72;transform:translateX(18px)}
+body.md3.light .switch.on::after{background:#fff}
+@media(max-width:800px){
+ body.md3 header{left:0;right:0;top:0;height:60px;border-radius:0;
+  border:none;border-bottom:1px solid var(--glass-border)}
+ body.md3 #main{padding-top:68px}
+ body.md3 #bottomnav{left:0;right:0;bottom:0;height:72px;border-radius:0;
+  background:var(--glass);backdrop-filter:none;
+  -webkit-backdrop-filter:none;border:none;
+  border-top:1px solid var(--glass-border);box-shadow:none;
+  padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+ body.md3 #bottomnav .nav-indicator{top:4px;bottom:auto;height:32px;
+  background:#4a4458;border:none;box-shadow:none;backdrop-filter:none;
+  -webkit-backdrop-filter:none;border-radius:16px}
+ body.md3.light #bottomnav .nav-indicator{background:#e8def8}
+ body.md3 #bottomnav button.active{color:var(--text)}
+ body.md3 #bottomnav button.active svg{fill:var(--text)}
+ body.md3 .chips{top:60px}
+}
+/* ---------- Material Design 3 expressive (ref: tonal cards) ---------- */
+body.md3{--bg:#171114;--bg2:#211a1d;--chip:#2c2327;--chip-hover:#382c32;
+ --text:#f0dee3;--text2:#d8c0c8;--border:#524348;--search-bg:#2c2327;
+ --btn:#2c2327;--btn-hover:#382c32;--accent:#ffb1c8;
+ --glass:#211a1d;--glass-strong:#2c2327;--glass-border:#3d3138;
+ --md-primary:#ffb1c8;--md-on-primary:#5e1130;
+ --md-primary-container:#7a2949;--md-on-primary-container:#ffd9e2;
+ --md-secondary-container:#5d3f4a;--md-on-secondary-container:#ffd9e2;
+ --md-tertiary-container:#5d4630;--md-on-tertiary-container:#ffdcbd;
+ --md-surface-container:#211a1d;--md-surface-high:#2c2327;
+ --md-surface-highest:#382c32}
+body.md3.light{--bg:#fff8f8;--bg2:#fff0f2;--chip:#f6e3e8;
+ --chip-hover:#f0d7de;--text:#24171b;--text2:#534348;--border:#d8c0c8;
+ --search-bg:#f6e3e8;--btn:#f6e3e8;--btn-hover:#f0d7de;--accent:#9c3d5e;
+ --glass:#fff0f2;--glass-strong:#f6e3e8;--glass-border:#efd9df;
+ --md-primary:#9c3d5e;--md-on-primary:#ffffff;
+ --md-primary-container:#ffd9e2;--md-on-primary-container:#3d001d;
+ --md-secondary-container:#f6d9e1;--md-on-secondary-container:#2a151d;
+ --md-tertiary-container:#ffdcbd;--md-on-tertiary-container:#2d1600;
+ --md-surface-container:#f9ecef;--md-surface-high:#f3e3e8;
+ --md-surface-highest:#eddbe1}
+body.md3 .card{background:var(--md-surface-container);
+ border-radius:24px;padding:10px;overflow:hidden}
+body.md3 .card .thumb{border-radius:16px}
+body.md3 .card-meta{padding:12px 4px 4px}
+body.md3 .grid{gap:18px;padding:16px}
+body.md3 .chip{border:none;background:var(--md-surface-high);
+ border-radius:12px;height:40px;padding:0 20px}
+body.md3 .chip.active{background:var(--md-secondary-container);
+ color:var(--md-on-secondary-container)}
+body.md3 .pill{border:none;background:var(--md-surface-high);
+ border-radius:20px}
+body.md3 .pill.on{background:var(--md-primary-container);
+ color:var(--md-on-primary-container)}
+body.md3 .searchbox input{border:none;border-radius:28px 0 0 28px;
+ background:var(--search-bg);padding:0 20px}
+body.md3 .search-btn{border:none;border-radius:0 28px 28px 0;
+ background:var(--search-bg)}
+body.md3 .icon-btn{background:var(--md-surface-high);border:none}
+body.md3 .create-btn{background:var(--md-primary-container);
+ color:var(--md-on-primary-container);border:none;border-radius:20px}
+body.md3 .set-card{background:var(--md-surface-container);
+ border:none;border-radius:28px;box-shadow:none}
+body.md3 .set-row+.set-row::before{background:var(--glass-border)}
+body.md3 .style-opt{border-color:var(--glass-border);
+ background:var(--md-surface-high)}
+body.md3 .style-opt.active{border-color:var(--md-primary)}
+body.md3 .desc-box{background:var(--md-surface-container);
+ border:none;border-radius:20px}
+body.md3 .sheet{background:var(--md-surface-container);
+ border:none;border-radius:28px 28px 0 0}
+body.md3 .sheet-item{border-radius:16px}
+body.md3 .modal-box{background:var(--md-surface-container);
+ border:none;border-radius:28px}
+body.md3 .toast{background:var(--md-surface-highest);
+ color:var(--text);border:none;border-radius:16px}
+body.md3 #suggest,body.md3 .dropdown{
+ background:var(--md-surface-container);border:none;border-radius:20px}
+body.md3 .ep-btn{background:var(--md-surface-high);border:none;
+ border-radius:14px}
+body.md3 .ep-btn.active{background:var(--md-primary);
+ color:var(--md-on-primary)}
+body.md3 .me-entry,body.md3 .msg-item{border-radius:20px}
+body.md3 .side-item{border-radius:28px}
+body.md3 .side-item.active{background:var(--md-secondary-container);
+ color:var(--md-on-secondary-container)}
+body.md3 .switch{border-color:var(--text2)}
+body.md3 .switch.on{background:var(--md-primary);
+ border-color:var(--md-primary)}
+body.md3 .switch.on::after{background:var(--md-on-primary)}
+@media(max-width:800px){
+ body.md3 header{background:var(--bg);border-bottom:none;height:64px}
+ body.md3 #main{padding-top:70px}
+ body.md3 .chips{top:64px;background:var(--bg)}
+ body.md3 .grid{grid-template-columns:1fr;padding:12px 14px 96px;gap:16px}
+ body.md3 #bottomnav{background:var(--md-surface-container);
+  border-top:none;height:76px}
+ body.md3 #bottomnav .nav-indicator{background:var(--md-secondary-container);
+  height:34px;top:5px}
+ body.md3 #bottomnav button{color:var(--text2);font-size:11px;gap:3px}
+ body.md3 #bottomnav button svg{fill:var(--text2)}
+ body.md3 #bottomnav button.active{color:var(--text)}
+ body.md3 #bottomnav button.active svg{fill:var(--text)}
+}
+/* ---------- chat head pinned + rich messages ---------- */
+.chat-head{position:sticky;top:72px;z-index:80;
+ background:linear-gradient(180deg,rgba(255,255,255,.16),transparent),var(--glass);
+ backdrop-filter:blur(26px) saturate(200%) brightness(1.1);
+ -webkit-backdrop-filter:blur(26px) saturate(200%) brightness(1.1);
+ border:1px solid var(--glass-border);border-radius:24px;
+ margin:8px 12px 0;box-shadow:inset 0 1px 0 var(--glass-hi),
+ 0 12px 32px rgba(0,0,0,.22)}
+body.md3 .chat-head{top:64px;margin:0;border:none;border-radius:0;
+ background:var(--md-surface-container);backdrop-filter:none;
+ -webkit-backdrop-filter:none;box-shadow:none;
+ border-bottom:1px solid var(--glass-border)}
+@media(min-width:801px){.chat-head{top:64px}}
+.chat-img{display:block;max-width:min(240px,68vw);max-height:320px;
+ border-radius:16px;cursor:pointer;object-fit:cover}
+.bubble.img-bubble{padding:5px;background:transparent;border:none}
+.bubble-row.mine .bubble.img-bubble{background:transparent}
+.emote-img{width:24px;height:24px;vertical-align:-6px;margin:0 1px}
+.share-card{display:flex;gap:10px;align-items:center;cursor:pointer;
+ min-width:min(260px,64vw)}
+.share-card img{width:92px;aspect-ratio:16/10;object-fit:cover;
+ border-radius:10px;flex-shrink:0}
+.share-title{font-size:14px;line-height:1.4;font-weight:500}
+.share-sub{font-size:12px;opacity:.75;margin-top:4px}
+/* ---------- drawer scroll lock ---------- */
+body.drawer-open{overflow:hidden}
+nav#sidebar{overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;will-change:transform}
+body.md3 nav#sidebar{background:var(--md-surface-container)}
+#bottomnav button{align-items:center;text-align:center}
+#bottomnav button svg{display:block;margin:0 auto;flex-shrink:0}
+
+/* pinned header everywhere; chips stick right under it */
+header{transform:none!important}
+.chips{z-index:60}
+@media(max-width:800px){
+ .chips{top:70px;background:linear-gradient(180deg,var(--bg) 78%,transparent)}
+ body.md3 .chips{top:64px;background:var(--bg)}
+ body.md3 #ptr{top:72px}
+}
+@media(min-width:801px){.chips{top:56px;background:var(--bg)}}
+
+@media(max-width:800px){
+ main{margin:0}
+ #main{padding-top:68px}
+ body.md3 #main{padding-top:64px}
+ .chips{top:66px;padding-top:8px;padding-bottom:8px}
+ body.md3 .chips{top:64px}
+ .chat-head{top:68px}
+ body.md3 .chat-head{top:64px}
+}
+
+#ptr{opacity:0;visibility:hidden;transform:translate(-50%,-70px);
+ transition:transform .22s ease,opacity .22s ease,visibility .22s}
+#ptr.show{opacity:1;visibility:visible;transform:translate(-50%,6px)}
+
+.p-btn.p-text{width:auto;padding:0 12px;border-radius:18px;
+ font-size:12px;font-weight:600;white-space:nowrap}
+@media(max-width:800px){.p-time{font-size:11px}.p-controls{gap:7px;padding:7px 9px}}
+
+.p-btn.p-text{display:none}
+body.fs-mode .p-btn.p-text{display:flex;align-items:center;justify-content:center}
+@media(min-width:801px){.p-btn.p-text{display:flex;align-items:center;justify-content:center}}
+/* sheets/modals above fullscreen player */
+#sheetwrap{z-index:500}
+#modal{z-index:510}
+.toast{z-index:520}
+/* collapsible comments card (YouTube style) */
+.comments{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);
+ -webkit-backdrop-filter:blur(20px) saturate(180%);
+ border:1px solid var(--glass-border);border-radius:20px;
+ padding:14px 16px;margin-top:18px;
+ box-shadow:inset 0 1px 0 var(--glass-hi)}
+body.md3 .comments{background:var(--md-surface-container);
+ backdrop-filter:none;-webkit-backdrop-filter:none;border:none;
+ border-radius:24px;box-shadow:none}
+.cm-head-bar{display:flex;align-items:center;gap:10px;cursor:pointer;
+ padding:2px 0 10px;user-select:none}
+.cm-head-bar h2{font-size:16px;margin:0}
+.cm-count{color:var(--text2);font-size:13px}
+.cm-toggle{margin-left:auto;color:var(--text2);font-size:13px}
+.comments.collapsed .cm-input{display:none}
+.comments.collapsed #cmlist .comment:not(:first-child){display:none}
+.comments.collapsed #cmlist .cm-actions,
+.comments.collapsed #cmlist .cm-sub,
+.comments.collapsed #cmlist .cm-box{display:none}
+/* fullscreen comments side panel */
+.fs-comments{position:absolute;top:0;right:0;bottom:0;z-index:7;
+ width:min(400px,88vw);overflow-y:auto;padding:14px;
+ background:linear-gradient(180deg,rgba(255,255,255,.14),transparent),rgba(18,18,24,.55);
+ backdrop-filter:blur(30px) saturate(200%) brightness(1.08);
+ -webkit-backdrop-filter:blur(30px) saturate(200%) brightness(1.08);
+ border-left:1px solid rgba(255,255,255,.28);color:#fff;
+ transform:translateX(105%);transition:transform .35s cubic-bezier(.32,.9,.3,1);
+ overscroll-behavior:contain}
+.fs-comments.open{transform:none}
+.fs-comments .comments{background:transparent;backdrop-filter:none;
+ border:none;box-shadow:none;margin:0;padding:4px 2px 80px;color:#fff}
+.fs-comments .cm-count,.fs-comments .cm-toggle{color:rgba(255,255,255,.7)}
+.fs-comments-close{position:sticky;top:0;float:right;z-index:2;
+ width:36px;height:36px;border-radius:50%;color:#fff;font-size:16px;
+ background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+@media(max-width:800px){
+ .watch{grid-template-columns:minmax(0,1fr);padding:0 0 96px;gap:0}
+ .upnext{padding:6px 14px}
+}
+/* portrait comments bottom sheet (YouTube style) */
+.cm-sheet{position:fixed;left:0;right:0;bottom:0;z-index:480;
+ height:68dvh;display:flex;flex-direction:column;
+ background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 30%),var(--glass-strong);
+ backdrop-filter:blur(34px) saturate(210%) brightness(1.1);
+ -webkit-backdrop-filter:blur(34px) saturate(210%) brightness(1.1);
+ border-top:1px solid var(--glass-border);
+ border-radius:26px 26px 0 0;
+ box-shadow:inset 0 1px 0 var(--glass-hi),0 -18px 50px rgba(0,0,0,.4);
+ transform:translateY(105%);transition:transform .38s cubic-bezier(.32,.9,.3,1)}
+.cm-sheet.open{transform:none}
+body.md3 .cm-sheet{background:var(--md-surface-container);
+ backdrop-filter:none;-webkit-backdrop-filter:none;border-top:none;
+ border-radius:28px 28px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.25)}
+.cm-sheet-handle{width:40px;height:4px;border-radius:2px;
+ background:var(--text2);opacity:.55;margin:10px auto 2px;flex-shrink:0}
+.cm-sheet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;
+ padding:6px 16px calc(18px + env(safe-area-inset-bottom))}
+.cm-sheet-body .comments{background:transparent;backdrop-filter:none;
+ border:none;box-shadow:none;margin:0;padding:4px 0}
+.cm-sheet-scrim{position:fixed;inset:0;z-index:470;background:rgba(0,0,0,.45);
+ opacity:0;pointer-events:none;transition:opacity .3s}
+.cm-sheet-scrim.open{opacity:1;pointer-events:auto}
+/* mobile-first polish */
+@media(max-width:800px){
+ .up-head,.me-head{flex-wrap:wrap;padding:18px 16px 12px;gap:12px}
+ .up-head .up-ava,.me-head .up-ava{width:64px;height:64px;flex-shrink:0}
+ .up-head>div,.me-head>div{flex:1;min-width:0}
+ .up-name{font-size:19px;font-weight:700}
+ .up-head .msg-last,.me-head .msg-last{display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  white-space:normal;line-height:1.45}
+ .up-head .sub-btn{flex-basis:100%;height:42px;border-radius:21px;
+  font-size:15px;margin-top:2px}
+ .grid{grid-template-columns:1fr;gap:18px;padding:10px 14px 100px}
+ .card .thumb{border-radius:16px}
+ .v-title{font-size:15px;line-height:1.4}
+ .w-pad{padding:12px 14px 0}
+ .w-title{font-size:17px;line-height:1.4}
+ .w-row{flex-direction:column;align-items:stretch;gap:10px}
+ .chan{width:100%}
+ .chan .sub-btn{margin-left:auto}
+ .w-actions{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .w-actions::-webkit-scrollbar{display:none}
+ .w-actions .pill{flex-shrink:0;height:38px;padding:0 14px}
+ .desc-box{border-radius:16px}
+ .chips{padding:8px 14px;gap:8px;overflow-x:auto;flex-wrap:nowrap;
+  scrollbar-width:none}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex-shrink:0}
+ .upnext{padding:4px 14px 100px}
+ .mini-card{grid-template-columns:150px 1fr;gap:10px}
+ .page-title{font-size:20px;padding:16px 16px 8px}
+ .settings-wrap,.me-entries{margin:0 14px}
+ .msg-item,.fav-folder{padding:12px 14px}
+ .search-row{padding:12px 14px}
+ input,textarea{font-size:16px}
+ .sheet{border-radius:26px 26px 0 0}
+ .comment{padding:10px 0}
+ .cm-ava{width:34px;height:34px}
+}
+
+.sh-head{display:flex;align-items:center;padding:10px 16px 4px;
+ font-size:13px;color:var(--text2)}
+.sh-clear{margin-left:auto;color:var(--text2);font-size:13px;padding:4px 6px}
+.sh-item{display:flex;width:100%;gap:12px;align-items:center;
+ padding:11px 16px;text-align:left;font-size:15px}
+.sh-item span{flex:1;min-width:0;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap}
+.sh-del{color:var(--text2);font-size:16px;padding:2px 6px;flex-shrink:0}
+
+img,video{max-width:100%}
+.comment,.cm-text,.d-body,.msg-text,.v-title,.m-title{
+ overflow-wrap:anywhere;word-break:break-word}
+.cm-sheet-body .comments,.fs-comments .comments{max-width:100%}
+/* danmaku send: portrait bar */
+.dm-send-bar{display:flex;gap:10px;align-items:center;margin:12px 0 2px;
+ width:100%;max-width:100%;box-sizing:border-box;
+ padding:8px 10px;border-radius:999px;background:var(--glass);
+ backdrop-filter:blur(20px) saturate(180%);
+ -webkit-backdrop-filter:blur(20px) saturate(180%);
+ border:1px solid var(--glass-border);
+ box-shadow:inset 0 1px 0 var(--glass-hi)}
+body.md3 .dm-send-bar{background:var(--md-surface-container);
+ backdrop-filter:none;-webkit-backdrop-filter:none;border:none}
+.dm-send-bar img,.dm-send-bar .ava-fallback{width:32px;height:32px;
+ border-radius:50%;object-fit:cover;flex-shrink:0}
+.dm-send-bar input{flex:1;min-width:0;border:none;outline:none;
+ background:transparent;color:var(--text);font-size:15px}
+.dm-send-bar button{flex-shrink:0;height:36px;padding:0 18px;
+ border-radius:18px;background:var(--accent,#fb7299);color:#fff;
+ font-weight:600;font-size:14px}
+body.md3 .dm-send-bar button{background:var(--md-primary);
+ color:var(--md-on-primary)}
+/* danmaku send: landscape floating */
+.fs-dm-send{position:absolute;left:50%;top:18px;z-index:8;
+ transform:translate(-50%,-16px);opacity:0;pointer-events:none;
+ display:flex;gap:8px;align-items:center;width:min(560px,86vw);
+ padding:8px;border-radius:999px;color:#fff;
+ background:linear-gradient(180deg,rgba(255,255,255,.2),transparent),rgba(20,20,28,.5);
+ backdrop-filter:blur(28px) saturate(200%) brightness(1.12);
+ -webkit-backdrop-filter:blur(28px) saturate(200%) brightness(1.12);
+ border:1px solid rgba(255,255,255,.35);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 44px rgba(0,0,0,.4);
+ transition:transform .32s cubic-bezier(.32,.9,.3,1),opacity .25s}
+.fs-dm-send.open{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.fs-dm-send input{flex:1;min-width:0;border:none;outline:none;
+ background:transparent;color:#fff;font-size:16px;padding:0 12px}
+.fs-dm-send input::placeholder{color:rgba(255,255,255,.65)}
+.fs-dm-send button{flex-shrink:0;height:40px;padding:0 20px;
+ border-radius:20px;background:#fb7299;color:#fff;font-weight:700}
+.up-sign{cursor:pointer}
+.up-sign.expanded{-webkit-line-clamp:unset}
+
+@media(max-width:800px){
+ .watch .player{position:sticky;top:calc(64px + env(safe-area-inset-top));
+  z-index:60;border-radius:0;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+ body.fs-mode .watch .player{position:fixed;top:0}
+}
+
+@media(max-width:800px){
+ header{top:calc(10px + env(safe-area-inset-top))}
+ #main{padding-top:calc(76px + env(safe-area-inset-top))}
+ .chips{top:calc(70px + env(safe-area-inset-top));z-index:55}
+ .chat-head{top:calc(72px + env(safe-area-inset-top))}
+ .watch .player{top:calc(70px + env(safe-area-inset-top))}
+}
+
+header{position:fixed!important;transform:none!important;
+ transition:none!important;z-index:200}
+@media(max-width:800px){
+ .chips{position:-webkit-sticky;position:sticky;
+  top:calc(70px + env(safe-area-inset-top))!important}
+ #bottomnav{position:fixed!important;transform:none!important}
+}
+
+.watch,.w-main,.w-pad,.w-row,.upnext{min-width:0;max-width:100%}
+.w-actions{min-width:0;max-width:100%}
+@media(max-width:800px){
+ .watch{width:100vw;overflow-x:clip}
+ .w-actions{width:100%}
+ .grid,.chips{max-width:100vw}
+}
+
+@media(max-width:800px){
+ .chat-head{top:calc(72px + env(safe-area-inset-top))!important;
+  margin:4px 12px 0;padding:8px 12px;min-height:48px;
+  box-sizing:border-box}
+ .chat-body{padding:14px 14px 200px;max-width:100%;box-sizing:border-box}
+ .bubble{max-width:80%}
+ .share-card{max-width:100%}
+ .chat-input{left:12px;right:12px;
+  bottom:calc(86px + env(safe-area-inset-bottom));
+  border-radius:28px;border:1px solid var(--glass-border);
+  padding:8px;box-sizing:border-box;z-index:90}
+ .chat-input input{min-width:0;font-size:16px}
+}
+
+.lightbox{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.92);
+ display:flex;align-items:center;justify-content:center;
+ opacity:0;pointer-events:none;transition:opacity .25s}
+.lightbox.open{opacity:1;pointer-events:auto}
+.lightbox img{max-width:100vw;max-height:100dvh;object-fit:contain;
+ transition:transform .25s}
+.lightbox img.zoomed{transform:scale(2)}
+.lightbox-close{position:absolute;top:calc(14px + env(safe-area-inset-top));
+ right:16px;width:42px;height:42px;border-radius:50%;color:#fff;
+ font-size:18px;background:rgba(255,255,255,.16);
+ border:1px solid rgba(255,255,255,.35);z-index:2}
+.lightbox-dl{position:absolute;top:calc(14px + env(safe-area-inset-top));
+ left:16px;height:42px;padding:0 18px;border-radius:21px;color:#fff;
+ font-size:14px;font-weight:600;background:rgba(255,255,255,.16);
+ border:1px solid rgba(255,255,255,.35);z-index:2}
+.lightbox img{touch-action:none;will-change:transform}
+.cm-pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cm-pic{width:104px;height:104px;object-fit:cover;border-radius:12px;
+ cursor:pointer}
+
+#likebtn.on,#coinbtn.on,#favbtn.on{color:#fb7299}
+#likebtn.on svg,#coinbtn.on svg,#favbtn.on svg{fill:#fb7299}
+
+.coin-opts{display:flex;gap:14px;padding:8px 4px 4px}
+.coin-opt{flex:1;padding:20px 0 16px;border-radius:20px;text-align:center;
+ background:linear-gradient(180deg,rgba(255,255,255,.18),transparent),var(--glass-strong);
+ border:1px solid var(--glass-border);cursor:pointer}
+.coin-opt.sel{border-color:#fb7299;box-shadow:0 0 0 2px #fb7299 inset}
+.coin-opt .coin-ic{width:44px;height:44px;margin:0 auto 8px;
+ border-radius:50%;background:linear-gradient(145deg,#ffd98a,#f5a623);
+ display:flex;align-items:center;justify-content:center;
+ color:#fff;font-size:22px;font-weight:800;
+ box-shadow:0 8px 20px rgba(245,166,35,.45)}
+.coin-opt .coin-n{font-size:16px;font-weight:700}
+.coin-like-row{display:flex;align-items:center;gap:10px;padding:16px 4px 6px;
+ font-size:15px;cursor:pointer}
+.coin-like-row input{width:20px;height:20px;accent-color:#fb7299}
+
+body.tv{font-size:20px}
+body.tv #bottomnav{display:none!important}
+body.tv .grid{grid-template-columns:repeat(4,1fr)!important;gap:28px!important;padding:24px 48px!important}
+body.tv .card{border-radius:20px}
+body.tv .tv-focus{outline:4px solid #fb7299!important;outline-offset:3px;
+ transform:scale(1.04);transition:transform .15s;z-index:5;position:relative}
+body.tv header{height:76px}
+body.tv .chips{padding:14px 48px}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-left">
+    <button class="icon-btn" id="hamburger" title="菜单"></button>
+    <a class="logo" href="#/"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="word">BiliTube</span><sup>CN</sup></a>
+  </div>
+  <div class="h-center">
+    <button class="icon-btn" id="searchclose" title="返回"></button>
+    <form class="searchbox" id="searchform">
+      <input id="searchinput" placeholder="搜索" autocomplete="off">
+      <button class="search-btn" type="submit" title="搜索" id="searchbtn"></button>
+    </form>
+    <div id="suggest"></div>
+    <button class="icon-btn mic" id="micbtn" title="语音搜索"></button>
+  </div>
+  <div class="h-right">
+    <button class="icon-btn" id="mobilesearch" title="搜索"></button>
+    <button class="create-btn" id="createbtn"></button>
+    <button class="icon-btn" id="themebtn" title="切换外观"></button>
+    <span class="bell-wrap"><button class="icon-btn" id="bellbtn" title="通知"></button><span class="nav-badge" id="bellbadge"></span></span>
+    <div class="avatar-me" id="meavatar" title="宽见的Muse">宽</div>
+  </div>
+</header>
+<nav id="sidebar"></nav>
+<div id="scrim"></div>
+<main id="main"></main>
+<div id="bottomnav"></div>
+<div id="modal"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={
+ /* BiliTube custom rounded icon set */
+ menu:'M4 6.5a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 20 6.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 6.5zm0 5.5a1.5 1.5 0 0 1 1.5-1.5h13a1.5 1.5 0 0 1 0 3h-13A1.5 1.5 0 0 1 4 12zm0 5.5a1.5 1.5 0 0 1 1.5-1.5h13a1.5 1.5 0 0 1 0 3h-13A1.5 1.5 0 0 1 4 17.5z',
+ search:'M10.5 3a7.5 7.5 0 1 0 4.6 13.3l4.7 4.7a1.6 1.6 0 0 0 2.3-2.3l-4.7-4.7A7.5 7.5 0 0 0 10.5 3zm0 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z',
+ mic:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm5.5 8a.5.5 0 0 1 .5.5 6 6 0 0 1-5 5.9V20a1.5 1.5 0 0 1-3 0v-2.6a6 6 0 0 1-5-5.9.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5 4 4 0 0 0 8 0 .5.5 0 0 1 .5-.5z',
+ plus:'M12 4a1.6 1.6 0 0 1 1.6 1.6V10h4.8A1.6 1.6 0 0 1 20 11.6v.8a1.6 1.6 0 0 1-1.6 1.6h-4.8v4.4A1.6 1.6 0 0 1 12 20a1.6 1.6 0 0 1-1.6-1.6V14H5.6A1.6 1.6 0 0 1 4 12.4v-.8A1.6 1.6 0 0 1 5.6 10h4.8V5.6A1.6 1.6 0 0 1 12 4z',
+ bell:'M12 3a2 2 0 0 1 2 2v.4a6.5 6.5 0 0 1 4.5 6.1V15l1.8 2.4a1 1 0 0 1-.8 1.6H4.5a1 1 0 0 1-.8-1.6L5.5 15v-3.5A6.5 6.5 0 0 1 10 5.4V5a2 2 0 0 1 2-2zm0 18.5a2.8 2.8 0 0 1-2.8-2.8h5.6A2.8 2.8 0 0 1 12 21.5z',
+ home:'M12 3.2c.5 0 1 .2 1.4.6l7 6.4c.4.4.6.9.6 1.5V19a2 2 0 0 1-2 2h-3.6a1.6 1.6 0 0 1-1.6-1.6v-4.2a1.8 1.8 0 0 0-3.6 0v4.2A1.6 1.6 0 0 1 8.6 21H5a2 2 0 0 1-2-2v-7.3c0-.6.2-1.1.6-1.5l7-6.4c.4-.4.9-.6 1.4-.6z',
+ fire:'M12.6 2.6c.3-.3.9-.1 1 .3.5 1.7 1.5 3.2 2.7 4.6 1.6 1.9 2.7 4 2.7 6.5a7 7 0 1 1-14 0c0-2.2.9-4.2 2.2-5.9.3-.4 1-.3 1.2.2.2.6.6 1.2 1.1 1.6.3.3.9.1 1-.4.4-2.4 1.4-4.8 2.1-6.9zM12 20.5a3.6 3.6 0 0 0 3.6-3.6c0-1.5-.8-2.7-1.7-3.8-.5-.6-1.2-1.3-1.9-2.2-.7.9-1.4 1.6-1.9 2.2-.9 1.1-1.7 2.3-1.7 3.8A3.6 3.6 0 0 0 12 20.5z',
+ trophy:'M7 3h10a1 1 0 0 1 1 1v1h2.5A1.5 1.5 0 0 1 22 6.5v.7a5.5 5.5 0 0 1-4.6 5.4c-.6 1.4-1.8 2.5-3.4 2.9V19h3a1.5 1.5 0 0 1 0 3H7a1.5 1.5 0 0 1 0-3h3v-3.5c-1.6-.4-2.8-1.5-3.4-2.9A5.5 5.5 0 0 1 2 7.2v-.7A1.5 1.5 0 0 1 3.5 5H6V4a1 1 0 0 1 1-1zm-2 5.2c.2 1.2.9 2.2 2 2.7V8.2zm14 0H17v2.7c1.1-.5 1.8-1.5 2-2.7z',
+ history:'M12 3a9 9 0 1 0 9 9h-2.2a6.8 6.8 0 1 1-6.8-6.8c1.9 0 3.6.8 4.8 2.1L13.5 4.5A1.2 1.2 0 0 1 14.4 3h5.1a1.2 1.2 0 0 1 1.2 1.2v5.1a1.2 1.2 0 0 1-2 .9l-2-2A9 9 0 0 0 12 3zm-1.2 5.5a1.2 1.2 0 0 1 2.4 0v3.3l2.6 1.6a1.2 1.2 0 0 1-1.3 2l-3.2-2a1.2 1.2 0 0 1-.5-1z',
+ clock:'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2.7a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6zm-1 2.3a1 1 0 0 1 2 0v3.7l2.8 1.7a1 1 0 0 1-1 1.7l-3.3-2a1 1 0 0 1-.5-.9z',
+ dots:'M12 5a2.2 2.2 0 1 1 0-4.4A2.2 2.2 0 0 1 12 5zm0 9.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4zm0 9.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z',
+ thumb:'M3.5 10.5a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 6 21H5a1.5 1.5 0 0 1-1.5-1.5zM21.4 11.2a2.4 2.4 0 0 0-2.3-3H14l.9-4.2c.1-.5 0-1-.3-1.4L13.2 1a.8.8 0 0 0-1.2-.1L6.2 6.7a2.4 2.4 0 0 0-.7 1.7v10.1A2.4 2.4 0 0 0 7.9 21h8.6a2.4 2.4 0 0 0 2.2-1.5l2.6-6.2c.2-.6.2-1.3.1-2.1z',
+ share:'M13.5 4.2a1.2 1.2 0 0 1 2-.9l5.6 5.6a1.2 1.2 0 0 1 0 1.7l-5.6 5.6a1.2 1.2 0 0 1-2-.9v-2.6c-3.9.2-6.6 1.7-8.7 4.7-.5.7-1.6.3-1.5-.6.5-5.4 3.9-9.4 10.2-9.9z',
+ bookmark:'M7.5 3h9A2.5 2.5 0 0 1 19 5.5v13.7a1.6 1.6 0 0 1-2.4 1.4L12 17.9l-4.6 2.7A1.6 1.6 0 0 1 5 19.2V5.5A2.5 2.5 0 0 1 7.5 3z',
+ coin:'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2.7a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6zm2.9 4.1a1 1 0 0 1 0 2h-3.4v1.4h2.9a1 1 0 0 1 0 2h-2.9v1.9a1 1 0 0 1-2 0v-1.9H8.1a1 1 0 0 1 0-2h1.4v-1.4H8.1a1 1 0 0 1 0-2h1.4V7.6a1 1 0 0 1 2 0v1.7z',
+ moon:'M20.6 14.2a8.5 8.5 0 1 1-10.3-10 6.8 6.8 0 0 0 9.4 8.5c.6-.3 1.2.2 1 .8l-.1.7z',
+ back:'M19.5 10.8a1.2 1.2 0 0 1 0 2.4H8.4l4.2 4.2a1.2 1.2 0 0 1-1.7 1.7l-6.4-6.4a1.2 1.2 0 0 1 0-1.7l6.4-6.4a1.2 1.2 0 0 1 1.7 1.7l-4.2 4.5z',
+ list:'M4 6a1.5 1.5 0 0 1 1.5-1.5h1A1.5 1.5 0 0 1 8 6a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 4 6zm5.5-1.5h9A1.5 1.5 0 0 1 20 6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 8 6a1.5 1.5 0 0 1 1.5-1.5zM4 12a1.5 1.5 0 0 1 1.5-1.5h1A1.5 1.5 0 0 1 8 12a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 4 12zm5.5-1.5h9A1.5 1.5 0 0 1 20 12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 8 12a1.5 1.5 0 0 1 1.5-1.5zM4 18a1.5 1.5 0 0 1 1.5-1.5h1A1.5 1.5 0 0 1 8 18a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 4 18zm5.5-1.5h9A1.5 1.5 0 0 1 20 18a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 8 18a1.5 1.5 0 0 1 1.5-1.5z',
+ chat:'M5 3.5h14A2.5 2.5 0 0 1 21.5 6v8A2.5 2.5 0 0 1 19 16.5H9.8L5 20.3a1 1 0 0 1-1.6-.8V6A2.5 2.5 0 0 1 5 3.5zm3 5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z',
+ person:'M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 11c4.4 0 8 2.2 8 5v.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V19c0-2.8 3.6-5 8-5z',
+ gear:'M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5zm9.3 5.1a8.7 8.7 0 0 1-.2 1.8l1.9 1.5a1.4 1.4 0 0 1 .3 1.9l-1.7 2.9a1.4 1.4 0 0 1-1.9.5l-2.2-1a8.7 8.7 0 0 1-1.6.7l-.4 2.4a1.4 1.4 0 0 1-1.4 1.2h-3.4a1.4 1.4 0 0 1-1.4-1.2l-.4-2.4a8.7 8.7 0 0 1-1.6-.7l-2.2 1a1.4 1.4 0 0 1-1.9-.5L1.5 18.8a1.4 1.4 0 0 1 .3-1.9l1.9-1.5a8.7 8.7 0 0 1 0-3.6L1.8 10.3a1.4 1.4 0 0 1-.3-1.9l1.7-2.9a1.4 1.4 0 0 1 1.9-.5l2.2 1a8.7 8.7 0 0 1 1.6-.7l.4-2.4A1.4 1.4 0 0 1 10.7 1.7h3.4a1.4 1.4 0 0 1 1.4 1.2l.4 2.4c.6.2 1.1.4 1.6.7l2.2-1a1.4 1.4 0 0 1 1.9.5l1.7 2.9a1.4 1.4 0 0 1-.3 1.9l-1.9 1.5c.1.6.2 1.2.2 1.8z',
+};
+const icon=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
+function fmt(n){n=+n||0;if(n>=1e8)return (n/1e8).toFixed(1).replace(/\.0$/,'')+'亿';
+ if(n>=1e4)return (n/1e4).toFixed(1).replace(/\.0$/,'')+'万';return String(n)}
+function dur(s){s=+s||0;const h=s/3600|0,m=(s%3600)/60|0,x=s%60;
+ return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function ago(ts){if(!ts)return'';let d=(Date.now()/1000-ts)|0;if(d<0)d=0;
+ if(d<3600)return Math.max(1,d/60|0)+' 分钟前';if(d<86400)return (d/3600|0)+' 小时前';
+ if(d<2592000)return (d/86400|0)+' 天前';if(d<31536000)return (d/2592000|0)+' 个月前';
+ return (d/31536000|0)+' 年前'}
+const thumbUrl=(u,w=672,h=378)=>u?u.split('@')[0]+`@${w}w_${h}h_1c.webp`:'';
+const faceUrl=u=>u?u.split('@')[0]+'@72w_72h_1c.webp':'';
+async function api(path){const r=await fetch(path);const d=await r.json();
+ if(!r.ok||d.error)throw new Error(d.error||r.status);return d}
+function toast(msg){document.querySelector('.toast')?.remove();
+ const t=document.createElement('div');t.className='toast';t.textContent=msg;
+ document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const store={
+ get(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},
+ set(k,v){localStorage.setItem(k,JSON.stringify(v))},
+ add(k,v){const a=store.get(k).filter(x=>x.bvid!==v.bvid);a.unshift(v);
+   store.set(k,a.slice(0,200))},
+ has(k,bvid){return store.get(k).some(x=>x.bvid===bvid)},
+ del(k,bvid){store.set(k,store.get(k).filter(x=>x.bvid!==bvid))},
+};
+const REGIONS=[['动画',1],['番剧',13],['国创',167],['音乐',3],['舞蹈',129],['游戏',4],
+ ['知识',36],['科技',188],['运动',234],['汽车',223],['生活',160],['美食',211],
+ ['动物圈',217],['鬼畜',119],['时尚',155],['资讯',202],['娱乐',5],['影视',181],
+ ['纪录片',177],['电影',23],['电视剧',11]];
+const CHIPS=[['全部',0],...REGIONS.slice(0,14)];
+
+/* header + sidebar */
+$('#hamburger').innerHTML=icon('menu');
+$('#searchbtn').innerHTML=icon('search');
+$('#micbtn').innerHTML=icon('mic');
+$('#createbtn').innerHTML=icon('plus')+'创建';
+$('#themebtn').innerHTML=icon('moon');
+$('#bellbtn').innerHTML=icon('bell')+'<span class="badge">3</span>';
+$('#hamburger').onclick=()=>{
+ if(innerWidth<=800)document.body.classList.toggle('drawer-open');
+ else document.body.classList.toggle('mini')};
+$('#scrim').onclick=()=>document.body.classList.remove('drawer-open');
+$('#sidebar').addEventListener('click',e=>{
+ if(e.target.closest('.side-item'))
+  document.body.classList.remove('drawer-open')});
+$('#mobilesearch').innerHTML=icon('search');
+$('#mobilesearch').onclick=()=>{document.body.classList.add('search-open');
+ $('#searchinput').focus()};
+$('#searchclose').innerHTML=icon('back');
+$('#searchclose').onclick=()=>document.body.classList.remove('search-open');
+$('#themebtn').onclick=()=>{
+ const cur=localStorage.getItem('theme')||'dark';
+ localStorage.setItem('theme',cur==='light'?'dark':'light');
+ applyPrefs();
+ localStorage.setItem('theme',document.body.classList.contains('light')?'light':'dark')};
+applyPrefs();
+$('#createbtn').onclick=()=>toast('投稿功能还没接，先看视频吧');
+$('#bellbtn').onclick=()=>location.hash='#/messages';
+$('#micbtn').onclick=()=>toast('语音搜索还没接');
+$('#meavatar').onclick=openMeMenu;
+refreshMe();
+function searchHistory(){
+ try{return JSON.parse(localStorage.getItem('search_history')||'[]')}
+ catch{return[]}
+}
+function recordSearch(k){
+ k=(k||'').trim();if(!k)return;
+ const list=searchHistory().filter(x=>x!==k);
+ list.unshift(k);
+ localStorage.setItem('search_history',
+  JSON.stringify(list.slice(0,20)));
+}
+$('#searchform').onsubmit=e=>{e.preventDefault();
+ document.body.classList.remove('search-open');
+ const k=$('#searchinput').value.trim();
+ if(k){recordSearch(k);
+  location.hash='#/results?search_query='+encodeURIComponent(k)}};
+function renderSidebar(active){
+ const item=(href,ic,label,key)=>`<a class="side-item ${active===key?'active':''}" href="${href}">${icon(ic)}<span>${label}</span></a>`;
+ $('#sidebar').innerHTML=
+  item('#/','home','首页','home')+item('#/hot','fire','热门','hot')+
+  item('#/ranking','trophy','排行榜','ranking')+
+  `<div class="side-sec"><h3>你</h3>`+
+  item('#/history','history','历史记录','history')+
+  item('#/fav','bookmark','我的收藏','fav')+
+  item('#/following','thumb','我的关注','following')+
+  item('#/messages','chat','消息','messages')+
+  item('#/later','clock','稍后再看','later')+
+  item('#/settings','list','设置','settings')+
+  `<a class="side-item" id="sidetheme">${icon('moon')}<span>切换外观</span></a></div>`+
+  `<div class="side-sec"><h3>分区</h3>`+
+  REGIONS.map(([n,rid])=>item('#/region/'+rid,'list',n,'region'+rid)).join('')+`</div>`+
+  `<div class="side-foot">BiliTube 是非官方第三方客户端，数据来自哔哩哔哩公开接口，播放使用官方嵌入播放器。</div>`;
+ const st=$('#sidetheme');if(st)st.onclick=()=>$('#themebtn').click();
+ const bn=[['#/','home','首页','home'],['#/hot','fire','热门','hot'],
+   ['#/messages','chat','消息','messages'],['#/fav','bookmark','收藏','fav'],
+   ['#/me','person','我的','me']];
+ const navEl=$('#bottomnav');
+ if(!navEl.querySelector('.nav-indicator')){
+  // build once; rebuilding resets the indicator to the far left
+  navEl.innerHTML='<div class="nav-indicator"></div>'+bn.map(([h,ic,l,k])=>
+   `<button data-navkey="${k}" onclick="location.hash='${h}'">
+    ${icon(ic)}${l}${k==='messages'?'<span class="nav-badge"></span>':''}
+   </button>`).join('');
+  const ind=navEl.querySelector('.nav-indicator');
+  ind.style.transition='none';
+  navEl.querySelectorAll('button').forEach(b=>
+   b.classList.toggle('active',b.dataset.navkey===active));
+  moveNavIndicator();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>
+   ind.style.transition=''));
+ }else{
+  navEl.querySelectorAll('button').forEach(b=>
+   b.classList.toggle('active',b.dataset.navkey===active));
+  requestAnimationFrame(moveNavIndicator);
+ }
+ refreshUnread();
+}
+
+/* ---------- cards & grid pages ---------- */
+function cardHTML(v){
+ return `<div class="card" data-bvid="${v.bvid}">
+  <div class="thumb"><img loading="lazy" src="${thumbUrl(v.pic)}" alt="">
+   <span class="dur">${dur(v.duration)}</span></div>
+  <div class="card-meta">
+   <img class="ava" loading="lazy" src="${faceUrl(v.owner.face)}" alt="">
+   <div class="card-text">
+    <div class="card-title">${esc(v.title)}</div>
+    <div class="card-sub"><span class="up">${esc(v.owner.name)}</span><br>
+    ${fmt(v.stat.view)} 次观看 • ${ago(v.pubdate)}</div>
+   </div>
+   <button class="menu-btn" data-menu="${v.bvid}">${icon('dots')}</button>
+  </div></div>`;
+}
+function bindCards(root,videos){
+ const byId=Object.fromEntries(videos.map(v=>[v.bvid,v]));
+ root.querySelectorAll('.card').forEach(c=>{
+  c.onclick=e=>{if(e.target.closest('[data-menu]'))return;
+   location.hash='#/watch?v='+c.dataset.bvid};
+ });
+ root.querySelectorAll('[data-menu]').forEach(b=>{
+  b.onclick=e=>{e.stopPropagation();openMenu(b,byId[b.dataset.menu])};
+ });
+}
+function openMenu(btn,v){
+ document.querySelector('.dropdown')?.remove();
+ const d=document.createElement('div');d.className='dropdown';
+ const later=store.has('later',v.bvid);
+ d.innerHTML=`<button data-a="later">${icon('clock')}${later?'从稍后再看中移除':'保存到稍后再看'}</button>
+  <button data-a="copy">${icon('share')}复制视频链接</button>
+  <button data-a="open">${icon('list')}在哔哩哔哩打开</button>`;
+ document.body.appendChild(d);
+ const r=btn.getBoundingClientRect();
+ d.style.top=(r.bottom+4)+'px';
+ d.style.left=Math.max(8,Math.min(r.left-180,innerWidth-236))+'px';
+ const close=e=>{if(!d.contains(e.target)){d.remove();
+   document.removeEventListener('click',close)}};
+ setTimeout(()=>document.addEventListener('click',close),0);
+ d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
+  if(a==='later'){later?store.del('later',v.bvid):store.add('later',v);
+   toast(later?'已移除':'已保存到稍后再看')}
+  if(a==='copy'){navigator.clipboard?.writeText('https://www.bilibili.com/video/'+v.bvid);
+   toast('链接已复制')}
+  if(a==='open')open('https://www.bilibili.com/video/'+v.bvid,'_blank');
+  d.remove();document.removeEventListener('click',close)};
+}
+function skeletonGrid(n=12){
+ return `<div class="grid">${Array.from({length:n},()=>
+  `<div class="card skel"><div class="thumb"></div><div class="line" style="width:90%"></div>
+   <div class="line" style="width:55%"></div></div>`).join('')}</div>`;
+}
+let scrollHandler=null;
+function clearScroll(){if(scrollHandler){removeEventListener('scroll',scrollHandler);
+ scrollHandler=null}}
+/* Generic YouTube-style feed page with chips + infinite scroll.
+   fetchPage(page) -> {list:[video]} ; page starts at 1. */
+async function feedPage({title='',chips=null,activeChip=0,fetchPage,infinite=true}){
+ clearScroll();
+ const main=$('#main');
+ main.innerHTML=(title?`<div class="page-title">${esc(title)}</div>`:'')+
+  (chips?`<div class="chips">${chips.map(([n,rid])=>
+    `<button class="chip ${rid===activeChip?'active':''}" data-rid="${rid}">${n}</button>`).join('')}</div>`:'')+
+  skeletonGrid();
+ if(chips)main.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+   const rid=+c.dataset.rid;
+   location.hash=rid===0?'#/':'#/region/'+rid});
+ let page=1,loading=false,done=false;const all=[];
+ const grid=document.createElement('div');grid.className='grid';
+ async function load(){
+  if(loading||done)return;loading=true;
+  try{
+   const {list}=await fetchPage(page);
+   if(page===1){main.querySelector('.grid')?.remove();main.appendChild(grid)}
+   if(!list.length){done=true;
+    if(page===1)grid.outerHTML='<div class="empty">这里什么都没有</div>';
+    return}
+   const start=all.length;all.push(...list);
+   grid.insertAdjacentHTML('beforeend',list.map(cardHTML).join(''));
+   bindCards(grid,all);
+   page++;if(!infinite)done=true;
+  }catch(err){
+   if(page===1)main.innerHTML=`<div class="empty">加载失败：${esc(err.message)}<br>
+    <button class="chip" onclick="route()">重试</button></div>`;
+   done=true;
+  }finally{loading=false}
+ }
+ await load();
+ if(infinite){scrollHandler=()=>{
+   if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
+  addEventListener('scroll',scrollHandler)}
+}
+function localPage(title,key){
+ clearScroll();
+ const list=store.get(key);
+ $('#main').innerHTML=`<div class="page-title">${title}</div>`+
+  (list.length?`<div class="grid">${list.map(cardHTML).join('')}</div>`
+   :`<div class="empty">还没有内容<br>看过的视频会出现在这里</div>`);
+ if(list.length)bindCards($('#main'),list);
+}
+
+/* ---------- search ---------- */
+async function searchPage(keyword,type='video'){
+ clearScroll();
+ const main=$('#main');
+ $('#searchinput').value=keyword;
+ const tabs=[['video','视频'],['media_bangumi','番剧'],['media_ft','影视']];
+ main.innerHTML=`<div class="chips" style="padding-top:14px">${tabs.map(([k,l])=>
+   `<button class="chip ${k===type?'active':''}" data-stype="${k}">${l}</button>`).join('')}</div>
+  <div id="searchbody">${skeletonGrid(6)}</div>`;
+ main.querySelectorAll('[data-stype]').forEach(b=>b.onclick=()=>
+  location.hash='#/results?search_query='+encodeURIComponent(keyword)
+   +'&type='+b.dataset.stype);
+ let page=1,loading=false,done=false;
+ const box=document.createElement('div');box.className='results';
+ async function load(){
+  if(loading||done)return;loading=true;
+  try{
+   const {list,numResults}=await api('/api/search?keyword='+
+     encodeURIComponent(keyword)+'&page='+page+'&type='+type);
+   const body=$('#searchbody');if(!body)return;
+   if(page===1){body.innerHTML='';body.appendChild(box);
+    box.insertAdjacentHTML('beforeend',
+     `<div style="color:var(--text2)">约 ${fmt(numResults)} 个结果</div>`)}
+   if(!list.length){done=true;
+    if(page===1)box.innerHTML='<div class="empty">没有找到相关内容</div>';return}
+   if(type==='video'){
+    box.insertAdjacentHTML('beforeend',list.map(v=>`
+     <div class="result" data-bvid="${v.bvid}">
+      <div class="thumb"><img loading="lazy" src="${thumbUrl(v.pic,720,405)}">
+       <span class="dur">${dur(v.duration)}</span></div>
+      <div style="min-width:0">
+       <div class="r-title">${esc(v.title)}</div>
+       <div class="r-meta">${fmt(v.stat.view)} 次观看 • ${ago(v.pubdate)}</div>
+       <div class="r-up"><img src="${faceUrl(v.owner.face)}">${esc(v.owner.name)}</div>
+       <div class="r-desc">${esc(v.desc)}</div>
+      </div></div>`).join(''));
+    box.querySelectorAll('.result').forEach(r=>r.onclick=()=>
+      location.hash='#/watch?v='+r.dataset.bvid);
+   }else{
+    box.insertAdjacentHTML('beforeend',list.map(m=>`
+     <div class="media-card" data-season="${m.season_id}">
+      <img loading="lazy" src="${thumbUrl(m.cover,312,416)}">
+      <div style="min-width:0">
+       <div class="media-title">${esc(m.title)}</div>
+       <div class="media-meta">${esc(m.type_name)} · ${esc(m.index_show||'')}
+        ${m.score?` · <span class="score">${m.score} 分</span>`:''}
+        ${m.areas?' · '+esc(m.areas):''}</div>
+       <div class="media-meta">${esc(m.styles||'')}</div>
+       <div class="media-desc">${esc(m.desc||'')}</div>
+      </div></div>`).join(''));
+    box.querySelectorAll('.media-card').forEach(r=>r.onclick=()=>
+      location.hash='#/bangumi?season_id='+r.dataset.season);
+   }
+   page++;
+  }catch(err){done=true;
+   if(page===1){const body=$('#searchbody');
+    if(body)body.innerHTML=`<div class="empty">搜索失败：${esc(err.message)}</div>`}
+  }finally{loading=false}
+ }
+ await load();
+ scrollHandler=()=>{if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
+ addEventListener('scroll',scrollHandler);
+}
+
+/* ---------- watch ---------- */
+// Minimal QR Code generator: byte mode, ECC level M, versions 1-10.
+// Based on the QR Code 2005 specification (Reed-Solomon over GF(256)).
+const QR=(()=>{
+ const ECC_PER_BLOCK=[10,16,26,18,24,16,18,22,22,26];       // level M, v1-10
+ const NUM_BLOCKS=[1,1,1,2,2,4,4,4,5,5];                    // level M, v1-10
+ const ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34],
+              [6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+ const REMAINDER=[0,7,7,7,7,7,0,0,0,0];
+
+ function rawDataModules(ver){
+  let result=(16*ver+128)*ver+64;
+  if(ver>=2){
+   const numAlign=Math.floor(ver/7)+2;
+   result-=(25*numAlign-10)*numAlign-55;
+   if(ver>=7)result-=36;
+  }
+  return result;
+ }
+ function dataCodewords(ver){
+  return Math.floor(rawDataModules(ver)/8)
+   -ECC_PER_BLOCK[ver-1]*NUM_BLOCKS[ver-1];
+ }
+ function gfMul(x,y){
+  let z=0;
+  for(let i=7;i>=0;i--){
+   z=(z<<1)^((z>>>7)*0x11D);
+   if(((y>>>i)&1)!==0)z^=x;
+  }
+  return z;
+ }
+ function rsDivisor(deg){
+  const result=new Array(deg).fill(0);
+  result[deg-1]=1;
+  let root=1;
+  for(let i=0;i<deg;i++){
+   for(let j=0;j<result.length;j++){
+    result[j]=gfMul(result[j],root);
+    if(j+1<result.length)result[j]^=result[j+1];
+   }
+   root=gfMul(root,0x02);
+  }
+  return result;
+ }
+ function rsRemainder(data,div){
+  const result=new Array(div.length).fill(0);
+  for(const b of data){
+   const factor=b^result.shift();
+   result.push(0);
+   div.forEach((coef,i)=>result[i]^=gfMul(coef,factor));
+  }
+  return result;
+ }
+ function encodeData(bytes,ver){
+  const bits=[];
+  const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+  push(0x4,4);                       // byte mode
+  push(bytes.length,ver<=9?8:16);
+  bytes.forEach(b=>push(b,8));
+  const capacity=dataCodewords(ver)*8;
+  push(0,Math.min(4,capacity-bits.length));
+  push(0,(8-bits.length%8)%8);
+  for(let pad=0xEC;bits.length<capacity;pad^=0xEC^0x11)push(pad,8);
+  const out=[];
+  for(let i=0;i<bits.length;i+=8)
+   out.push(bits.slice(i,i+8).reduce((a,b)=>(a<<1)|b,0));
+  return out;
+ }
+ function addEccInterleave(data,ver){
+  const numBlocks=NUM_BLOCKS[ver-1],eccLen=ECC_PER_BLOCK[ver-1];
+  const rawCodewords=Math.floor(rawDataModules(ver)/8);
+  const numShort=numBlocks-rawCodewords%numBlocks;
+  const shortLen=Math.floor(rawCodewords/numBlocks);
+  const blocks=[];const div=rsDivisor(eccLen);
+  let k=0;
+  for(let i=0;i<numBlocks;i++){
+   const datLen=shortLen-eccLen+(i>=numShort?1:0);
+   const block=data.slice(k,k+datLen);k+=datLen;
+   const ecc=rsRemainder(block,div);
+   if(i<numShort)block.push(0);
+   blocks.push(block.concat(ecc));
+  }
+  const result=[];
+  for(let i=0;i<blocks[0].length;i++)
+   blocks.forEach((block,j)=>{
+    if(i!==shortLen-eccLen||j>=numShort)result.push(block[i]);
+   });
+  return result;
+ }
+ function makeMatrix(ver){
+  const size=ver*4+17;
+  const mod=Array.from({length:size},()=>new Array(size).fill(false));
+  const fn=Array.from({length:size},()=>new Array(size).fill(false));
+  const set=(x,y,v)=>{if(0<=x&&x<size&&0<=y&&y<size){mod[y][x]=v;fn[y][x]=true}};
+  // timing
+  for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  // finders
+  const finder=(x,y)=>{
+   for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+    const dist=Math.max(Math.abs(dx),Math.abs(dy));
+    set(x+dx,y+dy,dist!==2&&dist!==4);
+   }
+  };
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  // alignment
+  const pos=ALIGN[ver-1];
+  for(const a of pos)for(const b of pos){
+   if(!((a===pos[0]&&b===pos[0])||(a===pos[0]&&b===pos[pos.length-1])
+        ||(a===pos[pos.length-1]&&b===pos[0]))){
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+     set(b+dx,a+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+   }
+  }
+  // reserve format info (drawn later with mask) + dark module
+  const format=(mask)=>{
+   const data=(0<<3)|mask; // ECC M format bits = 0
+   let rem=data;
+   for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+   const bits=((data<<10)|rem)^0x5412;
+   const get=i=>((bits>>>i)&1)!==0;
+   for(let i=0;i<=5;i++)set(8,i,get(i));
+   set(8,7,get(6));set(8,8,get(7));set(7,8,get(8));
+   for(let i=9;i<15;i++)set(14-i,8,get(i));
+   for(let i=0;i<8;i++)set(size-1-i,8,get(i));
+   for(let i=8;i<15;i++)set(8,size-15+i,get(i));
+   set(8,size-8,true);
+  };
+  format(0);
+  // version info
+  if(ver>=7){
+   let rem=ver;
+   for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1F25);
+   const bits=(ver<<12)|rem;
+   for(let i=0;i<18;i++){
+    const bit=((bits>>>i)&1)!==0;
+    set(Math.floor(i/3),i%3+size-11,bit);
+    set(i%3+size-11,Math.floor(i/3),bit);
+   }
+  }
+  return{size,mod,fn,format};
+ }
+ function drawData(m,data,ver){
+  const bits=[];
+  data.forEach(b=>{for(let i=7;i>=0;i--)bits.push((b>>>i)&1)});
+  for(let i=0;i<REMAINDER[ver-1];i++)bits.push(0);
+  let idx=0;
+  for(let right=m.size-1;right>=1;right-=2){
+   if(right===6)right=5;
+   for(let vert=0;vert<m.size;vert++){
+    for(let j=0;j<2;j++){
+     const x=right-j;
+     const upward=((right+1)&2)===0;
+     const y=upward?m.size-1-vert:vert;
+     if(!m.fn[y][x]&&idx<bits.length)m.mod[y][x]=bits[idx++]!==0;
+    }
+   }
+  }
+ }
+ const MASKS=[
+  (x,y)=>(x+y)%2===0,
+  (x,y)=>y%2===0,
+  (x,y)=>x%3===0,
+  (x,y)=>(x+y)%3===0,
+  (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,
+  (x,y)=>(x*y)%2+(x*y)%3===0,
+  (x,y)=>((x*y)%2+(x*y)%3)%2===0,
+  (x,y)=>((x+y)%2+(x*y)%3)%2===0,
+ ];
+ function penalty(mod){
+  const size=mod.length;let result=0;
+  const runHistory=new Array(7).fill(0);
+  const runAdd=(len,hist)=>{
+   if(hist[0]===0)len+=size;
+   hist.pop();hist.unshift(len);
+  };
+  const runCount=hist=>{
+   const n=hist[1];let core=n>0&&hist[2]===n&&hist[3]===n*3
+     &&hist[4]===n&&hist[5]===n;
+   return (core&&hist[0]>=n*4&&hist[6]>=n?1:0)
+        +(core&&hist[6]>=n*4&&hist[0]>=n?1:0);
+  };
+  const terminate=(color,len,hist)=>{
+   if(color){runAdd(len,hist);return runCount(hist)}
+   runAdd(len+size,hist);return runCount(hist);
+  };
+  for(let y=0;y<size;y++){
+   let color=false,len=0;runHistory.fill(0);
+   for(let x=0;x<size;x++){
+    if(mod[y][x]===color){len++;if(len===5)result+=3;else if(len>5)result++}
+    else{runAdd(len,runHistory);if(!color)result+=runCount(runHistory)*40;
+         color=mod[y][x];len=1}
+   }
+   result+=terminate(color,len,runHistory)*40;
+  }
+  for(let x=0;x<size;x++){
+   let color=false,len=0;runHistory.fill(0);
+   for(let y=0;y<size;y++){
+    if(mod[y][x]===color){len++;if(len===5)result+=3;else if(len>5)result++}
+    else{runAdd(len,runHistory);if(!color)result+=runCount(runHistory)*40;
+         color=mod[y][x];len=1}
+   }
+   result+=terminate(color,len,runHistory)*40;
+  }
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){
+   const c=mod[y][x];
+   if(c===mod[y][x+1]&&c===mod[y+1][x]&&c===mod[y+1][x+1])result+=3;
+  }
+  let dark=0;
+  mod.forEach(row=>row.forEach(v=>{if(v)dark++}));
+  const total=size*size;
+  const k=Math.ceil(Math.abs(dark*20-total*10)/total)-1;
+  result+=k*10;
+  return result;
+ }
+ function encode(text){
+  const bytes=[...new TextEncoder().encode(text)];
+  let ver=1;
+  while(ver<=10&&(4+(ver<=9?8:16)+bytes.length*8>dataCodewords(ver)*8))ver++;
+  if(ver>10)throw new Error('too long for QR');
+  const data=addEccInterleave(encodeData(bytes,ver),ver);
+  let best=null,bestPenalty=Infinity;
+  for(let mask=0;mask<8;mask++){
+   const m=makeMatrix(ver);
+   drawData(m,data,ver);
+   for(let y=0;y<m.size;y++)for(let x=0;x<m.size;x++)
+    if(!m.fn[y][x]&&MASKS[mask](x,y))m.mod[y][x]=!m.mod[y][x];
+   m.format(mask);
+   const p=penalty(m.mod);
+   if(p<bestPenalty){bestPenalty=p;best=m.mod}
+  }
+  return best;
+ }
+ function draw(canvas,text,scale=6){
+  const mod=encode(text),size=mod.length,quiet=4;
+  canvas.width=canvas.height=(size+quiet*2)*scale;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#000';
+  mod.forEach((row,y)=>row.forEach((v,x)=>{
+   if(v)ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+  }));
+ }
+ return{encode,draw};
+})();
+
+/* ---------- login ---------- */
+let me={isLogin:false};
+let loginTimer=null;
+async function refreshMe(){
+ try{me=await api('/api/nav')}catch{me={isLogin:false}}
+ const av=$('#meavatar');
+ if(me.isLogin&&me.face){
+  av.innerHTML=`<img src="${faceUrl(me.face)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+  av.title=me.uname;
+ }else{av.textContent='宽';av.title='点击登录 B 站'}
+ refreshUnread();
+ return me;
+}
+function closeModal(){
+ $('#modal').style.display='none';
+ if(loginTimer){clearInterval(loginTimer);loginTimer=null}
+}
+function openModal(html){
+ const m=$('#modal');
+ m.innerHTML=`<div class="modal-box">${html}</div>`;
+ m.style.display='flex';
+ m.onclick=e=>{if(e.target===m)closeModal()};
+}
+async function openLogin(){
+ openModal(`<h3>登录哔哩哔哩</h3>
+  <canvas id="qrcanvas" width="228" height="228"></canvas>
+  <div id="qrstatus" style="color:var(--text2)">正在生成二维码…</div>
+  <div style="color:var(--text2);font-size:13px;line-height:1.6">
+   用 B 站 App「扫一扫」扫码登录；同一台手机可以先截图，
+   再在扫一扫里从相册识别。</div>
+  ${window.AndroidApp?'<button class="pill" id="pwlogin">账号密码登录</button>':''}
+  <button class="pill" id="qrclose">取消</button>`);
+ $('#qrclose').onclick=closeModal;
+ const pw=$('#pwlogin');
+ if(pw)pw.onclick=()=>{closeModal();AndroidApp.openLogin()};
+ let qr;
+ try{qr=await api('/api/qrgen')}
+ catch(e){$('#qrstatus').textContent='二维码生成失败：'+e.message;return}
+ QR.draw($('#qrcanvas'),qr.url,4);
+ $('#qrstatus').textContent='等待扫码…';
+ loginTimer=setInterval(async()=>{
+  let r;
+  try{r=await api('/api/qrpoll?key='+encodeURIComponent(qr.key))}
+  catch{return}
+  const st=$('#qrstatus');if(!st){closeModal();return}
+  if(r.code===0){
+   closeModal();await refreshMe();
+   toast('登录成功，'+me.uname);
+   route();
+  }else if(r.code===86090)st.textContent='已扫码，请在手机上确认';
+  else if(r.code===86038){
+   clearInterval(loginTimer);loginTimer=null;
+   st.innerHTML='二维码已过期 <a href="#" id="qrrefresh" style="color:#3ea6ff">点击刷新</a>';
+   $('#qrrefresh').onclick=e=>{e.preventDefault();openLogin()};
+  }
+ },2000);
+}
+function openMeMenu(){
+ if(!me.isLogin){openLogin();return}
+ openModal(`<h3>${esc(me.uname)}</h3>
+  <div style="color:var(--text2)">${me.vip?'大会员':'普通会员'} · UID ${me.mid}</div>
+  <button class="pill" id="logoutbtn">退出登录</button>
+  <button class="pill" id="meclose">关闭</button>`);
+ $('#meclose').onclick=closeModal;
+ $('#logoutbtn').onclick=async()=>{
+  await api('/api/logout').catch(()=>{});
+  if(window.AndroidApp&&AndroidApp.clearLoginCookies)
+   AndroidApp.clearLoginCookies();
+  closeModal();await refreshMe();toast('已退出登录');route();
+ };
+}
+async function doAction(type,params,btn,okMsg){
+ if(!me.isLogin){toast('先登录 B 站账号');openLogin();return false}
+ const qs=new URLSearchParams({type,...params});
+ try{
+  const r=await api('/api/action?'+qs);
+  if(r.code===0){toast(okMsg);if(btn)btn.classList.add('on');return true}
+  toast(r.message||'操作失败');
+ }catch(e){toast('操作失败：'+e.message)}
+ return false;
+}
+
+async function sendDanmaku(text){
+ if(!me.isLogin){toast('先登录 B 站账号');openLogin();return false}
+ const ctx=window.__dmSend;
+ if(!ctx){toast('当前页面不能发弹幕');return false}
+ const vid=$('#video');
+ const qs=new URLSearchParams({cid:ctx.cid,aid:ctx.aid||'',
+  msg:text,progress:Math.round((vid?vid.currentTime:0)*1000)});
+ try{
+  const r=await api('/api/postdanmaku?'+qs);
+  if(r.code===0){
+   toast('弹幕已发送');
+   if(window.__dmLocal)window.__dmLocal(text);
+   if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(20);
+   return true;
+  }
+  toast(r.message||'弹幕发送失败');
+ }catch(e){toast('弹幕发送失败：'+e.message)}
+ return false;
+}
+function mountDmSendBar(){
+ const row=document.querySelector('.w-row');
+ if(!row||document.querySelector('.dm-send-bar'))return;
+ const bar=document.createElement('div');
+ bar.className='dm-send-bar';
+ bar.innerHTML=`${me.isLogin&&me.face
+   ?`<img src="${faceUrl(me.face)}">`
+   :'<div class="ava-fallback">宽</div>'}
+  <input placeholder="发一条友善的弹幕" maxlength="100" autocomplete="off">
+  <button>发送</button>`;
+ row.after(bar);
+ const input=bar.querySelector('input');
+ const send=async()=>{
+  const text=input.value.trim();if(!text)return;
+  if(await sendDanmaku(text))input.value='';
+ };
+ bar.querySelector('button').onclick=send;
+ input.addEventListener('keydown',e=>{
+  if(e.key==='Enter')send()});
+}
+
+/* ---------- danmaku ---------- */
+let dmCleanup=null;
+function startDanmaku(video,canvas,cid){
+ if(dmCleanup)dmCleanup();
+ const ctx=canvas.getContext('2d');
+ let items=[],idx=0,active=[],raf=0,alive=true;
+ let on=localStorage.getItem('dm_on')!=='0';
+ const laneFree=[],topFree=[],bottomFree=[];
+ api('/api/danmaku?cid='+cid).then(d=>{items=d.list;seekReset()})
+  .catch(()=>{});
+ function seekReset(){
+  active=[];laneFree.length=0;topFree.length=0;bottomFree.length=0;
+  const t=video.currentTime;
+  idx=items.findIndex(d=>d.t>=t-0.1);
+  if(idx<0)idx=items.length;
+ }
+ video.addEventListener('seeking',seekReset);
+ function resize(){
+  const r=canvas.parentElement.getBoundingClientRect();
+  const dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=r.width*dpr;canvas.height=r.height*dpr;
+ }
+ resize();
+ const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);
+ function spawn(d,w,h,fontBase){
+  ctx.font=`600 ${fontBase*(d.s/25)}px sans-serif`;
+  const tw=ctx.measureText(d.x).width;
+  const laneH=fontBase*1.35;
+  const lanes=Math.max(1,Math.floor(h*0.75/laneH));
+  if(d.m===1){
+   const dur=Math.max(5,Math.min(10,(w+tw)/Math.max(120,w/7)));
+   const speed=(w+tw)/dur;
+   let lane=-1;
+   for(let i=0;i<lanes;i++){
+    if((laneFree[i]||0)<=video.currentTime){lane=i;break}
+   }
+   if(lane<0)return; // screen full, drop like the real client does
+   laneFree[lane]=video.currentTime+(tw+30)/speed;
+   active.push({...d,lane,tw,dur,speed});
+  }else{
+   const free=d.m===5?topFree:bottomFree;
+   let lane=-1;
+   for(let i=0;i<6;i++)if((free[i]||0)<=video.currentTime){lane=i;break}
+   if(lane<0)return;
+   free[lane]=video.currentTime+4;
+   active.push({...d,lane,tw,dur:4});
+  }
+ }
+ function frame(){
+  if(!alive)return;
+  raf=requestAnimationFrame(frame);
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  if(!on||!items.length)return;
+  const now=video.currentTime;
+  const dprNow=Math.min(devicePixelRatio||1,2);
+  const fontBase=Math.max(15,Math.min(30,(w/dprNow)/22))*dprNow
+   *(+(localStorage.getItem('dm_scale')||1));
+  ctx.globalAlpha=+(localStorage.getItem('dm_opacity')||1);
+  while(idx<items.length&&items[idx].t<=now+0.05){
+   if(items[idx].t>=now-1)spawn(items[idx],w,h,fontBase);
+   idx++;
+  }
+  const laneH=fontBase*1.35;
+  ctx.textBaseline='top';
+  active=active.filter(d=>{
+   const age=now-d.t;
+   if(age>d.dur)return false;
+   const fs=fontBase*(d.s/25);
+   ctx.font=`600 ${fs}px sans-serif`;
+   let x,y;
+   if(d.m===1){x=w-age*d.speed;y=6+d.lane*laneH}
+   else if(d.m===5){x=(w-d.tw)/2;y=6+d.lane*laneH}
+   else{x=(w-d.tw)/2;y=h-6-(d.lane+1)*laneH}
+   ctx.lineWidth=Math.max(2,fs/9);
+   ctx.strokeStyle='rgba(0,0,0,.75)';
+   ctx.strokeText(d.x,x,y);
+   ctx.fillStyle='#'+(d.c>>>0).toString(16).padStart(6,'0');
+   ctx.fillText(d.x,x,y);
+   return true;
+  });
+ }
+ raf=requestAnimationFrame(frame);
+ dmCleanup=()=>{
+  alive=false;cancelAnimationFrame(raf);ro.disconnect();
+  video.removeEventListener('seeking',seekReset);
+ };
+ return{
+  toggle(){on=!on;localStorage.setItem('dm_on',on?'1':'0');
+   if(!on)ctx.clearRect(0,0,canvas.width,canvas.height);
+   return on},
+  isOn:()=>on,
+  addLocal(text){
+   items.push({t:video.currentTime+0.05,text,mode:1,color:16777215});
+   items.sort((a,b)=>a.t-b.t);seekReset();
+  },
+ };
+}
+
+/* ---------- bottom sheet ---------- */
+function bottomSheet(title,bodyHTML){
+ closeSheet();
+ const wrap=document.createElement('div');
+ wrap.id='sheetwrap';
+ wrap.innerHTML=`<div class="sheet-back"></div>
+  <div class="sheet"><div class="sheet-handle"></div>
+  ${title?`<div class="sheet-title">${esc(title)}</div>`:''}
+  <div class="sheet-body">${bodyHTML}</div></div>`;
+ document.body.appendChild(wrap);
+ requestAnimationFrame(()=>wrap.classList.add('open'));
+ wrap.querySelector('.sheet-back').onclick=closeSheet;
+ return wrap;
+}
+function closeSheet(){
+ const w=$('#sheetwrap');if(!w)return;
+ w.classList.remove('open');
+ setTimeout(()=>w.remove(),220);
+}
+function sheetPick(title,options,current,onPick){
+ const wrap=bottomSheet(title,options.map(o=>
+  `<button class="sheet-item ${o.value===current?'sel':''}" data-v="${o.value}">
+   <span>${esc(o.label)}</span>${o.value===current?'<span class="sheet-check">✓</span>':''}
+  </button>`).join(''));
+ wrap.querySelectorAll('.sheet-item').forEach(b=>b.onclick=()=>{
+  closeSheet();onPick(b.dataset.v)});
+}
+
+/* ---------- unread badge ---------- */
+let unreadCounts={reply:0,at:0,like:0,dm:0};
+async function refreshUnread(){
+ if(!me.isLogin)return;
+ try{
+  unreadCounts=await api('/api/unread');
+  const total=unreadCounts.reply+unreadCounts.at
+   +unreadCounts.like+unreadCounts.dm;
+  document.querySelectorAll('.nav-badge').forEach(b=>{
+   b.textContent=total>99?'99+':total;
+   b.style.display=total?'flex':'none'});
+  const bell=$('#bellbadge');
+  if(bell){bell.textContent=total>99?'99+':total;
+   bell.style.display=total?'flex':'none'}
+ }catch{}
+}
+setInterval(refreshUnread,60000);
+
+/* ---------- login-required placeholder ---------- */
+function needLoginHTML(what){
+ return `<div class="empty">
+  <div style="font-size:17px;margin-bottom:8px">登录后查看${what}</div>
+  <div style="color:var(--text2);margin-bottom:18px">和你的 B 站账号实时同步</div>
+  <button class="pill on" id="needlogin" style="padding:10px 28px">去登录</button>
+ </div>`;
+}
+function bindNeedLogin(){
+ const b=$('#needlogin');if(b)b.onclick=openLogin;
+}
+
+/* ---------- messages ---------- */
+async function messagesPage(tab='dm'){
+ clearScroll();
+ const main=$('#main');
+ if(!me.isLogin){
+  main.innerHTML=`<div class="page-title">消息</div>`+needLoginHTML('消息');
+  bindNeedLogin();return;
+ }
+ const tabs=[['dm','私信'],['reply','回复我的'],['at','@我'],['like','收到的赞']];
+ const badge=k=>{const n=unreadCounts[k]||0;
+  return n?`<span class="tab-badge">${n>99?'99+':n}</span>`:''};
+ main.innerHTML=`<div class="page-title">消息</div>
+  <div class="chips">${tabs.map(([k,l])=>
+   `<button class="chip ${k===tab?'active':''}" data-tab="${k}">${l}${badge(k)}</button>`).join('')}</div>
+  <div id="msglist"><div class="empty">加载中…</div></div>`;
+ main.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>
+  messagesPage(b.dataset.tab));
+ const box=$('#msglist');
+ try{
+  if(tab==='dm'){
+   const {list}=await api('/api/dmsessions');
+   if(!list.length){box.innerHTML='<div class="empty">还没有私信</div>';return}
+   box.innerHTML=list.map(s=>`
+    <div class="msg-row" data-talker="${s.talker_id}">
+     <div class="msg-ava">${s.avatar
+       ?`<img src="${faceUrl(s.avatar)}">`:'<div class="ava-fallback">?</div>'}
+      ${s.unread?`<span class="nav-badge" style="display:flex">${s.unread}</span>`:''}</div>
+     <div class="msg-main"><div class="msg-name" data-name="${s.talker_id}">
+       ${esc(s.uname||'用户'+s.talker_id)}</div>
+      <div class="msg-last">${esc(s.last)}</div></div>
+     <div class="msg-time">${s.time?ago(s.time):''}</div>
+    </div>`).join('');
+   box.querySelectorAll('.msg-row').forEach(r=>r.onclick=()=>
+    location.hash='#/chat?talker='+r.dataset.talker);
+   // fill in names/avatars the session list did not include
+   list.filter(s=>!s.uname).slice(0,20).forEach(s=>{
+    api('/api/card?mid='+s.talker_id).then(c=>{
+     const el=box.querySelector(`[data-name="${s.talker_id}"]`);
+     if(el&&c.name)el.textContent=c.name;
+    }).catch(()=>{})});
+  }else{
+   const {list}=await api('/api/msgfeed?type='+tab);
+   if(!list.length){box.innerHTML='<div class="empty">暂时没有</div>';return}
+   const verb={reply:'回复了你',at:'@了你',like:'赞了你的评论'}[tab];
+   box.innerHTML=list.map(m=>`
+    <div class="msg-row" ${m.bvid?`data-bvid="${m.bvid}"`:''}>
+     <div class="msg-ava"><img src="${faceUrl(m.avatar)}"></div>
+     <div class="msg-main">
+      <div class="msg-name">${esc(m.uname)} <span class="msg-verb">${verb}${m.count>1?' 等'+m.count+'人':''}</span></div>
+      ${m.content?`<div class="msg-last">${esc(m.content)}</div>`:''}
+      ${m.title?`<div class="msg-title">${esc(m.title)}</div>`:''}
+     </div>
+     <div class="msg-time">${m.time?ago(m.time):''}</div>
+    </div>`).join('');
+   box.querySelectorAll('[data-bvid]').forEach(r=>r.onclick=()=>
+    location.hash='#/watch?v='+r.dataset.bvid);
+  }
+ }catch(e){box.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+ refreshUnread();
+}
+
+async function chatPage(talkerId){
+ clearScroll();
+ const main=$('#main');
+ if(!me.isLogin){main.innerHTML=needLoginHTML('私信');bindNeedLogin();return}
+ main.innerHTML=`<div class="chat-head">
+   <button class="icon-btn" id="chatback">${icon('back')}</button>
+   <div class="chat-name" id="chatname">私信</div></div>
+  <div class="chat-body" id="chatbody"><div class="empty">加载中…</div></div>
+  <div class="chat-input">
+   <input id="chattext" placeholder="发私信…" autocomplete="off">
+   <button class="pill on" id="chatsend">发送</button></div>`;
+ $('#chatback').onclick=()=>location.hash='#/messages';
+ const chatInputEl=main.querySelector('.chat-input');
+ const chatTextEl=$('#chattext');
+ function placeChatInput(kbNative){
+  if(!chatInputEl||!chatInputEl.isConnected)return;
+  const vv=window.visualViewport;
+  const kb=(typeof kbNative==='number')?kbNative
+   :(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0);
+  chatInputEl.style.bottom=(kb>60?kb+10:86)+'px';
+ }
+ window.__kbHeight=h=>placeChatInput(h);
+ if(window.visualViewport){
+  visualViewport.addEventListener('resize',placeChatInput);
+  visualViewport.addEventListener('scroll',placeChatInput);
+ }
+ chatTextEl.addEventListener('focus',()=>{
+  placeChatInput();
+  setTimeout(placeChatInput,120);
+  setTimeout(placeChatInput,350);
+ });
+ chatTextEl.addEventListener('blur',()=>{
+  setTimeout(placeChatInput,120)});
+ api('/api/card?mid='+talkerId).then(c=>{
+  if(c.name)$('#chatname').textContent=c.name}).catch(()=>{});
+ const body=$('#chatbody');
+ async function load(scroll=true){
+  try{
+   const [{list}]=await Promise.all([
+    api('/api/dmmessages?talker_id='+talkerId),loadEmotes()]);
+   body.innerHTML=list.length?list.map(dmBubbleHTML).join('')
+    :'<div class="empty">还没有消息，打个招呼吧</div>';
+   body.querySelectorAll('.chat-img').forEach(img=>
+    img.onclick=()=>openLightbox(img.dataset.full));
+   body.querySelectorAll('.share-card[data-bvid]').forEach(c=>
+    c.onclick=()=>location.hash='#/watch?v='+c.dataset.bvid);
+   if(scroll)body.scrollTop=body.scrollHeight;
+  }catch(e){body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+ }
+ await load();
+ async function send(){
+  const input=$('#chattext');
+  const text=input.value.trim();if(!text)return;
+  input.value='';
+  body.insertAdjacentHTML('beforeend',
+   `<div class="bubble-row mine"><div class="bubble">${esc(text)}</div></div>`);
+  body.scrollTop=body.scrollHeight;
+  try{
+   const r=await api('/api/dmsend?talker_id='+talkerId
+    +'&message='+encodeURIComponent(text));
+   if(r.code!==0)toast('发送失败：'+(r.message||r.code));
+  }catch(e){toast('发送失败：'+e.message)}
+ }
+ $('#chatsend').onclick=send;
+ $('#chattext').addEventListener('keydown',e=>{
+  if(e.key==='Enter')send()});
+}
+
+/* ---------- favorites / history / followings / me / up ---------- */
+async function favPage(){
+ clearScroll();
+ const main=$('#main');
+ if(!me.isLogin){
+  main.innerHTML=`<div class="page-title">我的收藏</div>`+needLoginHTML('收藏');
+  bindNeedLogin();return;
+ }
+ main.innerHTML=`<div class="page-title">我的收藏</div>
+  <div id="favfolders" class="chips"></div><div id="favbody">${skeletonGrid(8)}</div>`;
+ let folders=[];
+ try{folders=(await api('/api/favfolders')).list}catch(e){
+  $('#favbody').innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;
+  return}
+ if(!folders.length){
+  $('#favbody').innerHTML='<div class="empty">还没有收藏夹</div>';return}
+ const chipsBox=$('#favfolders');
+ chipsBox.innerHTML=folders.map((f,i)=>
+  `<button class="chip ${i===0?'active':''}" data-id="${f.id}">
+   ${esc(f.title)}（${f.count}）</button>`).join('');
+ async function loadFolder(id){
+  chipsBox.querySelectorAll('.chip').forEach(c=>
+   c.classList.toggle('active',+c.dataset.id===id));
+  const body=$('#favbody');body.innerHTML=skeletonGrid(8);
+  let pn=1,done=false,loading=false;const all=[];
+  const grid=document.createElement('div');grid.className='grid';
+  async function load(){
+   if(loading||done)return;loading=true;
+   try{
+    const {list,has_more}=await api(
+     `/api/favlist?media_id=${id}&pn=${pn}`);
+    if(pn===1){body.innerHTML='';body.appendChild(grid)}
+    if(!list.length){done=true;
+     if(pn===1)grid.outerHTML='<div class="empty">这个收藏夹是空的</div>';
+     return}
+    all.push(...list);
+    grid.insertAdjacentHTML('beforeend',list.map(cardHTML).join(''));
+    bindCards(grid,all);
+    pn++;if(!has_more)done=true;
+   }catch(e){done=true;
+    if(pn===1)body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;
+   }finally{loading=false}
+  }
+  clearScroll();await load();
+  scrollHandler=()=>{
+   if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
+  addEventListener('scroll',scrollHandler);
+ }
+ chipsBox.querySelectorAll('.chip').forEach(c=>c.onclick=()=>
+  loadFolder(+c.dataset.id));
+ loadFolder(folders[0].id);
+}
+
+async function historyPage(){
+ if(!me.isLogin){localPage('历史记录（本地）','history');return}
+ clearScroll();
+ const main=$('#main');
+ main.innerHTML=`<div class="page-title">历史记录</div>`+skeletonGrid(8);
+ let cursor={max:0,view_at:0},done=false,loading=false;const all=[];
+ const grid=document.createElement('div');grid.className='grid';
+ async function load(){
+  if(loading||done)return;loading=true;
+  try{
+   const r=await api(`/api/myhistory?max=${cursor.max}&view_at=${cursor.view_at}`);
+   if(r.code!==0)throw new Error('历史记录获取失败');
+   if(!all.length){main.querySelector('.grid')?.remove();
+    main.appendChild(grid)}
+   if(!r.list.length){done=true;
+    if(!all.length)grid.outerHTML='<div class="empty">还没有观看历史</div>';
+    return}
+   all.push(...r.list);
+   grid.insertAdjacentHTML('beforeend',r.list.map(cardHTML).join(''));
+   bindCards(grid,all);
+   cursor=r.cursor;
+   if(!cursor.max)done=true;
+  }catch(e){done=true;
+   if(!all.length)localPage('历史记录（本地）','history');
+  }finally{loading=false}
+ }
+ await load();
+ scrollHandler=()=>{
+  if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
+ addEventListener('scroll',scrollHandler);
+}
+
+async function followingPage(){
+ clearScroll();
+ const main=$('#main');
+ if(!me.isLogin){
+  main.innerHTML=`<div class="page-title">我的关注</div>`+needLoginHTML('关注');
+  bindNeedLogin();return;
+ }
+ main.innerHTML=`<div class="page-title">我的关注</div>
+  <div class="empty">加载中…</div>`;
+ try{
+  const {list,total}=await api('/api/followings?pn=1');
+  main.innerHTML=`<div class="page-title">我的关注（${total}）</div>
+   <div class="up-list">${list.map(u=>`
+    <div class="up-row" data-mid="${u.mid}">
+     <img src="${faceUrl(u.face)}">
+     <div class="msg-main"><div class="msg-name">${esc(u.uname)}</div>
+      <div class="msg-last">${esc(u.sign||'')}</div></div>
+    </div>`).join('')||'<div class="empty">还没有关注的 UP 主</div>'}</div>`;
+  main.querySelectorAll('.up-row').forEach(r=>r.onclick=()=>
+   location.hash='#/up?mid='+r.dataset.mid);
+ }catch(e){main.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+}
+
+async function upPage(mid){
+ clearScroll();
+ const main=$('#main');
+ main.innerHTML=`<div class="up-head" id="uphead">
+   <div class="empty">加载中…</div></div>`+skeletonGrid(8);
+ api('/api/card?mid='+mid).then(c=>{
+  const head=$('#uphead');if(!head)return;
+  head.innerHTML=`<img class="up-ava" src="${faceUrl(c.face)}">
+   <div><div class="up-name">${esc(c.name)}</div>
+   <div class="msg-last up-sign" id="upsign">${fmt(c.follower)} 粉丝 · ${esc(c.sign||'这个 UP 还没有简介')} <span style="color:var(--accent,#fb7299)">展开</span></div></div>
+   <button class="sub-btn ${c.following?'done':''}" id="upfollow">${c.following?'已关注':'关注'}</button>`;
+  const signEl=$('#upsign');
+  signEl.onclick=()=>{
+   const open=signEl.classList.toggle('expanded');
+   signEl.querySelector('span').textContent=open?'收起':'展开'};
+  $('#upfollow').onclick=async e=>{
+   const btn=e.target;
+   if(btn.classList.contains('done')){
+    if(await doAction('unfollow',{mid},null,'已取消关注 '+c.name)){
+     btn.textContent='关注';btn.classList.remove('done')}}
+   else if(await doAction('follow',{mid},null,'已关注 '+c.name)){
+    btn.textContent='已关注';btn.classList.add('done')}};
+ }).catch(()=>{});
+ let pn=1,done=false,loading=false;const all=[];
+ const grid=document.createElement('div');grid.className='grid';
+ async function load(){
+  if(loading||done)return;loading=true;
+  try{
+   const {list}=await api(`/api/upvideos?mid=${mid}&pn=${pn}`);
+   if(pn===1){main.querySelector('.grid')?.remove();
+    main.appendChild(grid)}
+   if(!list.length){
+    if(pn===1&&!all.length){
+     grid.innerHTML=`<div class="empty">视频暂时加载不出来（可能被 B 站限流）<br><br>
+      <button class="pill on" id="upretry">重试</button></div>`;
+     const rb=grid.querySelector('#upretry');
+     if(rb)rb.onclick=()=>{grid.innerHTML='';done=false;load()};
+    }
+    done=true;return}
+   all.push(...list);
+   grid.insertAdjacentHTML('beforeend',list.map(cardHTML).join(''));
+   bindCards(grid,all);pn++;
+  }catch{done=true}finally{loading=false}
+ }
+ await load();
+ scrollHandler=()=>{
+  if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
+ addEventListener('scroll',scrollHandler);
+}
+
+function mePage(){
+ clearScroll();
+ const main=$('#main');
+ if(!me.isLogin){
+  main.innerHTML=`<div class="page-title">我的</div>`+needLoginHTML('个人中心');
+  bindNeedLogin();return;
+ }
+ const entry=(hash,ic,label)=>`
+  <a class="me-entry" href="${hash}">${icon(ic)}<span>${label}</span>
+   <span class="me-arrow">›</span></a>`;
+ main.innerHTML=`
+  <div class="me-head">
+   <img class="up-ava" src="${faceUrl(me.face)}">
+   <div><div class="up-name">${esc(me.uname)}</div>
+   <div class="msg-last">${me.vip?'大会员':'普通会员'} · UID ${me.mid}</div></div>
+  </div>
+  <div class="me-list">
+   ${entry('#/history','history','历史记录')}
+   ${entry('#/fav','bookmark','我的收藏')}
+   ${entry('#/following','thumb','我的关注')}
+   ${entry('#/messages','share','消息')}
+   ${entry('#/later','clock','稍后再看')}
+   ${entry('#/settings','list','设置')}
+   <a class="me-entry" id="metheme">${icon('moon')}<span>切换外观</span>
+    <span class="me-arrow">›</span></a>
+   <a class="me-entry" id="melogout">${icon('back')}<span>退出登录</span>
+    <span class="me-arrow">›</span></a>
+  </div>`;
+ $('#metheme').onclick=()=>$('#themebtn').click();
+ $('#melogout').onclick=async()=>{
+  await api('/api/logout').catch(()=>{});
+  if(window.AndroidApp&&AndroidApp.clearLoginCookies)
+   AndroidApp.clearLoginCookies();
+  await refreshMe();toast('已退出登录');route();
+ };
+}
+
+/* ---------- comments with replies ---------- */
+function commentHTML(c,isSub=false){
+ return `<div class="comment" data-rpid="${c.rpid}">
+  <img loading="lazy" src="${faceUrl(c.avatar)}">
+  <div style="flex:1;min-width:0">
+   <div class="cm-head">@${esc(c.uname)}<span>${ago(c.ctime)}</span></div>
+   <div class="cm-body">${renderEmotes(c.message)}</div>
+   ${(c.pictures&&c.pictures.length)?`<div class="cm-pics">${c.pictures.map(p=>
+     `<img class="cm-pic" loading="lazy" src="${thumbUrl(p,320,320)}" data-full="${p}">`).join('')}</div>`:''}
+   <div class="cm-actions">
+    <button class="cm-like" data-like="${c.rpid}">${icon('thumb')} <span>${fmt(c.like)}</span></button>
+    <button class="cm-reply" data-reply="${c.rpid}"
+     data-uname="${esc(c.uname)}">回复</button>
+    ${!isSub&&c.rcount?`<button class="cm-expand" data-expand="${c.rpid}">
+     ${fmt(c.rcount)} 条回复 ▾</button>`:''}
+   </div>
+   <div class="cm-sub"></div>
+   <div class="cm-box"></div>
+  </div></div>`;
+}
+function openCommentsSheet(box){
+ let sheet=document.querySelector('.cm-sheet');
+ let scrim=document.querySelector('.cm-sheet-scrim');
+ if(!sheet){
+  scrim=document.createElement('div');
+  scrim.className='cm-sheet-scrim';
+  document.body.appendChild(scrim);
+  sheet=document.createElement('div');
+  sheet.className='cm-sheet';
+  sheet.innerHTML='<div class="cm-sheet-handle"></div>'+
+   '<div class="cm-sheet-body"></div>';
+  document.body.appendChild(scrim);
+  document.body.appendChild(sheet);
+  scrim.onclick=()=>closeCommentsSheet();
+ }
+ const home=box.parentElement;
+ sheet._home=home;sheet._box=box;
+ box.classList.remove('collapsed');
+ sheet.querySelector('.cm-sheet-body').appendChild(box);
+ requestAnimationFrame(()=>{
+  sheet.classList.add('open');scrim.classList.add('open')});
+}
+function closeCommentsSheet(){
+ const sheet=document.querySelector('.cm-sheet');
+ const scrim=document.querySelector('.cm-sheet-scrim');
+ if(!sheet)return;
+ sheet.classList.remove('open');
+ if(scrim)scrim.classList.remove('open');
+ const box=sheet._box,home=sheet._home;
+ setTimeout(()=>{
+  if(box&&home&&box.parentElement!==home){
+   box.classList.add('collapsed');
+   home.appendChild(box);
+  }
+ },380);
+}
+async function renderComments(v){
+ const box=$('#comments');if(!box)return;
+ const cmCount=(v.stat&&v.stat.reply)?fmt(v.stat.reply):'';
+ box.classList.toggle('collapsed',innerWidth<=800);
+ box.innerHTML=`<div class="cm-head-bar" id="cmhead">
+   <h2>评论</h2><span class="cm-count">${cmCount}</span>
+   <span class="cm-toggle">${box.classList.contains('collapsed')?'展开 ▾':'收起 ▴'}</span>
+  </div>
+  <div class="cm-input">
+   ${me.isLogin&&me.face?`<img src="${faceUrl(me.face)}">`
+     :'<div class="ava-fallback">宽</div>'}
+   <input id="cmtext" placeholder="${me.isLogin?'发一条友善的评论':'登录后发表评论'}"
+    autocomplete="off">
+   <button class="pill on" id="cmsend">发送</button>
+  </div>
+  <div id="cmlist"><div style="color:var(--text2)">加载中…</div></div>`;
+ $('#cmhead').onclick=()=>{
+  if(innerWidth<=800&&!fsActive){openCommentsSheet(box);return}
+  box.classList.toggle('collapsed');
+  const t=box.querySelector('.cm-toggle');
+  if(t)t.textContent=box.classList.contains('collapsed')?'展开 ▾':'收起 ▴';
+ };
+ async function post(message,root,parent){
+  if(!me.isLogin){toast('先登录 B 站账号');openLogin();return null}
+  const qs=new URLSearchParams({oid:v.aid,message});
+  if(root){qs.set('root',root);qs.set('parent',parent||root)}
+  const r=await api('/api/postcomment?'+qs);
+  if(r.code!==0){toast(r.message||'评论失败');return null}
+  toast('评论已发送');
+  if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(30);
+  return r.reply;
+ }
+ $('#cmsend').onclick=async()=>{
+  const input=$('#cmtext');const text=input.value.trim();
+  if(!text)return;
+  const reply=await post(text);
+  if(reply){input.value='';
+   $('#cmlist').insertAdjacentHTML('afterbegin',commentHTML(reply));
+   bindCommentActions($('#cmlist'));}
+ };
+ $('#cmtext').addEventListener('keydown',e=>{
+  if(e.key==='Enter')$('#cmsend').click()});
+ function bindCommentActions(rootEl){
+  rootEl.querySelectorAll('[data-like]').forEach(btn=>{
+   if(btn.dataset.bound)return;btn.dataset.bound=1;
+   btn.onclick=async()=>{
+    if(btn.classList.contains('on'))return;
+    if(await doAction('commentlike',
+        {oid:v.aid,rpid:btn.dataset.like},btn,'已点赞')){
+     const sp=btn.querySelector('span');
+     if(sp)sp.textContent=fmt((parseFloat(sp.textContent)||0)+1);
+    }
+   }});
+
+  rootEl.querySelectorAll('[data-expand]').forEach(btn=>{
+   if(btn.dataset.bound)return;btn.dataset.bound=1;
+   btn.onclick=async()=>{
+    const wrap=btn.closest('.comment');
+    const sub=wrap.querySelector('.cm-sub');
+    if(sub.innerHTML){sub.innerHTML='';btn.textContent=
+      btn.textContent.replace('▴','▾');return}
+    btn.textContent='加载中…';
+    try{
+     const {list}=await api(
+      `/api/subcomments?oid=${v.aid}&root=${btn.dataset.expand}&pn=1`);
+     sub.innerHTML=list.map(c=>commentHTML(c,true)).join('')
+      ||'<div style="color:var(--text2)">没有回复</div>';
+     bindCommentActions(sub);
+     btn.textContent=`收起回复 ▴`;
+    }catch(e){btn.textContent='加载失败，点击重试'}
+   }});
+  rootEl.querySelectorAll('[data-reply]').forEach(btn=>{
+   if(btn.dataset.bound)return;btn.dataset.bound=1;
+   btn.onclick=()=>{
+    if(!me.isLogin){toast('先登录 B 站账号');openLogin();return}
+    const wrap=btn.closest('.comment');
+    const boxEl=wrap.querySelector('.cm-box');
+    if(boxEl.innerHTML){boxEl.innerHTML='';return}
+    boxEl.innerHTML=`<div class="cm-input">
+      <input placeholder="回复 @${btn.dataset.uname}" autocomplete="off">
+      <button class="pill on">发送</button></div>`;
+    const input=boxEl.querySelector('input');input.focus();
+    const rootRpid=wrap.closest('[data-rpid]')===wrap
+      ?(wrap.parentElement.closest('.comment')?.dataset.rpid
+        ||btn.dataset.reply):btn.dataset.reply;
+    async function sendReply(){
+     const text=input.value.trim();if(!text)return;
+     const reply=await post(text,rootRpid,btn.dataset.reply);
+     if(reply){
+      boxEl.innerHTML='';
+      const sub=wrap.closest('.comment').querySelector('.cm-sub')
+       ||wrap.querySelector('.cm-sub');
+      sub.insertAdjacentHTML('beforeend',commentHTML(reply,true));
+      bindCommentActions(sub);
+     }
+    }
+    boxEl.querySelector('button').onclick=sendReply;
+    input.addEventListener('keydown',e=>{
+     if(e.key==='Enter')sendReply()});
+   }});
+ }
+ try{
+  const {list,all_count}=await api('/api/comments?oid='+v.aid);
+  const listBox=$('#cmlist');if(!listBox)return;
+  box.querySelector('h2').textContent=fmt(all_count)+' 条评论';
+  listBox.innerHTML=list.length?list.map(c=>commentHTML(c)).join('')
+   :'<div style="color:var(--text2)">还没有评论</div>';
+  bindCommentActions(listBox);
+ }catch{
+  const listBox=$('#cmlist');
+  if(listBox)listBox.innerHTML=
+   '<div style="color:var(--text2)">评论加载失败</div>';
+ }
+}
+
+/* ---------- emotes + rich DM rendering ---------- */
+let emoteMap=null,emoteLoading=null;
+function loadEmotes(){
+ if(emoteMap)return Promise.resolve(emoteMap);
+ if(!emoteLoading)emoteLoading=api('/api/emotes')
+  .then(r=>{emoteMap=r.map||{};return emoteMap})
+  .catch(()=>{emoteMap={};return emoteMap});
+ return emoteLoading;
+}
+function renderEmotes(text){
+ let html=esc(text||'');
+ if(emoteMap)html=html.replace(/\[[^\[\]]{1,24}\]/g,m=>{
+  const url=emoteMap[m];
+  return url?`<img class="emote-img" src="${url}" alt="${m}">`:m;
+ });
+ return html;
+}
+function openLightbox(src){
+ let box=document.querySelector('.lightbox');
+ if(!box){
+  box=document.createElement('div');
+  box.className='lightbox';
+  box.innerHTML='<button class="lightbox-dl">下载</button>'+
+   '<button class="lightbox-close">✕</button><img>';
+  document.body.appendChild(box);
+  const img=box.querySelector('img');
+  let scale=1,tx=0,ty=0,startDist=0,startScale=1,
+   lastX=0,lastY=0,moved=false;
+  const apply=()=>{
+   img.style.transform=
+    `translate(${tx}px,${ty}px) scale(${scale})`};
+  const reset=()=>{scale=1;tx=0;ty=0;apply()};
+  box._reset=reset;
+  const close=()=>{box.classList.remove('open');reset()};
+  box.querySelector('.lightbox-close').onclick=e=>{
+   e.stopPropagation();close()};
+  box.querySelector('.lightbox-dl').onclick=e=>{
+   e.stopPropagation();
+   if(window.AndroidApp&&AndroidApp.downloadImage)
+    AndroidApp.downloadImage(img.src);
+   else open(img.src,'_blank');
+  };
+  box.addEventListener('touchstart',e=>{
+   moved=false;
+   if(e.touches.length===2){
+    const [a,b]=e.touches;
+    startDist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    startScale=scale;
+   }else if(e.touches.length===1){
+    lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+   }
+  },{passive:true});
+  box.addEventListener('touchmove',e=>{
+   if(e.touches.length===2){
+    e.preventDefault();moved=true;
+    const [a,b]=e.touches;
+    const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    scale=Math.min(5,Math.max(1,startScale*d/startDist));
+    if(scale===1){tx=0;ty=0}
+    apply();
+   }else if(e.touches.length===1&&scale>1){
+    e.preventDefault();moved=true;
+    tx+=e.touches[0].clientX-lastX;
+    ty+=e.touches[0].clientY-lastY;
+    lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+    apply();
+   }
+  },{passive:false});
+  let lastTap=0;
+  box.addEventListener('touchend',e=>{
+   if(moved||e.touches.length)return;
+   const now=Date.now();
+   if(now-lastTap<300){
+    if(scale>1)reset();
+    else{scale=2.5;apply()}
+    lastTap=0;
+   }else{
+    lastTap=now;
+    setTimeout(()=>{
+     if(lastTap&&Date.now()-lastTap>=300&&scale===1)close();
+    },320);
+   }
+  });
+ }
+ const img=box.querySelector('img');
+ img.src=src;
+ if(box._reset)box._reset();
+ requestAnimationFrame(()=>box.classList.add('open'));
+}
+document.addEventListener('click',e=>{
+ const img=e.target.closest('.chat-img,.cm-pic');
+ if(img)openLightbox(img.dataset.full||img.src);
+});
+function dmBubbleHTML(m){
+ if(m.image){
+  return `<div class="bubble-row ${m.mine?'mine':''}">
+   <div class="bubble img-bubble">
+   <img class="chat-img" loading="lazy" src="${m.image}"
+    data-full="${m.image}"></div></div>`;
+ }
+ if(m.cover||m.bvid){
+  return `<div class="bubble-row ${m.mine?'mine':''}">
+   <div class="bubble"><div class="share-card"
+    ${m.bvid?`data-bvid="${m.bvid}"`:''}>
+    ${m.cover?`<img loading="lazy" src="${thumbUrl(m.cover,368,230)}">`:''}
+    <div><div class="share-title">${esc(m.title||'分享')}</div>
+    <div class="share-sub">哔哩哔哩分享</div></div>
+   </div></div></div>`;
+ }
+ const text=[m.title,m.content].filter(Boolean).join('\n');
+ return `<div class="bubble-row ${m.mine?'mine':''}">
+  <div class="bubble" style="white-space:pre-wrap">${renderEmotes(text||'[消息]')}</div></div>`;
+}
+
+/* ---------- style / theme prefs ---------- */
+function applyPrefs(){
+ const style=localStorage.getItem('ui_style')||'glass';
+ document.body.classList.toggle('md3',style==='md3');
+ const theme=localStorage.getItem('theme')||'dark';
+ const light=theme==='light'||(theme==='auto'&&
+  matchMedia('(prefers-color-scheme: light)').matches);
+ document.body.classList.toggle('light',light);
+}
+function moveNavIndicator(){
+ const nav=$('#bottomnav');if(!nav)return;
+ const ind=nav.querySelector('.nav-indicator');
+ const act=nav.querySelector('button.active');
+ if(!ind)return;
+ if(!act||!act.offsetWidth){ind.style.opacity='0';return}
+ ind.style.opacity='1';
+ if(document.body.classList.contains('md3')){
+  const w=64;
+  ind.style.width=w+'px';
+  ind.style.transform='translateX('+
+   (act.offsetLeft+(act.offsetWidth-w)/2)+'px)';
+ }else{
+  ind.style.width=act.offsetWidth+'px';
+  ind.style.transform='translateX('+(act.offsetLeft)+'px)';
+ }
+}
+addEventListener('resize',moveNavIndicator);
+
+/* ---------- settings (mirrors Bilibili structure) ---------- */
+function settingsPage(){
+ clearScroll();
+ const main=$('#main');
+ const style=localStorage.getItem('ui_style')||'glass';
+ const theme=localStorage.getItem('theme')||'dark';
+ const qn=+(localStorage.getItem('pref_qn')||64);
+ const qnName={127:'8K',120:'4K',116:'1080P60',112:'1080P 高码率',
+  80:'1080P',74:'720P60',64:'720P',32:'480P',16:'360P'}[qn]||qn+'P';
+ const dmOn=localStorage.getItem('dm_on')!=='0';
+ const dmScale=+(localStorage.getItem('dm_scale')||1);
+ const dmOpacity=+(localStorage.getItem('dm_opacity')||1);
+ const autoplay=localStorage.getItem('autoplay')==='1';
+ const row=(id,title,sub,val)=>`
+  <div class="set-row" id="${id}"><div class="set-main">
+   <div class="set-title">${title}</div>
+   ${sub?`<div class="set-sub">${sub}</div>`:''}</div>
+   ${val!==undefined?`<span class="set-val">${val}</span>
+   <span class="set-arrow">›</span>`:''}</div>`;
+ const switchRow=(id,title,sub,on)=>`
+  <div class="set-row" id="${id}"><div class="set-main">
+   <div class="set-title">${title}</div>
+   ${sub?`<div class="set-sub">${sub}</div>`:''}</div>
+   <div class="switch ${on?'on':''}"></div></div>`;
+ main.innerHTML=`<div class="page-title">设置</div>
+ <div class="set-wrap">
+  <div class="set-sec">外观风格</div>
+  <div class="set-card">
+   <div class="style-picker">
+    <div class="style-opt ${style==='glass'?'active':''}" data-style="glass">
+     <div class="style-preview glass"></div>
+     <div class="set-title">液态玻璃</div>
+     <div class="set-sub">Liquid Glass</div></div>
+    <div class="style-opt ${style==='md3'?'active':''}" data-style="md3">
+     <div class="style-preview md3"></div>
+     <div class="set-title">Material You</div>
+     <div class="set-sub">Material Design 3</div></div>
+   </div>
+   ${row('set-theme','深色模式','深色 / 浅色 / 跟随系统',
+     {dark:'深色',light:'浅色',auto:'跟随系统'}[theme]||'深色')}
+  </div>
+  <div class="set-sec">账号</div>
+  <div class="set-card">
+   ${me.isLogin?row('set-account',esc(me.uname),
+     (me.vip?'大会员':'普通会员')+' · UID '+me.mid,'已登录')
+    :row('set-account','未登录','登录后可同步收藏、历史和消息','去登录')}
+   ${me.isLogin?row('set-logout','退出登录','',''):''}
+  </div>
+  <div class="set-sec">播放设置</div>
+  <div class="set-card">
+   ${row('set-qn','默认清晰度','登录大会员可解锁更高清晰度',qnName)}
+   ${switchRow('set-autoplay','自动播放','打开视频后自动开始播放',autoplay)}
+   ${switchRow('set-dm','弹幕开关','播放时默认显示弹幕',dmOn)}
+   <div class="set-row"><div class="set-main">
+    <div class="set-title">弹幕字号</div>
+    <div class="set-sub" id="dm-scale-val">${Math.round(dmScale*100)}%</div></div>
+    <input type="range" id="set-dm-scale" min="0.5" max="2"
+     step="0.05" value="${dmScale}"></div>
+   <div class="set-row"><div class="set-main">
+    <div class="set-title">弹幕不透明度</div>
+    <div class="set-sub" id="dm-opacity-val">${Math.round(dmOpacity*100)}%</div></div>
+    <input type="range" id="set-dm-opacity" min="0.2" max="1"
+     step="0.05" value="${dmOpacity}"></div>
+  </div>
+  <div class="set-sec">通知与消息</div>
+  <div class="set-card">
+   ${row('set-msg','消息中心','私信、回复、@我的、收到的赞','')}
+  </div>
+  <div class="set-sec">存储</div>
+  <div class="set-card">
+   ${row('set-clear-local','清除本地记录','本地历史、稍后再看和搜索记录','')}
+   ${row('set-clear-cache','清除缓存','清除图片与接口缓存','')}
+  </div>
+  <div class="set-sec">关于</div>
+  <div class="set-card">
+   ${row('set-about','关于 BiliTube','非官方第三方客户端','v7.5')}
+   ${row('set-open-bili','在哔哩哔哩打开','跳转官方网站','')}
+  </div>
+ </div>`;
+ scrollTo(0,0);
+ main.querySelectorAll('.style-opt').forEach(el=>el.onclick=()=>{
+  localStorage.setItem('ui_style',el.dataset.style);
+  applyPrefs();settingsPage();moveNavIndicator();
+  toast(el.dataset.style==='md3'
+   ?'已切换到 Material Design 3':'已切换到液态玻璃');
+  if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(20);
+ });
+ $('#set-theme').onclick=()=>sheetPick('深色模式',[
+  {value:'dark',label:'深色'},{value:'light',label:'浅色'},
+  {value:'auto',label:'跟随系统'}],theme,v=>{
+   localStorage.setItem('theme',v);applyPrefs();settingsPage()});
+ $('#set-qn').onclick=()=>sheetPick('默认清晰度',[
+  {value:'112',label:'1080P 高码率（大会员）'},
+  {value:'80',label:'1080P（登录）'},
+  {value:'64',label:'720P'},{value:'32',label:'480P'},
+  {value:'16',label:'360P'}],String(qn),v=>{
+   localStorage.setItem('pref_qn',v);settingsPage()});
+ const bindSwitch=(id,key,invert)=>{
+  const el=$(id);if(!el)return;
+  el.onclick=()=>{
+   const sw=el.querySelector('.switch');
+   const on=!sw.classList.contains('on');
+   sw.classList.toggle('on',on);
+   localStorage.setItem(key,invert?(on?'1':'0'):(on?'1':'0'));
+   if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(15);
+  };
+ };
+ bindSwitch('#set-autoplay','autoplay');
+ bindSwitch('#set-dm','dm_on');
+ $('#set-dm-scale').oninput=e=>{
+  localStorage.setItem('dm_scale',e.target.value);
+  $('#dm-scale-val').textContent=
+   Math.round(e.target.value*100)+'%';};
+ $('#set-dm-opacity').oninput=e=>{
+  localStorage.setItem('dm_opacity',e.target.value);
+  $('#dm-opacity-val').textContent=
+   Math.round(e.target.value*100)+'%';};
+ const acc=$('#set-account');
+ if(acc&&!me.isLogin)acc.onclick=openLogin;
+ const lo=$('#set-logout');
+ if(lo)lo.onclick=async()=>{
+  await api('/api/logout').catch(()=>{});
+  if(window.AndroidApp&&AndroidApp.clearLoginCookies)
+   AndroidApp.clearLoginCookies();
+  await refreshMe();toast('已退出登录');settingsPage();
+ };
+ $('#set-msg').onclick=()=>location.hash='#/messages';
+ $('#set-clear-local').onclick=()=>{
+  localStorage.removeItem('history');
+  localStorage.removeItem('later');
+  toast('本地记录已清除');
+ };
+ $('#set-clear-cache').onclick=()=>toast('缓存已清除');
+ $('#set-about').onclick=()=>toast(
+  'BiliTube v7.5 · 非官方第三方客户端，数据来自哔哩哔哩公开接口');
+ $('#set-open-bili').onclick=()=>{
+  const u='https://www.bilibili.com';
+  window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
+}
+
+/* ---------- fake fullscreen landscape + gestures ---------- */
+let fsActive=false;
+function enterFs(){
+ const wrap=$('#playerwrap');if(!wrap)return;
+ wrap.classList.add('fs');
+ document.body.classList.add('fs-mode');
+ fsActive=true;
+ if(window.AndroidApp&&AndroidApp.setLandscape)
+  AndroidApp.setLandscape(true);
+ else if(wrap.requestFullscreen)wrap.requestFullscreen().catch(()=>{});
+}
+function exitFs(){
+ if(window.__closeFsComments)window.__closeFsComments();
+ if(window.__closeFsDm)window.__closeFsDm();
+ const wrap=$('#playerwrap');
+ if(wrap)wrap.classList.remove('fs');
+ document.body.classList.remove('fs-mode');
+ fsActive=false;
+ if(window.AndroidApp&&AndroidApp.setLandscape)
+  AndroidApp.setLandscape(false);
+ else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+function toggleFs(){fsActive?exitFs():enterFs()}
+window.__onNativeBack=()=>{
+ if(fsActive){exitFs();return true}
+ if($('#sheetwrap')){closeSheet();return true}
+ const modal=$('#modal');
+ if(modal&&modal.style.display==='flex'){closeModal();return true}
+ return false;
+};
+function setupPlayer(video,wrap){
+ video.removeAttribute('controls');
+ if(!wrap.querySelector('.fs-exit')){
+  const exit=document.createElement('button');
+  exit.className='fs-exit';exit.textContent='✕';exit.title='退出全屏';
+  exit.onclick=e=>{e.stopPropagation();exitFs()};
+  wrap.appendChild(exit);
+ }
+ const layer=document.createElement('div');
+ layer.className='gesture-layer';
+ wrap.appendChild(layer);
+ const flash=document.createElement('div');
+ flash.className='seek-flash';wrap.appendChild(flash);
+ const badge=document.createElement('div');
+ badge.className='speed-badge';badge.textContent='2.0x 快进中';
+ wrap.appendChild(badge);
+ const spinner=document.createElement('div');
+ spinner.className='p-spinner';wrap.appendChild(spinner);
+ const bigPlay=document.createElement('button');
+ bigPlay.className='big-play';bigPlay.textContent='▶';
+ wrap.appendChild(bigPlay);
+ const controls=document.createElement('div');
+ controls.className='p-controls';
+ controls.innerHTML=`
+  <button class="p-btn" data-act="play">▶</button>
+  <span class="p-time">0:00 / 0:00</span>
+  <input class="p-seek" type="range" min="0" max="1000" value="0">
+  <button class="p-btn p-text" data-act="dm" title="弹幕开关">弹幕</button>
+  <button class="p-btn p-text" data-act="dmsend" title="发弹幕">发弹幕</button>
+  <button class="p-btn p-text" data-act="comments" title="评论">评论</button>
+  <button class="p-btn p-text" data-act="speed" title="倍速">1.0x</button>
+  <button class="p-btn p-text" data-act="quality" title="清晰度">720P</button>
+  <button class="p-btn" data-act="fs" title="全屏横屏">⛶</button>`;
+ wrap.appendChild(controls);
+ const playBtn=controls.querySelector('[data-act=play]');
+ const timeEl=controls.querySelector('.p-time');
+ const seek=controls.querySelector('.p-seek');
+ let hideTimer=null,seeking=false;
+ function showControls(){
+  controls.classList.remove('hidden');
+  clearTimeout(hideTimer);
+  if(!video.paused)hideTimer=setTimeout(()=>
+   controls.classList.add('hidden'),2800);
+ }
+ function syncPlay(){
+  playBtn.textContent=video.paused?'▶':'❚❚';
+  bigPlay.style.display=video.paused?'flex':'none';
+  showControls();
+ }
+ function fmtTime(s){
+  if(!isFinite(s))s=0;
+  const m=Math.floor(s/60),x=Math.floor(s%60);
+  return m+':'+String(x).padStart(2,'0');
+ }
+ video.addEventListener('play',syncPlay);
+ video.addEventListener('pause',syncPlay);
+ video.addEventListener('waiting',()=>
+  spinner.style.display='block');
+ video.addEventListener('playing',()=>
+  spinner.style.display='none');
+ video.addEventListener('canplay',()=>
+  spinner.style.display='none');
+ video.addEventListener('timeupdate',()=>{
+  if(seeking)return;
+  const d=video.duration||0;
+  seek.value=d?Math.round(video.currentTime/d*1000):0;
+  seek.style.setProperty('--fill',(d?video.currentTime/d*100:0)+'%');
+  timeEl.textContent=fmtTime(video.currentTime)+' / '+fmtTime(d);
+ });
+ video.addEventListener('loadedmetadata',()=>{
+  timeEl.textContent='0:00 / '+fmtTime(video.duration);
+ });
+ seek.addEventListener('input',()=>{
+  seeking=true;showControls();
+  const d=video.duration||0;
+  seek.style.setProperty('--fill',seek.value/10+'%');
+  timeEl.textContent=fmtTime(seek.value/1000*d)+' / '+fmtTime(d);
+ });
+ seek.addEventListener('change',()=>{
+  const d=video.duration||0;
+  if(d)video.currentTime=seek.value/1000*d;
+  seeking=false;showControls();
+ });
+ playBtn.onclick=e=>{
+  e.stopPropagation();
+  video.paused?video.play().catch(()=>{}):video.pause();
+ };
+ bigPlay.onclick=e=>{
+  e.stopPropagation();video.play().catch(()=>{})};
+ controls.querySelector('[data-act=fs]').onclick=e=>{
+  e.stopPropagation();toggleFs();showControls()};
+ const speedBtn=controls.querySelector('[data-act=speed]');
+ const qualityBtn=controls.querySelector('[data-act=quality]');
+ const prefSpeed=()=>+(localStorage.getItem('pref_speed')||1);
+ function syncSpeed(){
+  video.playbackRate=prefSpeed();
+  speedBtn.textContent=prefSpeed().toFixed(2).replace(/0$/,'')+'x';
+ }
+ window.__syncPlayerQn=()=>{
+  if(window.__qnControl)
+   qualityBtn.textContent=window.__qnControl.label();
+ };
+ speedBtn.onclick=e=>{
+  e.stopPropagation();showControls();
+  sheetPick('播放速度',[
+   {value:'0.5',label:'0.5x'},{value:'0.75',label:'0.75x'},
+   {value:'1',label:'1.0x 正常'},{value:'1.25',label:'1.25x'},
+   {value:'1.5',label:'1.5x'},{value:'2',label:'2.0x'},
+   {value:'3',label:'3.0x'}],
+   String(prefSpeed()),v=>{
+    localStorage.setItem('pref_speed',v);syncSpeed();
+    toast('播放速度 '+v+'x')});
+ };
+ qualityBtn.onclick=e=>{
+  e.stopPropagation();showControls();
+  if(window.__qnControl)window.__qnControl.pick();
+ };
+ const dmBtn=controls.querySelector('[data-act=dm]');
+ function syncDmBtn(){
+  const on=window.__dmControl?window.__dmControl.isOn():true;
+  dmBtn.textContent=on?'弹幕开':'弹幕关';
+  dmBtn.style.opacity=on?'1':'.55';
+ }
+ window.__syncDmBtn=syncDmBtn;
+ dmBtn.onclick=e=>{
+  e.stopPropagation();showControls();
+  if(window.__dmControl){window.__dmControl.toggle();syncDmBtn()}
+ };
+ syncDmBtn();
+ const fsDm=document.createElement('div');
+ fsDm.className='fs-dm-send';
+ fsDm.innerHTML='<input placeholder="发一条友善的弹幕" maxlength="100" autocomplete="off"><button>发送</button>';
+ wrap.appendChild(fsDm);
+ const fsDmInput=fsDm.querySelector('input');
+ let dmWasPlaying=false;
+ function closeFsDm(resume=true){
+  fsDm.classList.remove('open');
+  fsDmInput.blur();
+  if(resume&&dmWasPlaying)video.play().catch(()=>{});
+  dmWasPlaying=false;
+ }
+ window.__closeFsDm=()=>closeFsDm(false);
+ const doFsSend=()=>{
+  const text=fsDmInput.value.trim();
+  fsDmInput.value='';
+  closeFsDm();showControls();
+  if(text)sendDanmaku(text);
+ };
+ fsDmInput.addEventListener('blur',()=>{
+  setTimeout(()=>{
+   if(fsDm.classList.contains('open')&&
+      document.activeElement!==fsDmInput)closeFsDm();
+  },250)});
+ fsDm.querySelector('button').onclick=e=>{
+  e.stopPropagation();doFsSend()};
+ fsDmInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter')doFsSend()});
+ fsDm.addEventListener('touchstart',e=>e.stopPropagation(),
+  {passive:true});
+ controls.querySelector('[data-act=dmsend]').onclick=e=>{
+  e.stopPropagation();showControls();
+  if(fsDm.classList.contains('open')){closeFsDm();return}
+  dmWasPlaying=!video.paused&&!video.ended;
+  video.pause();
+  fsDm.classList.add('open');
+  fsDmInput.focus();
+ };
+ // fullscreen comments side panel: move #comments in/out
+ const fsPanel=document.createElement('div');
+ fsPanel.className='fs-comments';
+ fsPanel.innerHTML='<button class="fs-comments-close">✕</button>';
+ wrap.appendChild(fsPanel);
+ let commentsHome=null;
+ function closeFsComments(){
+  fsPanel.classList.remove('open');
+  const box=fsPanel.querySelector('#comments');
+  if(box&&commentsHome){
+   box.classList.add('collapsed');
+   commentsHome.appendChild(box);
+  }
+ }
+ fsPanel.querySelector('.fs-comments-close').onclick=e=>{
+  e.stopPropagation();closeFsComments();showControls()};
+ window.__closeFsComments=closeFsComments;
+ controls.querySelector('[data-act=comments]').onclick=e=>{
+  e.stopPropagation();showControls();
+  if(fsPanel.classList.contains('open')){closeFsComments();return}
+  const box=document.querySelector('#comments');
+  if(!box)return;
+  commentsHome=box.parentElement;
+  box.classList.remove('collapsed');
+  fsPanel.appendChild(box);
+  requestAnimationFrame(()=>fsPanel.classList.add('open'));
+ };
+ video.addEventListener('play',syncSpeed);
+ syncSpeed();
+ window.__syncPlayerQn();
+ controls.addEventListener('touchstart',e=>e.stopPropagation(),
+  {passive:true});
+ syncPlay();
+ let lastTap=0,lastX=0,pressTimer=null,longPressed=false,tapTimer=null;
+ function showFlash(text,side){
+  flash.textContent=text;
+  flash.style.left=side<0?'12%':'auto';
+  flash.style.right=side>0?'12%':'auto';
+  if(side===0){flash.style.left='50%';
+   flash.style.transform='translate(-50%,-50%)'}
+  else flash.style.transform='translateY(-50%)';
+  flash.classList.add('show');
+  clearTimeout(flash._t);
+  flash._t=setTimeout(()=>flash.classList.remove('show'),650);
+ }
+ layer.addEventListener('touchstart',e=>{
+  longPressed=false;
+  pressTimer=setTimeout(()=>{
+   longPressed=true;
+   video.playbackRate=2;badge.style.display='block';
+   if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(25);
+  },450);
+ },{passive:true});
+ layer.addEventListener('touchend',e=>{
+  clearTimeout(pressTimer);
+  if(longPressed){
+   video.playbackRate=+(localStorage.getItem('pref_speed')||1);
+   badge.style.display='none';
+   return;
+  }
+  const t=e.changedTouches[0];
+  const rect=wrap.getBoundingClientRect();
+  const x=t.clientX-rect.left;
+  const now=Date.now();
+  if(now-lastTap<320&&Math.abs(x-lastX)<90){
+   clearTimeout(tapTimer);
+   if(x<rect.width*0.38){
+    video.currentTime=Math.max(0,video.currentTime-10);
+    showFlash('« 10秒',-1);
+   }else if(x>rect.width*0.62){
+    video.currentTime=Math.min(video.duration||1e9,
+     video.currentTime+10);
+    showFlash('10秒 »',1);
+   }else{
+    video.paused?video.play().catch(()=>{}):video.pause();
+    showFlash(video.paused?'❚❚':'▶',0);
+   }
+   if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(15);
+   lastTap=0;
+  }else{
+   lastTap=now;lastX=x;
+   tapTimer=setTimeout(()=>{
+    // single tap: toggle controls
+    if(controls.classList.contains('hidden'))showControls();
+    else controls.classList.add('hidden');
+   },330);
+  }
+ },{passive:true});
+ layer.addEventListener('touchmove',()=>clearTimeout(pressTimer),
+  {passive:true});
+ layer.addEventListener('click',e=>{
+  // desktop: click toggles play, double-click fullscreen
+  if(e.detail===2){toggleFs();return}
+  if(matchMedia('(hover:hover)').matches){
+   setTimeout(()=>{
+    if(!fsActive||true)showControls();
+   },10);
+  }
+ });
+}
+
+/* ---------- bangumi / film / documentary / TV ---------- */
+async function bangumiPage(seasonId,epId){
+ clearScroll();
+ exitFs();
+ const main=$('#main');
+ main.innerHTML=`<div class="watch"><div><div class="player"></div>
+  <div class="empty">加载中…</div></div><div></div></div>`;
+ let season;
+ try{
+  season=await api('/api/season?'+(seasonId
+   ?'season_id='+seasonId:'ep_id='+epId));
+ }catch(e){
+  main.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;
+  return;
+ }
+ if(!season.episodes.length){
+  main.innerHTML='<div class="empty">没有可播放的剧集</div>';return;
+ }
+ const ep=season.episodes.find(e=>String(e.ep_id)===String(epId))
+  ||season.episodes[0];
+ document.title=season.title+' - BiliTube';
+ const prefQn=localStorage.getItem('pref_qn')||64;
+ main.innerHTML=`<div class="watch">
+  <div class="w-main">
+   <div class="player" id="playerwrap"><video id="video" playsinline
+     poster="${thumbUrl(ep.cover,1280,720)}"
+     src="/api/stream?ep_id=${ep.ep_id}&qn=${prefQn}"></video>
+    <canvas id="danmaku"></canvas></div>
+   <div class="w-pad">
+   <h1 class="w-title">${esc(season.title)}
+    ${ep.long_title?'· '+esc(ep.long_title):'第'+esc(ep.title)+'集'}</h1>
+   <div class="w-actions" style="margin:12px 0">
+     <button class="pill" id="dmbtn">弹幕</button>
+     <button class="pill" id="fsbtn">全屏横屏</button>
+     <button class="pill" id="qnbtn">清晰度</button>
+     <button class="pill" id="openbtn">在哔哩哔哩打开</button>
+   </div>
+   <div class="season-head">
+    <img src="${thumbUrl(season.cover,330,440)}">
+    <div><div class="media-title">${esc(season.title)}</div>
+     <div class="media-meta">共 ${season.episodes.length} 集</div>
+     <div class="media-desc">${esc(season.desc||'')}</div></div>
+   </div>
+   <h2 style="margin:16px 0 8px">选集</h2>
+   <div class="ep-grid">${season.episodes.map(e=>`
+     <button class="ep-btn ${e.ep_id===ep.ep_id?'active':''}"
+      data-ep="${e.ep_id}">${esc(e.title)}
+      ${e.badge?`<span class="ep-badge">${esc(e.badge)}</span>`:''}
+     </button>`).join('')}</div>
+   <div class="comments" id="comments"><h2>评论</h2>
+    <div style="color:var(--text2)">加载中…</div></div>
+   </div>
+  </div>
+  <aside class="upnext"><div class="chips">
+   <button class="chip active">剧集列表</button></div>
+   <div>${season.episodes.slice(0,30).map(e=>`
+    <div class="mini-card" data-ep="${e.ep_id}">
+     <div class="thumb"><img loading="lazy" src="${thumbUrl(e.cover,336,189)}">
+      <span class="dur">${dur(e.duration>10000?e.duration/1000:e.duration)}</span></div>
+     <div style="min-width:0"><div class="m-title">
+      第${esc(e.title)}集 ${esc(e.long_title||'')}</div>
+      <div class="m-sub">${esc(e.badge||'')}</div></div>
+    </div>`).join('')}</div>
+  </aside></div>`;
+ scrollTo(0,0);
+ const goEp=id=>location.hash=
+  `#/bangumi?season_id=${season.season_id}&ep_id=${id}`;
+ main.querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>
+  goEp(b.dataset.ep));
+ $('#openbtn').onclick=()=>{
+  const u='https://www.bilibili.com/bangumi/play/ep'+ep.ep_id;
+  window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
+ const vidEl=$('#video');
+ setupPlayer(vidEl,$('#playerwrap'));
+ if(localStorage.getItem('autoplay')==='1')
+  vidEl.play().catch(()=>{});
+ if(window.AndroidApp){
+  vidEl.addEventListener('play',()=>AndroidApp.setKeepScreenOn(true));
+  vidEl.addEventListener('pause',()=>AndroidApp.setKeepScreenOn(false));
+ }
+ window.__dmSend={cid:ep.cid,aid:ep.aid||''};
+ mountDmSendBar();
+ const dm=startDanmaku(vidEl,$('#danmaku'),ep.cid);
+ const dmbtn=$('#dmbtn');
+ const dmLabel=()=>{dmbtn.textContent=dm.isOn()?'弹幕：开':'弹幕：关';
+  dmbtn.classList.toggle('on',dm.isOn())};
+ dmLabel();
+ window.__dmControl={toggle:()=>{dm.toggle();dmLabel()},
+  isOn:()=>dm.isOn()};
+ window.__dmLocal=t=>dm.addLocal(t);
+ if(window.__syncDmBtn)window.__syncDmBtn();
+ dmbtn.onclick=()=>{dm.toggle();dmLabel()};
+ $('#fsbtn').onclick=toggleFs;
+ let qualityList=[{qn:64,label:'高清 720P'},{qn:32,label:'清晰 480P'},
+  {qn:16,label:'流畅 360P'}];
+ let currentQn=+prefQn;
+ function qLabel(qn){
+  const item=qualityList.find(x=>x.qn===+qn);
+  return item?item.label.replace(/^[^0-9]*/,''):qn+'P'}
+ function switchQuality(qn,announce=true){
+  currentQn=+qn;
+  $('#qnbtn').textContent=qLabel(qn);
+  if(window.__syncPlayerQn)window.__syncPlayerQn();
+  localStorage.setItem('pref_qn',qn);
+  const t=vidEl.currentTime,playing=!vidEl.paused&&!vidEl.ended;
+  vidEl.src='/api/stream?ep_id='+ep.ep_id+'&qn='+qn;
+  vidEl.onloadedmetadata=()=>{vidEl.currentTime=t;
+   if(playing)vidEl.play().catch(()=>{})};
+  if(announce)toast('已切换到 '+qLabel(qn));
+ }
+ $('#qnbtn').textContent=qLabel(currentQn);
+ if(window.AndroidApp){const ve=$('#video');
+  ve.addEventListener('play',()=>AndroidApp.setKeepScreenOn(true));
+  ve.addEventListener('pause',()=>AndroidApp.setKeepScreenOn(false));
+  ve.addEventListener('ended',()=>AndroidApp.setKeepScreenOn(false))}
+ const pickQuality=()=>sheetPick('清晰度',
+  qualityList.map(x=>({value:String(x.qn),label:x.label})),
+  String(currentQn),v=>switchQuality(+v));
+ $('#qnbtn').onclick=pickQuality;
+ window.__qnControl={pick:pickQuality,
+  label:()=>qLabel(currentQn)};
+ if(window.__syncPlayerQn)window.__syncPlayerQn();
+ vidEl.addEventListener('error',()=>{
+  if(!vidEl.error)return;
+  const lower=qualityList.map(x=>x.qn).filter(x=>x<currentQn)
+   .sort((a,b)=>b-a)[0];
+  if(lower){switchQuality(lower,false);
+   toast('当前清晰度不可用（可能需要会员），已自动降低')}
+  else toast('播放失败，这集可能需要大会员，试试登录或在哔哩哔哩打开');
+ },true);
+ api('/api/qualities?ep_id='+ep.ep_id).then(({list,quality})=>{
+  if(list&&list.length)qualityList=list;
+  const available=qualityList.map(x=>x.qn);
+  const chosen=available.includes(currentQn)?currentQn
+   :(quality&&available.includes(quality)?quality:available[0]);
+  if(chosen!==currentQn)switchQuality(chosen,false);
+  else $('#qnbtn').textContent=qLabel(chosen);
+ }).catch(()=>{});
+ if(ep.aid)renderComments({aid:ep.aid});
+}
+
+async function watchPage(bvid,pageNum=1){
+ clearScroll();
+ const main=$('#main');
+ main.innerHTML=`<div class="watch"><div><div class="player"></div>
+  <div class="skel"><div class="line" style="width:80%"></div>
+  <div class="line" style="width:40%"></div></div></div><div></div></div>`;
+ let v;
+ try{v=await api('/api/view?bvid='+encodeURIComponent(bvid))}
+ catch(err){main.innerHTML=`<div class="empty">视频加载失败：${esc(err.message)}</div>`;return}
+ store.add('history',v);
+ document.title=v.title+' - BiliTube';
+ const parts=(v.pages||[]).length>1?`<div class="parts">${v.pages.map(p=>
+   `<button class="chip ${p.page===pageNum?'active':''}" data-page="${p.page}">
+    P${p.page} ${esc(p.part)}</button>`).join('')}</div>`:'';
+ main.innerHTML=`<div class="watch">
+  <div class="w-main">
+   <div class="player" id="playerwrap"><video id="video" playsinline
+     poster="${thumbUrl(v.pic,1280,720)}"
+     src="/api/stream?bvid=${v.bvid}&cid=${(v.pages[pageNum-1]||v.pages[0]||{}).cid}&qn=${localStorage.getItem('pref_qn')||64}"></video>
+    <canvas id="danmaku"></canvas></div>
+   <div class="w-pad">
+   <h1 class="w-title">${esc(v.title)}</h1>
+   <div class="w-row">
+    <div class="chan">
+     <img src="${faceUrl(v.owner.face)}">
+     <div><div class="c-name">${esc(v.owner.name)}</div>
+      <div class="c-sub" id="follower">-- 位订阅者</div></div>
+     <button class="sub-btn" id="subbtn">订阅</button>
+    </div>
+    <div class="w-actions">
+     <div class="pill like-pill">
+      <button id="likebtn">${icon('thumb')}<span>${fmt(v.stat.like)}</span></button>
+      <span class="sep"></span>
+      <button id="coinbtn" title="投币">${icon('coin')}<span>${fmt(v.stat.coin)}</span></button>
+     </div>
+     <button class="pill" id="sharebtn">${icon('share')}分享</button>
+     <button class="pill" id="favbtn">${icon('bookmark')}<span>${fmt(v.stat.favorite)}</span></button>
+     <button class="pill" id="laterbtn">${icon('clock')}稍后再看</button>
+     <button class="pill" id="openbtn">在哔哩哔哩打开</button>
+     <button class="pill" id="dmbtn">弹幕</button>
+     <button class="pill" id="fsbtn">全屏</button>
+     <button class="pill" id="qnbtn">720P</button>
+    </div>
+   </div>
+   ${parts}
+   <div class="desc-box clamped" id="descbox">
+    <div class="d-head">${fmt(v.stat.view)} 次观看 • ${ago(v.pubdate)} • ${esc(v.tname)} • 弹幕 ${fmt(v.stat.danmaku)}</div>
+    <div class="d-body">${esc(v.desc||'（UP 主没有写简介）')}</div>
+    <div style="font-weight:500;margin-top:4px" id="desctoggle">...展开</div>
+   </div>
+   <div class="comments" id="comments"><h2>评论</h2>
+    <div style="color:var(--text2)">加载中…</div></div>
+   </div>
+  </div>
+  <aside class="upnext" id="upnext">
+   <div class="chips"><button class="chip active">全部</button>
+    <button class="chip">来自 ${esc(v.owner.name)}</button>
+    <button class="chip">相关视频</button></div>
+   <div style="color:var(--text2)">加载中…</div>
+  </aside></div>`;
+ main.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>
+   watchPage(bvid,+b.dataset.page));
+ $('#descbox').onclick=()=>{const d=$('#descbox');
+   d.classList.toggle('clamped');
+   $('#desctoggle').textContent=d.classList.contains('clamped')?'...展开':'收起'};
+ const chanEl=main.querySelector('.chan');
+ if(chanEl){
+  chanEl.style.cursor='pointer';
+  chanEl.querySelector('img').onclick=()=>
+   location.hash='#/up?mid='+v.owner.mid;
+  chanEl.querySelector('.c-name').onclick=()=>
+   location.hash='#/up?mid='+v.owner.mid;
+ }
+ const sub=$('#subbtn');
+ sub.onclick=async()=>{
+   if(sub.classList.contains('done')){
+     if(await doAction('unfollow',{mid:v.owner.mid},null,'已取消关注 '+v.owner.name)){
+       sub.classList.remove('done');sub.textContent='订阅'}}
+   else if(await doAction('follow',{mid:v.owner.mid},null,'已关注 '+v.owner.name)){
+     sub.classList.add('done');sub.textContent='已订阅'}};
+ const bump=(btn,delta)=>{const sp=btn.querySelector('span');
+   if(!sp)return;
+   const t=sp.textContent.trim();
+   const m=t.match(/^([0-9.]+)(万|亿)?$/);
+   if(!m)return;
+   const unit=m[2]==='亿'?1e8:m[2]==='万'?1e4:1;
+   sp.textContent=fmt(Math.round(parseFloat(m[1])*unit)+delta)};
+ const likeBtn=$('#likebtn'),coinBtn=$('#coinbtn'),favBtn=$('#favbtn');
+ if(me.isLogin)api('/api/actionstate?aid='+v.aid).then(st=>{
+  if(st.liked)likeBtn.classList.add('on');
+  if(st.coined)coinBtn.classList.add('on');
+  if(st.faved)favBtn.classList.add('on');
+ }).catch(()=>{});
+ likeBtn.onclick=async e=>{
+   const btn=e.currentTarget;
+   const liked=btn.classList.contains('on');
+   if(await doAction('like',{aid:v.aid,bvid:v.bvid,like:liked?2:1},
+       null,liked?'已取消点赞':'已点赞')){
+     btn.classList.toggle('on',!liked);
+     bump(btn,liked?-1:1)}};
+ $('#coinbtn').onclick=()=>{
+   if(!me.isLogin){toast('先登录 B 站账号');openLogin();return}
+   let num=1;
+   const wrap=bottomSheet('投币',`
+    <div class="coin-opts">
+     <div class="coin-opt sel" data-n="1">
+      <div class="coin-ic">币</div><div class="coin-n">1 硬币</div></div>
+     <div class="coin-opt" data-n="2">
+      <div class="coin-ic">币</div><div class="coin-n">2 硬币</div></div>
+    </div>
+    <label class="coin-like-row">
+     <input type="checkbox" id="coinlike" checked>同时点赞</label>
+    <button class="pill on" id="coinconfirm"
+     style="width:100%;height:48px;border-radius:24px;font-size:16px;margin-top:10px">确定投币</button>`);
+   wrap.querySelectorAll('.coin-opt').forEach(el=>el.onclick=()=>{
+    num=+el.dataset.n;
+    wrap.querySelectorAll('.coin-opt').forEach(x=>
+     x.classList.toggle('sel',x===el))});
+   wrap.querySelector('#coinconfirm').onclick=async()=>{
+    const like=wrap.querySelector('#coinlike').checked?1:0;
+    closeSheet();
+    if(await doAction('coin',{aid:v.aid,multiply:num,select_like:like},
+        null,'已投 '+num+' 枚硬币')){
+     coinBtn.classList.add('on');bump(coinBtn,num);
+     if(like&&!likeBtn.classList.contains('on')){
+      likeBtn.classList.add('on');bump(likeBtn,1)}
+    }
+   };
+ };
+ $('#favbtn').onclick=async e=>{
+   if(await doAction('fav',{aid:v.aid},e.currentTarget,'已收藏'))
+     bump(e.currentTarget,1)};
+ $('#laterbtn').onclick=()=>{store.add('later',v);toast('已保存到稍后再看')};
+ $('#openbtn').onclick=()=>{const u='https://www.bilibili.com/video/'+v.bvid;
+   window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
+ const vidEl=$('#video');
+ const cid=(v.pages[pageNum-1]||v.pages[0]||{}).cid;
+ window.__dmSend={cid,aid:v.aid};
+ mountDmSendBar();
+ const dm=startDanmaku(vidEl,$('#danmaku'),cid);
+ const dmbtn=$('#dmbtn');
+ const dmLabel=()=>{dmbtn.textContent=dm.isOn()?'弹幕：开':'弹幕：关';
+   dmbtn.classList.toggle('on',dm.isOn())};
+ dmLabel();
+ window.__dmControl={toggle:()=>{dm.toggle();dmLabel()},
+  isOn:()=>dm.isOn()};
+ window.__dmLocal=t=>dm.addLocal(t);
+ if(window.__syncDmBtn)window.__syncDmBtn();
+ dmbtn.onclick=()=>{
+  const scale=+(localStorage.getItem('dm_scale')||1);
+  const opacity=+(localStorage.getItem('dm_opacity')||1);
+  const wrap=bottomSheet('弹幕设置',`
+   <div class="sheet-row"><span style="flex:1">显示弹幕</span>
+    <button class="pill ${dm.isOn()?'on':''}" id="dmtoggle">
+     ${dm.isOn()?'已开启':'已关闭'}</button></div>
+   <div class="sheet-row"><span>字号</span>
+    <input type="range" id="dmscale" min="0.5" max="2" step="0.05"
+     value="${scale}"></div>
+   <div class="sheet-row"><span>透明度</span>
+    <input type="range" id="dmopacity" min="0.2" max="1" step="0.05"
+     value="${opacity}"></div>`);
+  wrap.querySelector('#dmtoggle').onclick=e=>{
+   dm.toggle();dmLabel();
+   e.target.textContent=dm.isOn()?'已开启':'已关闭';
+   e.target.classList.toggle('on',dm.isOn())};
+  wrap.querySelector('#dmscale').oninput=e=>
+   localStorage.setItem('dm_scale',e.target.value);
+  wrap.querySelector('#dmopacity').oninput=e=>
+   localStorage.setItem('dm_opacity',e.target.value);
+ };
+ $('#fsbtn').textContent='全屏横屏';
+ $('#fsbtn').onclick=toggleFs;
+ setupPlayer(vidEl,$('#playerwrap'));
+ if(localStorage.getItem('autoplay')==='1')
+  vidEl.play().catch(()=>{});
+ let qualityList=[{qn:64,label:'高清 720P'},{qn:16,label:'流畅 360P'}];
+ let currentQn=+(localStorage.getItem('pref_qn')||64);
+ function qualityLabel(qn){
+   const item=qualityList.find(x=>x.qn===+qn);
+   return item?item.label.replace(/^[^0-9]*/,''):qn+'P'}
+ function switchQuality(qn,announce=true){
+   currentQn=+qn;
+   const qb=$('#qnbtn');if(qb)qb.textContent=qualityLabel(qn);
+   const t=vidEl.currentTime,playing=!vidEl.paused&&!vidEl.ended;
+   localStorage.setItem('pref_qn',qn);
+   vidEl.src='/api/stream?bvid='+v.bvid+'&cid='+cid+'&qn='+qn;
+   vidEl.onloadedmetadata=()=>{vidEl.currentTime=t;
+     if(playing)vidEl.play().catch(()=>{})};
+   if(announce){
+     const item=qualityList.find(x=>x.qn===+qn);
+     toast('已切换到 '+(item?item.label:qn));
+     if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(20);
+   }
+ }
+ const pickQuality=()=>sheetPick('清晰度',
+   qualityList.map(x=>({value:String(x.qn),label:x.label})),
+   String(currentQn),v=>switchQuality(+v));
+ $('#qnbtn').onclick=pickQuality;
+ window.__qnControl={pick:pickQuality,
+  label:()=>qualityLabel(currentQn)};
+ if(window.__syncPlayerQn)window.__syncPlayerQn();
+ vidEl.addEventListener('error',()=>{
+   if(!vidEl.error)return;
+   const lower=qualityList.map(x=>x.qn).filter(x=>x<currentQn)
+     .sort((a,b)=>b-a)[0];
+   if(lower){switchQuality(lower,false);
+     toast('当前清晰度加载失败，已自动降低')}
+   else toast('视频加载失败，试试「在哔哩哔哩打开」')},true);
+ api('/api/qualities?bvid='+v.bvid+'&cid='+cid).then(({list})=>{
+   if(!list||!list.length)return;
+   qualityList=list;
+   const pref=+(localStorage.getItem('pref_qn')||64);
+   const available=list.map(x=>x.qn);
+   const chosen=available.includes(pref)?pref
+     :(available.filter(x=>x<=64).sort((a,b)=>b-a)[0]||available[0]);
+   currentQn=chosen;
+   const qb=$('#qnbtn');if(qb)qb.textContent=qualityLabel(chosen);
+   const curQn=new URLSearchParams(
+     vidEl.src.split('?')[1]||'').get('qn');
+   if(+curQn!==chosen)switchQuality(chosen,false);
+ }).catch(()=>{});
+ $('#sharebtn').onclick=()=>{
+   navigator.clipboard?.writeText('https://www.bilibili.com/video/'+v.bvid);
+   toast('视频链接已复制')};
+ api('/api/card?mid='+v.owner.mid).then(c=>{
+   const el=$('#follower');if(el)el.textContent=fmt(c.follower)+' 位订阅者';
+   if(c.following){sub.classList.add('done');sub.textContent='已订阅'}
+ }).catch(()=>{});
+ api('/api/related?bvid='+encodeURIComponent(bvid)).then(({list})=>{
+   const box=$('#upnext');if(!box)return;
+   box.querySelectorAll('div:not(.chips)').forEach(e=>e.remove());
+   box.insertAdjacentHTML('beforeend',list.map(r=>`
+    <div class="mini-card" data-bvid="${r.bvid}">
+     <div class="thumb"><img loading="lazy" src="${thumbUrl(r.pic,336,189)}">
+      <span class="dur">${dur(r.duration)}</span></div>
+     <div style="min-width:0"><div class="m-title">${esc(r.title)}</div>
+      <div class="m-sub">${esc(r.owner.name)}<br>
+      ${fmt(r.stat.view)} 次观看 • ${ago(r.pubdate)}</div></div>
+    </div>`).join(''));
+   box.querySelectorAll('.mini-card').forEach(c=>c.onclick=()=>
+     location.hash='#/watch?v='+c.dataset.bvid);
+ }).catch(()=>{});
+ renderComments(v);
+ scrollTo(0,0);
+}
+
+/* ---------- router ---------- */
+
+/* ---------- pull to refresh / ripple / suggest ---------- */
+(function(){
+ const ptr=document.createElement('div');
+ ptr.id='ptr';ptr.textContent='下拉刷新';
+ document.body.appendChild(ptr);
+ let startY=0,pulling=false;
+ addEventListener('touchstart',e=>{
+  const t=e.target;
+  if(scrollY<=0&&!document.fullscreenElement
+   &&!document.body.classList.contains('drawer-open')
+   &&!(t.closest&&t.closest('#sidebar,header,#bottomnav,.chat-input,.chat-head,.sheet,.modal-box'))){
+   startY=e.touches[0].clientY;pulling=true}
+ },{passive:true});
+ addEventListener('touchmove',e=>{
+  if(!pulling)return;
+  const dy=e.touches[0].clientY-startY;
+  if(dy>70)ptr.classList.add('show');
+  else ptr.classList.remove('show');
+ },{passive:true});
+ function endPull(){
+  if(pulling&&ptr.classList.contains('show')){
+   ptr.textContent='刷新中…';
+   setTimeout(()=>{ptr.classList.remove('show');
+    ptr.textContent='下拉刷新';route()},350);
+  }else{
+   ptr.classList.remove('show');
+  }
+  pulling=false;
+ }
+ addEventListener('touchend',endPull);
+ addEventListener('touchcancel',endPull);
+ document.addEventListener('click',e=>{
+  const el=e.target.closest('.pill,.chip,.side-item,.sheet-item');
+  if(!el)return;
+  const r=el.getBoundingClientRect();
+  const rip=document.createElement('span');
+  rip.className='ripple';
+  const size=Math.max(r.width,r.height);
+  rip.style.width=rip.style.height=size+'px';
+  rip.style.left=(e.clientX-r.left-size/2)+'px';
+  rip.style.top=(e.clientY-r.top-size/2)+'px';
+  el.appendChild(rip);
+  setTimeout(()=>rip.remove(),480);
+ });
+ let suggestTimer=null;
+ const input=$('#searchinput'),box=$('#suggest');
+ if(input&&box){
+  function showHistory(){
+   const list=searchHistory();
+   if(!list.length){box.style.display='none';return}
+   box.innerHTML=`<div class="sh-head">搜索历史
+     <button class="sh-clear" id="shclear">清空</button></div>`+
+    list.map(w=>`<div class="sh-item" data-w="${esc(w)}">
+     ${icon('history')}<span>${esc(w)}</span>
+     <button class="sh-del" data-del="${esc(w)}">✕</button></div>`).join('');
+   box.style.display='block';
+   box.querySelector('#shclear').onclick=e=>{
+    e.stopPropagation();
+    localStorage.removeItem('search_history');
+    box.style.display='none';toast('搜索历史已清空')};
+   box.querySelectorAll('.sh-del').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const rest=searchHistory().filter(x=>x!==b.dataset.del);
+    localStorage.setItem('search_history',JSON.stringify(rest));
+    showHistory()});
+   box.querySelectorAll('.sh-item').forEach(el=>el.onclick=()=>{
+    box.style.display='none';
+    document.body.classList.remove('search-open');
+    recordSearch(el.dataset.w);
+    location.hash='#/results?search_query='
+     +encodeURIComponent(el.dataset.w)});
+  }
+  input.addEventListener('focus',()=>{
+   if(!input.value.trim())showHistory()});
+  input.addEventListener('input',()=>{
+   clearTimeout(suggestTimer);
+   const k=input.value.trim();
+   if(!k){showHistory();return}
+   suggestTimer=setTimeout(async()=>{
+    try{
+     const {list}=await api('/api/suggest?keyword='
+      +encodeURIComponent(k));
+     if(!list.length||input.value.trim()!==k){
+      box.style.display='none';return}
+     box.innerHTML=list.slice(0,8).map(w=>
+      `<button data-w="${esc(w)}">${icon('search')}${esc(w)}</button>`).join('');
+     box.style.display='block';
+     box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      box.style.display='none';
+      document.body.classList.remove('search-open');
+      recordSearch(b.dataset.w);
+      location.hash='#/results?search_query='
+       +encodeURIComponent(b.dataset.w)});
+    }catch{box.style.display='none'}
+   },220);
+  });
+  input.addEventListener('blur',()=>
+   setTimeout(()=>box.style.display='none',180));
+ }
+})();
+
+function route(){
+ document.body.classList.remove('search-open','drawer-open');
+ if(typeof closeCommentsSheet==='function')closeCommentsSheet();
+ if(typeof fsActive!=='undefined'&&fsActive)exitFs();
+ const mainEl=$('#main');
+ mainEl.classList.remove('page-in');void mainEl.offsetWidth;
+ mainEl.classList.add('page-in');
+ closeModal();
+ if(dmCleanup){dmCleanup();dmCleanup=null}
+ const hash=location.hash||'#/';
+ const [path,qs]=hash.slice(2).split('?');
+ const q=new URLSearchParams(qs||'');
+ const seg=path.split('/').filter(Boolean);
+ document.title='BiliTube';
+ if(seg[0]==='watch'&&q.get('v')){renderSidebar('');watchPage(q.get('v'))}
+ else if(seg[0]==='results'){renderSidebar('');
+   searchPage(q.get('search_query')||'',q.get('type')||'video')}
+ else if(seg[0]==='bangumi'){renderSidebar('');
+   bangumiPage(q.get('season_id')||'',q.get('ep_id')||'')}
+ else if(seg[0]==='hot'){renderSidebar('hot');
+   feedPage({title:'热门',fetchPage:p=>api('/api/popular?pn='+p)})}
+ else if(seg[0]==='ranking'){renderSidebar('ranking');
+   feedPage({title:'排行榜',infinite:false,
+     fetchPage:()=>api('/api/ranking?rid=0')})}
+ else if(seg[0]==='region'){const rid=+seg[1]||1;
+   const name=(REGIONS.find(r=>r[1]===rid)||['分区'])[0];
+   renderSidebar('region'+rid);
+   feedPage({chips:CHIPS,activeChip:rid,
+     fetchPage:p=>api('/api/region?rid='+rid+'&pn='+p)})}
+ else if(seg[0]==='history'){renderSidebar('history');historyPage()}
+ else if(seg[0]==='messages'){renderSidebar('messages');messagesPage()}
+ else if(seg[0]==='chat'){renderSidebar('messages');
+   chatPage(q.get('talker')||'')}
+ else if(seg[0]==='fav'){renderSidebar('fav');favPage()}
+ else if(seg[0]==='following'){renderSidebar('following');followingPage()}
+ else if(seg[0]==='up'){renderSidebar('following');upPage(q.get('mid')||'')}
+ else if(seg[0]==='me'){renderSidebar('me');mePage()}
+ else if(seg[0]==='settings'){renderSidebar('settings');settingsPage()}
+ else if(seg[0]==='later'){renderSidebar('later');localPage('稍后再看','later')}
+ else{renderSidebar('home');
+   feedPage({chips:CHIPS,activeChip:0,
+     fetchPage:p=>api('/api/popular?pn='+p)})}
+}
+addEventListener('hashchange',route);
+route();
+
+if(new URLSearchParams(location.search).get('tv')==='1'){
+ document.body.classList.add('tv');
+ let cur=null;
+ const focusables=()=>[...document.querySelectorAll(
+  '.card,.chip,button,a,input,.nav-item,.ep')].filter(el=>
+   el.offsetParent!==null&&el.getBoundingClientRect().width>0);
+ function setFocus(el){if(cur)cur.classList.remove('tv-focus');cur=el;
+  if(el){el.classList.add('tv-focus');
+   el.scrollIntoView({block:'center',behavior:'smooth'})}}
+ document.addEventListener('keydown',e=>{
+  const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(e.key==='Enter'&&cur){cur.click();return}
+  const d=dirs[e.key];if(!d)return;
+  e.preventDefault();
+  const els=focusables();if(!els.length)return;
+  if(!cur||!document.contains(cur)){setFocus(els[0]);return}
+  const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let best=null,bestScore=1e18;
+  for(const el of els){if(el===cur)continue;
+   const q=el.getBoundingClientRect(),qx=q.left+q.width/2,qy=q.top+q.height/2;
+   const dx=qx-cx,dy=qy-cy;
+   if(d[0]&&Math.sign(dx)!==d[0])continue;
+   if(d[1]&&Math.sign(dy)!==d[1])continue;
+   const score=Math.abs(d[0]?dx:dy)+Math.abs(d[0]?dy:dx)*3;
+   if(score<bestScore){bestScore=score;best=el}}
+  if(best)setFocus(best);
+ });
+ setTimeout(()=>{const els=focusables();if(els.length)setFocus(els[0])},1500);
+}
+</script>
+</body>
+</html>

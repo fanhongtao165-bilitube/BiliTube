@@ -1043,9 +1043,111 @@ header{position:fixed!important;transform:none!important;
 .coin-like-row{display:flex;align-items:center;gap:10px;padding:16px 4px 6px;
  font-size:15px;cursor:pointer}
 .coin-like-row input{width:20px;height:20px;accent-color:#fb7299}
+
+body.tv{font-size:20px}
+body.tv #bottomnav{display:none!important}
+body.tv .grid{grid-template-columns:repeat(4,1fr)!important;gap:28px!important;padding:24px 48px!important}
+body.tv .card{border-radius:20px}
+body.tv .tv-focus{outline:4px solid #fb7299!important;outline-offset:3px;
+ transform:scale(1.04);transition:transform .15s;z-index:5;position:relative}
+body.tv header{height:76px}
+body.tv .chips{padding:14px 48px}
+
+/* ===== Blue Archive theme ===== */
+body.ba{--bg:#eaf6ff;--bg2:#ffffff;--chip:#d9efff;--chip-hover:#bfe4ff;
+ --text:#173a5e;--text2:#5b7d9e;--border:#c4e2f7;--search-bg:#ffffff;
+ --btn:#d9efff;--btn-hover:#bfe4ff;--accent:#128afa;
+ --glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.82);
+ --glass-border:rgba(18,138,250,.22);--glass-hi:rgba(255,255,255,.95);
+ background:linear-gradient(180deg,#bfe6ff 0,#eaf6ff 340px,#f4fbff 100%) fixed}
+body.ba .logo,body.ba .brand{color:#128afa!important}
+body.ba .chip.on,body.ba .pill.on{background:#128afa!important;color:#fff!important}
+body.ba #bottomnav button.on{color:#128afa}
+body.ba .nav-indicator,body.ba .bn-pill{background:rgba(18,138,250,.18)!important}
+body.ba .card{border-radius:20px}
+body.ba .thumb{border-radius:18px;border:2px solid rgba(255,255,255,.9);
+ box-shadow:0 8px 24px rgba(18,138,250,.18)}
+body.ba button{border-radius:999px}
+body.ba header{box-shadow:0 6px 24px rgba(18,138,250,.16)}
+body.ba .ba-halo{display:none;position:fixed;top:-70px;right:-40px;width:280px;height:120px;
+ border:16px solid rgba(64,180,255,.35);border-radius:50%;
+ transform:rotate(-12deg);pointer-events:none;z-index:0}
+
+/* BA theme v2 stronger */
+body.ba header,body.ba #bottomnav{
+ background:rgba(255,255,255,.78)!important;
+ backdrop-filter:blur(22px) saturate(180%);
+ border-color:rgba(18,138,250,.18)!important;
+ box-shadow:0 8px 28px rgba(18,138,250,.18)!important}
+body.ba header button,body.ba .icon-btn{
+ background:rgba(217,239,255,.9)!important;color:#128afa!important}
+body.ba header svg,body.ba #bottomnav svg{fill:#128afa!important}
+body.ba #bottomnav button{color:#5b7d9e!important}
+body.ba #bottomnav button.on{color:#128afa!important}
+body.ba{background:
+ radial-gradient(600px 300px at 85% -60px,rgba(64,180,255,.45),transparent 70%),
+ radial-gradient(500px 260px at 8% 12%,rgba(160,225,255,.5),transparent 70%),
+ linear-gradient(180deg,#8fd4ff 0,#cdeeff 300px,#eef9ff 620px,#ffffff 100%) fixed}
+body.ba .ba-halo{border-color:rgba(18,138,250,.4)}
+body.ba .ba-halo2{display:none;position:fixed;bottom:90px;left:-90px;width:340px;height:150px;
+ border:18px solid rgba(64,180,255,.28);border-radius:50%;
+ transform:rotate(-14deg);pointer-events:none;z-index:0}
+body.ba .chip{background:rgba(255,255,255,.85)!important;color:#173a5e!important;
+ border:1.5px solid rgba(18,138,250,.35)!important;font-weight:700}
+body.ba .chip.on{background:linear-gradient(135deg,#128afa,#40b4ff)!important;
+ color:#fff!important;border-color:transparent!important;
+ box-shadow:0 8px 20px rgba(18,138,250,.4)}
+body.ba .me-item,body.ba .set-item,body.ba .side-item{
+ background:rgba(255,255,255,.72)!important;border-radius:18px!important;
+ margin:6px 14px!important;border:1px solid rgba(18,138,250,.14)}
+body.ba .card{background:rgba(255,255,255,.65);padding:10px;
+ border:1px solid rgba(18,138,250,.14);
+ box-shadow:0 10px 28px rgba(18,138,250,.14)}
+body.ba .logo-play,body.ba .play-badge{background:linear-gradient(135deg,#128afa,#40b4ff)!important}
+
+/* BA splash */
+#ba-splash{position:fixed;inset:0;z-index:9999;display:flex;
+ flex-direction:column;align-items:center;justify-content:center;gap:26px;
+ background:linear-gradient(180deg,#8fd4ff,#eaf6ff 70%,#fff);
+ animation:baSplashOut .6s ease 1.9s forwards}
+#ba-splash .halo{width:230px;height:100px;border:15px solid #128afa;
+ border-radius:50%;transform:rotate(-10deg) scale(.6);opacity:0;
+ animation:baHalo .9s cubic-bezier(.2,1.4,.4,1) .15s forwards;
+ box-shadow:0 0 44px rgba(18,138,250,.55),inset 0 0 30px rgba(64,180,255,.5)}
+#ba-splash .play{width:92px;height:92px;border-radius:28px;margin-top:-118px;
+ background:linear-gradient(135deg,#128afa,#40b4ff);
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 18px 44px rgba(18,138,250,.45);
+ transform:scale(.4);opacity:0;
+ animation:baPop .7s cubic-bezier(.2,1.6,.4,1) .55s forwards}
+#ba-splash .play::after{content:'';border-left:30px solid #fff;
+ border-top:19px solid transparent;border-bottom:19px solid transparent;
+ margin-left:8px}
+#ba-splash .name{font-size:44px;font-weight:800;color:#173a5e;letter-spacing:1px;
+ opacity:0;transform:translateY(18px);
+ animation:baUp .7s ease .95s forwards}
+#ba-splash .name em{color:#128afa;font-style:normal}
+#ba-splash .sub{font-size:16px;color:#5b7d9e;letter-spacing:6px;
+ opacity:0;animation:baUp .7s ease 1.2s forwards}
+@keyframes baHalo{to{opacity:1;transform:rotate(-10deg) scale(1)}}
+@keyframes baPop{to{opacity:1;transform:scale(1)}}
+@keyframes baUp{to{opacity:1;transform:none}}
+@keyframes baSplashOut{to{opacity:0;visibility:hidden}}
+body.ba .ba-halo,body.ba .ba-halo2{display:block}
+.style-preview.ba{background:linear-gradient(180deg,#8fd4ff,#eaf6ff);border:2px solid #128afa;border-radius:14px;position:relative}
+.style-preview.ba::after{content:'';position:absolute;left:50%;top:16px;width:64px;height:28px;border:5px solid #128afa;border-radius:50%;transform:translateX(-50%) rotate(-10deg)}
+
+.dropdown button svg{width:22px;height:22px;flex:none;fill:var(--text)}
+.dropdown button{white-space:nowrap;color:var(--text)}
+body.ba .dropdown{background:rgba(255,255,255,.92)!important;
+ border:1px solid rgba(18,138,250,.25);border-radius:20px;
+ box-shadow:0 18px 44px rgba(18,138,250,.3)}
+body.ba .dropdown button svg{fill:#128afa}
 </style>
 </head>
-<body>
+<body class="ba light"><div id="ba-splash"><div class="halo"></div><div class="play"></div>
+<div class="name">Bili<em>Tube</em></div><div class="sub">蔚 蓝 档 案 主 题</div></div>
+
 <header>
   <div class="h-left">
     <button class="icon-btn" id="hamburger" title="菜单"></button>
@@ -2520,8 +2622,9 @@ function dmBubbleHTML(m){
 function applyPrefs(){
  const style=localStorage.getItem('ui_style')||'glass';
  document.body.classList.toggle('md3',style==='md3');
+ document.body.classList.toggle('ba',localStorage.getItem('ba_theme')==='1');
  const theme=localStorage.getItem('theme')||'dark';
- const light=theme==='light'||(theme==='auto'&&
+ const light=localStorage.getItem('ba_theme')==='1'||theme==='light'||(theme==='auto'&&
   matchMedia('(prefers-color-scheme: light)').matches);
  document.body.classList.toggle('light',light);
 }
@@ -2585,6 +2688,19 @@ function settingsPage(){
    ${row('set-theme','深色模式','深色 / 浅色 / 跟随系统',
      {dark:'深色',light:'浅色',auto:'跟随系统'}[theme]||'深色')}
   </div>
+  <div class="set-sec">主题</div>
+  <div class="set-card">
+   <div class="style-picker">
+    <div class="style-opt ${localStorage.getItem('ba_theme')!=='1'?'active':''}" data-theme-choice="default">
+     <div class="style-preview glass"></div>
+     <div class="set-title">默认主题</div>
+     <div class="set-sub">BiliTube</div></div>
+    <div class="style-opt ${localStorage.getItem('ba_theme')==='1'?'active':''}" data-theme-choice="ba">
+     <div class="style-preview ba"></div>
+     <div class="set-title">蔚蓝档案</div>
+     <div class="set-sub">Blue Archive</div></div>
+   </div>
+  </div>
   <div class="set-sec">账号</div>
   <div class="set-card">
    ${me.isLogin?row('set-account',esc(me.uname),
@@ -2619,7 +2735,7 @@ function settingsPage(){
   </div>
   <div class="set-sec">关于</div>
   <div class="set-card">
-   ${row('set-about','关于 BiliTube','非官方第三方客户端','v7.5')}
+   ${row('set-about','关于 BiliTube','非官方第三方客户端','v8.1')}
    ${row('set-open-bili','在哔哩哔哩打开','跳转官方网站','')}
   </div>
  </div>`;
@@ -2629,6 +2745,12 @@ function settingsPage(){
   applyPrefs();settingsPage();moveNavIndicator();
   toast(el.dataset.style==='md3'
    ?'已切换到 Material Design 3':'已切换到液态玻璃');
+  if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(20);
+ });
+ main.querySelectorAll('[data-theme-choice]').forEach(el=>el.onclick=()=>{
+  localStorage.setItem('ba_theme',el.dataset.themeChoice==='ba'?'1':'0');
+  applyPrefs();settingsPage();moveNavIndicator();
+  toast(el.dataset.themeChoice==='ba'?'已切换到蔚蓝档案主题':'已切换到默认主题');
   if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(20);
  });
  $('#set-theme').onclick=()=>sheetPick('深色模式',[
@@ -2678,7 +2800,7 @@ function settingsPage(){
  };
  $('#set-clear-cache').onclick=()=>toast('缓存已清除');
  $('#set-about').onclick=()=>toast(
-  'BiliTube v7.5 · 非官方第三方客户端，数据来自哔哩哔哩公开接口');
+  'BiliTube v8.1 · 非官方第三方客户端，数据来自哔哩哔哩公开接口');
  $('#set-open-bili').onclick=()=>{
   const u='https://www.bilibili.com';
   window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
@@ -3517,6 +3639,44 @@ function route(){
 }
 addEventListener('hashchange',route);
 route();
+
+if(new URLSearchParams(location.search).get('tv')==='1'){
+ document.body.classList.add('tv');
+ let cur=null;
+ const focusables=()=>[...document.querySelectorAll(
+  '.card,.chip,button,a,input,.nav-item,.ep')].filter(el=>
+   el.offsetParent!==null&&el.getBoundingClientRect().width>0);
+ function setFocus(el){if(cur)cur.classList.remove('tv-focus');cur=el;
+  if(el){el.classList.add('tv-focus');
+   el.scrollIntoView({block:'center',behavior:'smooth'})}}
+ document.addEventListener('keydown',e=>{
+  const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(e.key==='Enter'&&cur){cur.click();return}
+  const d=dirs[e.key];if(!d)return;
+  e.preventDefault();
+  const els=focusables();if(!els.length)return;
+  if(!cur||!document.contains(cur)){setFocus(els[0]);return}
+  const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let best=null,bestScore=1e18;
+  for(const el of els){if(el===cur)continue;
+   const q=el.getBoundingClientRect(),qx=q.left+q.width/2,qy=q.top+q.height/2;
+   const dx=qx-cx,dy=qy-cy;
+   if(d[0]&&Math.sign(dx)!==d[0])continue;
+   if(d[1]&&Math.sign(dy)!==d[1])continue;
+   const score=Math.abs(d[0]?dx:dy)+Math.abs(d[0]?dy:dx)*3;
+   if(score<bestScore){bestScore=score;best=el}}
+  if(best)setFocus(best);
+ });
+ setTimeout(()=>{const els=focusables();if(els.length)setFocus(els[0])},1500);
+}
+
+const halo=document.createElement('div');halo.className='ba-halo';
+document.body.appendChild(halo);
+const halo2=document.createElement('div');halo2.className='ba-halo2';
+document.body.appendChild(halo2);
+if(localStorage.getItem('ba_theme')!=='1'){
+ const sp=document.getElementById('ba-splash');if(sp)sp.remove();
+}
 </script>
 </body>
 </html>
