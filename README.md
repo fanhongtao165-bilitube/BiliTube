@@ -33,3 +33,9 @@ python3 server.py   # http://127.0.0.1:8765
 ## 协议
 
 使用本应用即代表同意官网公布的《用户协议》与《免责声明》。
+
+## 蔚蓝档案主题实机
+
+![首页](docs/img/ba-home.jpg)
+
+![主题设置](docs/img/ba-settings.jpg)
