@@ -1143,6 +1143,288 @@ body.ba .dropdown{background:rgba(255,255,255,.92)!important;
  border:1px solid rgba(18,138,250,.25);border-radius:20px;
  box-shadow:0 18px 44px rgba(18,138,250,.3)}
 body.ba .dropdown button svg{fill:#128afa}
+
+/* ===== Original YouTube style ===== */
+body.yt{--bg:#0f0f0f;--bg2:#0f0f0f;--chip:#272727;--chip-hover:#3d3d3d;
+ --text:#f1f1f1;--text2:#aaa;--border:#272727;--search-bg:#121212;
+ --btn:#272727;--btn-hover:#3d3d3d;--accent:#3ea6ff;
+ --glass:#0f0f0f;--glass-strong:#212121;--glass-border:transparent;
+ --glass-hi:transparent;background:#0f0f0f}
+body.yt header,body.yt #bottomnav{background:#0f0f0f!important;
+ backdrop-filter:none!important;box-shadow:none!important;
+ border:none!important;border-radius:0!important;margin:0!important;
+ left:0!important;right:0!important;width:100%!important}
+body.yt header button,body.yt .icon-btn{background:transparent!important;
+ color:#fff!important;box-shadow:none!important}
+body.yt header svg,body.yt #bottomnav svg{fill:#fff!important}
+body.yt #bottomnav{border-top:1px solid #272727!important;height:56px}
+body.yt #bottomnav button{color:#f1f1f1!important;font-size:10px}
+body.yt .nav-indicator,body.yt .bn-pill{display:none!important}
+body.yt .chip{background:#272727!important;color:#f1f1f1!important;
+ border:none!important;border-radius:8px!important;font-weight:500;
+ padding:7px 12px!important}
+body.yt .chip.on{background:#f1f1f1!important;color:#0f0f0f!important;
+ box-shadow:none!important}
+body.yt .card{background:transparent!important;border:none!important;
+ box-shadow:none!important;padding:0!important;border-radius:0}
+body.yt .thumb{border-radius:12px!important;border:none!important;
+ box-shadow:none!important}
+body.yt .grid{gap:28px 16px!important}
+body.yt .me-item,body.yt .set-item,body.yt .side-item,body.yt .set-card{
+ background:transparent!important;border:none!important;
+ border-radius:0!important;box-shadow:none!important}
+body.yt .set-card{background:#1a1a1a!important;border-radius:12px!important}
+body.yt .style-opt.active{border-color:#f1f1f1!important}
+body.yt .pill{background:#272727!important;color:#f1f1f1!important}
+body.yt .pill.on{background:#f1f1f1!important;color:#0f0f0f!important}
+body.yt .dropdown,body.yt .sheet{background:#282828!important;color:#f1f1f1}
+body.yt .dropdown button{color:#f1f1f1}
+body.yt .dropdown button svg{fill:#f1f1f1}
+
+/* yt layout: header like original (logo left, msg/bell/search right) */
+body.yt #hamburger,body.yt #themebtn,body.yt #createbtn,body.yt #meavatar,
+body.yt .h-center,body.yt .logo sup{display:none!important}
+body.yt #mobilesearch{display:flex!important}
+body.yt.search-open .h-center{display:flex!important;position:fixed;top:0;
+ left:0;right:0;height:56px;background:#0f0f0f;padding:0 8px;z-index:110;
+ max-width:none}
+body.yt.search-open #searchclose{display:flex!important;flex-shrink:0}
+body.yt .logo .play{background:#ff0033!important;border-radius:7px}
+body.yt .logo .word{color:#fff!important;font-weight:700;letter-spacing:-.5px}
+body.yt header{padding:0 12px}
+body.yt .nav-badge,body.yt #bellbadge{background:#c00!important;color:#fff}
+/* yt chips: plain text, selected dark pill (per screenshots) */
+body.yt .chip{background:transparent!important;color:#f1f1f1!important;
+ border-radius:10px!important;padding:8px 12px!important}
+body.yt .chip.on{background:#272727!important;color:#f1f1f1!important}
+/* yt card meta: one-line sub */
+body.yt .card-sub br{display:none}
+body.yt .card-sub .up::after{content:' • '}
+body.yt .card-title{font-size:16px;line-height:1.35}
+body.yt .card-meta{padding:10px 12px 0}
+/* yt bottom nav: 4 icon-only */
+body.yt #bottomnav button{font-size:0;gap:0}
+body.yt #bottomnav svg{width:26px;height:26px}
+body.yt #bottomnav button{opacity:.75}
+body.yt #bottomnav button.active{opacity:1;background:transparent!important}
+body.yt #bottomnav .bn-ava{width:26px;height:26px;border-radius:50%;object-fit:cover}
+body.yt #bottomnav .bn-plus{width:30px;height:30px;border:2px solid #f1f1f1;
+ border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font-size:20px;font-weight:300;line-height:1}
+/* yt me page */
+.yt-me{display:none}
+body.yt .yt-me{display:block;padding:8px 16px 90px}
+body.yt .me-head,body.yt .me-list{display:none}
+.yt-me .yt-acct{display:inline-flex;align-items:center;gap:8px;background:#272727;
+ border-radius:20px;padding:9px 16px;font-size:15px;margin:6px 0 22px}
+.yt-me .yt-head{display:flex;gap:16px;align-items:center}
+.yt-me .yt-head img{width:84px;height:84px;border-radius:50%;object-fit:cover}
+.yt-me .yt-name{font-size:26px;font-weight:700}
+.yt-me .yt-handle{color:#aaa;margin-top:4px}
+.yt-me .yt-btns{display:flex;gap:10px;margin:20px 0 28px}
+.yt-me .yt-btns a{flex:1;text-align:center;padding:12px 0;border-radius:24px;
+ background:#272727;color:#f1f1f1;text-decoration:none;font-size:15px}
+.yt-me .yt-btns a.primary{background:#d3e3fd;color:#0f0f0f}
+.yt-me h2{font-size:20px;margin:22px 0 14px}
+.yt-me h2 a{color:#f1f1f1;text-decoration:none}
+.yt-shelf{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;
+ scrollbar-width:none}
+.yt-shelf::-webkit-scrollbar{display:none}
+.yt-shelf .yt-scard{flex:0 0 62%;max-width:300px}
+.yt-shelf .thumb{border-radius:12px}
+.yt-shelf .yt-stitle{margin-top:8px;font-size:15px;line-height:1.35;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-shelf .yt-ssub{color:#aaa;font-size:13px;margin-top:3px}
+.yt-libchips{display:flex;gap:8px;margin-bottom:16px}
+.yt-libchips span{background:#272727;border-radius:10px;padding:8px 14px;font-size:14px}
+.yt-librow{display:flex;gap:14px;align-items:center;padding:10px 0;
+ color:#f1f1f1;text-decoration:none}
+.yt-librow .yt-stack{flex:0 0 46%;max-width:220px;aspect-ratio:16/9;
+ background:#272727;border-radius:12px;position:relative;
+ display:flex;align-items:center;justify-content:center}
+.yt-librow .yt-stack::before{content:'';position:absolute;top:-6px;left:10px;
+ right:10px;height:10px;background:#3d3d3d;border-radius:8px 8px 0 0}
+.yt-librow .yt-stack svg{width:30px;height:30px;fill:#f1f1f1}
+.yt-librow .yt-libname{font-size:16px}
+.yt-librow .yt-libsub{color:#aaa;font-size:13px;margin-top:3px}
+.yt-librow .yt-dots{margin-left:auto;color:#f1f1f1;font-size:18px}
+/* yt up/channel page */
+.yt-tabs{display:none}
+body.yt .yt-tabs{display:flex;flex-basis:100%;width:100%;gap:26px;padding:6px 16px 0;
+ border-bottom:1px solid #272727;font-size:15px}
+body.yt .yt-tabs span{padding:10px 2px;color:#aaa}
+body.yt .yt-tabs span.on{color:#fff;border-bottom:2px solid #fff}
+body.yt .up-head .up-ava{width:80px;height:80px;border-radius:50%}
+body.yt .up-name{font-size:24px;font-weight:700}
+body.yt .sub-btn{background:#272727!important;color:#f1f1f1!important;
+ border-radius:24px!important}
+body.yt .sub-btn:not(.done){background:#f1f1f1!important;color:#0f0f0f!important}
+.style-preview.yt{background:#0f0f0f;border-radius:14px;position:relative;
+ border:1px solid #333}
+.style-preview.yt::before{content:'';position:absolute;left:14px;top:14px;
+ width:44px;height:30px;border-radius:8px;background:#ff0033}
+.style-preview.yt::after{content:'';position:absolute;left:30px;top:22px;
+ border-left:13px solid #fff;border-top:8px solid transparent;
+ border-bottom:8px solid transparent}
+/* yt purity: no liquid-glass glow / BA halo / glass blur leaking in */
+body.yt::before{background:#0f0f0f!important}
+body.yt .ba-halo,body.yt .ba-halo2{display:none!important}
+body.yt .sheet,body.yt .modal-box,body.yt .toast,body.yt #ptr,
+body.yt .desc-box,body.yt .comments,body.yt .cm-sheet,body.yt nav#sidebar,
+body.yt .chat-input,body.yt .searchbox input,body.yt .dm-send-bar,
+body.yt #suggest{backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;box-shadow:none!important}
+body.yt .modal-box,body.yt .toast,body.yt #ptr,body.yt #suggest{
+ background:#282828!important;color:#f1f1f1}
+body.yt .desc-box{background:#272727!important;border:none!important}
+body.yt .comments{background:transparent!important;border:none!important;
+ border-radius:0}
+body.yt .cm-sheet{background:#212121!important;border-top:none!important;
+ border-radius:12px 12px 0 0}
+body.yt nav#sidebar{background:#0f0f0f!important}
+body.yt .chat-input,body.yt .dm-send-bar{background:#272727!important;
+ border:none!important}
+body.yt .searchbox input{background:#121212!important;
+ border:1px solid #303030!important}
+body.yt .bubble-row.mine .bubble{background:#3ea6ff!important;color:#0f0f0f}
+body.yt .dm-send-bar button{background:#f1f1f1!important;color:#0f0f0f}
+
+.lv{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;
+ font-size:11px;font-weight:800;color:#fff;vertical-align:2px;margin-left:6px;
+ background:linear-gradient(135deg,#fb7299,#ff9eb5)}
+.lv.lv5{background:linear-gradient(135deg,#f6a623,#ffc65c)}
+.lv.lv6{background:linear-gradient(135deg,#ff3b30,#ff7a59)}
+.fav-folder{display:flex;align-items:center;gap:12px;width:100%;
+ padding:14px 16px;text-align:left;font-size:15px;color:var(--text)}
+.fav-folder .box{width:22px;height:22px;border-radius:6px;flex:none;
+ border:2px solid var(--text2);display:flex;align-items:center;
+ justify-content:center;color:#fff;font-size:14px}
+.fav-folder.sel .box{background:#fb7299;border-color:#fb7299}
+.fav-folder .cnt{margin-left:auto;color:var(--text2);font-size:13px}
+.live-badge{position:absolute;right:8px;bottom:8px;background:#fb7299;
+ color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+
+/* search history solid panel */
+#suggest{background:var(--bg2,#212121)!important;opacity:1;
+ border:1px solid var(--border);right:0;color:var(--text)}
+.sh-item{color:var(--text)!important}
+.sh-item span{color:var(--text)}
+.sh-head{color:var(--text2)}
+/* yt bars flush to edges */
+body.yt header{top:0!important;left:0!important;right:0!important;
+ height:56px!important;border-radius:0!important}
+body.yt #bottomnav{bottom:0!important;left:0!important;right:0!important;
+ height:56px!important;border-radius:0!important;padding:0!important}
+body.yt #main{padding-top:56px!important;padding-bottom:64px!important}
+/* live interaction */
+.live-wrap{position:relative}
+.live-dm{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.live-dm span{position:absolute;right:0;white-space:nowrap;color:#fff;
+ font-size:15px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8);
+ animation:liveDm 8s linear forwards}
+@keyframes liveDm{from{transform:translateX(100%)}
+ to{transform:translateX(calc(-100vw - 100%))}}
+.live-chat{max-height:38vh;overflow-y:auto;padding:10px 16px;
+ display:flex;flex-direction:column;gap:6px}
+.live-chat div{font-size:14px;line-height:1.45}
+.live-chat b{color:#fb7299;font-weight:600;margin-right:6px}
+.live-send{display:flex;gap:8px;padding:10px 16px;align-items:center}
+.live-send input{flex:1;height:42px;border-radius:21px;padding:0 16px;
+ background:var(--chip);color:var(--text);border:none;font-size:15px}
+.live-send button{height:42px;padding:0 20px;border-radius:21px;
+ background:#fb7299;color:#fff;font-weight:600}
+
+/* pinned yt header + chips flush under it */
+body.yt header{z-index:110!important}
+body.yt .chips{top:56px!important;background:#0f0f0f!important;
+ z-index:60!important;padding:10px 12px!important}
+body.yt .chip.active{background:#272727!important;color:#f1f1f1!important}
+/* search history panel full width, text visible */
+body.search-open #suggest{position:fixed!important;left:8px;right:8px;
+ top:64px;width:auto;z-index:200}
+#suggest .sh-head,#suggest .sh-item{width:100%;box-sizing:border-box}
+#suggest .sh-item span{flex:1;min-width:0;color:var(--text)!important;
+ font-size:15px;text-align:left}
+#suggest .sh-head span{white-space:nowrap}
+.yt-tabs span{cursor:pointer}
+.dyn-item{padding:16px;border-bottom:1px solid var(--border)}
+.dyn-item .dyn-text{white-space:pre-wrap;line-height:1.6;font-size:15px}
+.dyn-item .dyn-time{color:var(--text2);font-size:13px;margin-bottom:8px}
+.dyn-pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dyn-pics img{width:31%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.yt-stack img.cover{position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;border-radius:12px}
+
+#suggest .sh-del,#suggest .sh-clear{width:auto!important;flex:none}
+#suggest .sh-item svg{flex:none}
+
+/* ===== YouTube light mode ===== */
+body.yt.light{--bg:#fff;--bg2:#fff;--chip:#f2f2f2;--chip-hover:#e5e5e5;
+ --text:#0f0f0f;--text2:#606060;--border:#e5e5e5;--search-bg:#fff;
+ --btn:#f2f2f2;--btn-hover:#e5e5e5;--glass:#fff;--glass-strong:#fff;
+ background:#fff}
+body.yt.light::before{background:#fff!important}
+body.yt.light header,body.yt.light #bottomnav{background:#fff!important}
+body.yt.light #bottomnav{border-top:1px solid #e5e5e5!important}
+body.yt.light header button,body.yt.light .icon-btn{color:#0f0f0f!important}
+body.yt.light header svg,body.yt.light #bottomnav svg{fill:#0f0f0f!important}
+body.yt.light #bottomnav button{color:#0f0f0f!important}
+body.yt.light #bottomnav .bn-plus{border-color:#0f0f0f}
+body.yt.light .logo .word{color:#0f0f0f!important}
+body.yt.light .chips{background:#fff!important}
+body.yt.light .chip{background:transparent!important;color:#0f0f0f!important}
+body.yt.light .chip.on,body.yt.light .chip.active{
+ background:#0f0f0f!important;color:#fff!important}
+body.yt.light .dropdown,body.yt.light .sheet,body.yt.light #suggest,
+body.yt.light .modal-box,body.yt.light .toast{
+ background:#fff!important;color:#0f0f0f!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.18)!important}
+body.yt.light .dropdown button{color:#0f0f0f}
+body.yt.light .dropdown button svg{fill:#0f0f0f}
+body.yt.light .desc-box{background:#f2f2f2!important}
+body.yt.light .cm-sheet{background:#fff!important}
+body.yt.light nav#sidebar{background:#fff!important}
+body.yt.light .chat-input,body.yt.light .dm-send-bar{
+ background:#f2f2f2!important}
+body.yt.light .searchbox input{background:#fff!important;
+ border:1px solid #ccc!important;color:#0f0f0f}
+body.yt.light .pill{background:#f2f2f2!important;color:#0f0f0f!important}
+body.yt.light .pill.on{background:#0f0f0f!important;color:#fff!important}
+body.yt.light .yt-me .yt-acct,body.yt.light .yt-libchips span{
+ background:#f2f2f2;color:#0f0f0f}
+body.yt.light .yt-me .yt-btns a{background:#f2f2f2;color:#0f0f0f}
+body.yt.light .yt-me .yt-btns a.primary{background:#065fd4;color:#fff}
+body.yt.light .yt-me h2 a,body.yt.light .yt-librow{color:#0f0f0f}
+body.yt.light .yt-librow .yt-stack{background:#f2f2f2}
+body.yt.light .yt-librow .yt-stack::before{background:#e5e5e5}
+body.yt.light .yt-librow .yt-stack svg{fill:#0f0f0f}
+body.yt.light .yt-librow .yt-dots{color:#0f0f0f}
+body.yt.light .yt-tabs{border-bottom:1px solid #e5e5e5}
+body.yt.light .yt-tabs span{color:#606060}
+body.yt.light .yt-tabs span.on{color:#0f0f0f;border-bottom:2px solid #0f0f0f}
+body.yt.light .sub-btn{background:#f2f2f2!important;color:#0f0f0f!important}
+body.yt.light .sub-btn:not(.done){
+ background:#0f0f0f!important;color:#fff!important}
+body.yt.light .set-card{background:#f9f9f9!important}
+body.yt.light .style-opt.active{border-color:#0f0f0f!important}
+
+.agree-back{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:900;
+ display:flex;align-items:center;justify-content:center;padding:20px}
+.agree-box{background:var(--bg2,#212121);color:var(--text);
+ border-radius:24px;max-width:560px;width:100%;max-height:86dvh;
+ display:flex;flex-direction:column;padding:24px}
+.agree-box h2{font-size:20px;margin-bottom:12px}
+.agree-text{overflow-y:auto;font-size:14px;line-height:1.75;
+ color:var(--text2);padding-right:6px}
+.agree-text h3{color:var(--text);font-size:15px;margin:14px 0 6px}
+.agree-btns{display:flex;gap:10px;margin-top:18px}
+.agree-btns button{flex:1;height:48px;border-radius:24px;font-size:16px}
+.agree-btns .no{background:var(--chip);color:var(--text)}
+.agree-btns .yes{background:#fb7299;color:#fff;font-weight:700}
+.about-row{display:flex;align-items:center;gap:12px;width:100%;
+ padding:14px 16px;text-align:left;font-size:15px;color:var(--text)}
+.about-row .cnt{margin-left:auto;color:var(--text2);font-size:13px;
+ max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body class="ba light"><div id="ba-splash"><div class="halo"></div><div class="play"></div>
@@ -1205,6 +1487,7 @@ const I={
 const icon=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
 function fmt(n){n=+n||0;if(n>=1e8)return (n/1e8).toFixed(1).replace(/\.0$/,'')+'亿';
  if(n>=1e4)return (n/1e4).toFixed(1).replace(/\.0$/,'')+'万';return String(n)}
+const lvBadge=lv=>lv?`<span class="lv ${lv>=6?'lv6':lv===5?'lv5':''}">LV${lv}</span>`:'';
 function dur(s){s=+s||0;const h=s/3600|0,m=(s%3600)/60|0,x=s%60;
  return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 function ago(ts){if(!ts)return'';let d=(Date.now()/1000-ts)|0;if(d<0)d=0;
@@ -1230,7 +1513,7 @@ const REGIONS=[['动画',1],['番剧',13],['国创',167],['音乐',3],['舞蹈',
  ['知识',36],['科技',188],['运动',234],['汽车',223],['生活',160],['美食',211],
  ['动物圈',217],['鬼畜',119],['时尚',155],['资讯',202],['娱乐',5],['影视',181],
  ['纪录片',177],['电影',23],['电视剧',11]];
-const CHIPS=[['全部',0],...REGIONS.slice(0,14)];
+const CHIPS=[['全部',0],['直播',-1],...REGIONS.slice(0,14)];
 
 /* header + sidebar */
 $('#hamburger').innerHTML=icon('menu');
@@ -1283,6 +1566,7 @@ function renderSidebar(active){
  $('#sidebar').innerHTML=
   item('#/','home','首页','home')+item('#/hot','fire','热门','hot')+
   item('#/ranking','trophy','排行榜','ranking')+
+  item('#/live','fire','直播','live')+
   `<div class="side-sec"><h3>你</h3>`+
   item('#/history','history','历史记录','history')+
   item('#/fav','bookmark','我的收藏','fav')+
@@ -1295,11 +1579,51 @@ function renderSidebar(active){
   REGIONS.map(([n,rid])=>item('#/region/'+rid,'list',n,'region'+rid)).join('')+`</div>`+
   `<div class="side-foot">BiliTube 是非官方第三方客户端，数据来自哔哩哔哩公开接口，播放使用官方嵌入播放器。</div>`;
  const st=$('#sidetheme');if(st)st.onclick=()=>$('#themebtn').click();
+ const ytMode=document.body.classList.contains('yt');
  const bn=[['#/','home','首页','home'],['#/hot','fire','热门','hot'],
    ['#/messages','chat','消息','messages'],['#/fav','bookmark','收藏','fav'],
    ['#/me','person','我的','me']];
  const navEl=$('#bottomnav');
- if(!navEl.querySelector('.nav-indicator')){
+ if(navEl.dataset.mode!==(ytMode?'yt':'std')){
+  navEl.dataset.mode=ytMode?'yt':'std';navEl.innerHTML=''}
+ if(ytMode&&!navEl.querySelector('button')){
+  const ava=me&&me.face?`<img class="bn-ava" src="${faceUrl(me.face)}">`:icon('person');
+  navEl.innerHTML=
+   `<button data-navkey="home" onclick="location.hash='#/'">${icon('home')}</button>`+
+   `<button data-navkey="hot" onclick="location.hash='#/hot'">${icon('fire')}</button>`+
+   `<button data-navkey="create" id="bncreate"><span class="bn-plus">+</span></button>`+
+   `<button data-navkey="me" onclick="location.hash='#/me'">${ava}</button>`;
+  navEl.querySelector('#bncreate').onclick=()=>{
+   const wrap=bottomSheet('创建',`
+    <button class="fav-folder" id="cr-video"><span>投稿视频</span>
+     <span class="cnt">打开官方投稿页</span></button>
+    <button class="fav-folder" id="cr-dyn"><span>发动态</span>
+     <span class="cnt">文字动态</span></button>
+    <button class="fav-folder" id="cr-live"><span>看直播</span>
+     <span class="cnt">直播广场</span></button>`);
+   wrap.querySelector('#cr-video').onclick=()=>{closeSheet();
+    const u='https://member.bilibili.com/platform/upload/video/frame';
+    window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
+   wrap.querySelector('#cr-live').onclick=()=>{closeSheet();
+    location.hash='#/live'};
+   wrap.querySelector('#cr-dyn').onclick=()=>{
+    if(!me.isLogin){closeSheet();toast('先登录 B 站账号');openLogin();return}
+    const w2=bottomSheet('发动态',`
+     <textarea id="dyntext" rows="4" placeholder="分享新鲜事…"
+      style="width:100%;background:var(--chip);color:var(--text);
+      border:none;border-radius:14px;padding:14px;font-size:16px"></textarea>
+     <button class="pill on" id="dynsend"
+      style="width:100%;height:48px;border-radius:24px;font-size:16px;margin-top:10px">发布动态</button>`);
+    w2.querySelector('#dynsend').onclick=async()=>{
+     const content=w2.querySelector('#dyntext').value.trim();
+     if(!content){toast('先写点什么');return}
+     closeSheet();
+     await doAction('dynamic',{content},null,'动态已发布')};
+   };
+  };
+  navEl.querySelectorAll('button').forEach(b=>
+   b.classList.toggle('active',b.dataset.navkey===active));
+ }else if(!ytMode&&!navEl.querySelector('.nav-indicator')){
   // build once; rebuilding resets the indicator to the far left
   navEl.innerHTML='<div class="nav-indicator"></div>'+bn.map(([h,ic,l,k])=>
    `<button data-navkey="${k}" onclick="location.hash='${h}'">
@@ -1386,7 +1710,7 @@ async function feedPage({title='',chips=null,activeChip=0,fetchPage,infinite=tru
   skeletonGrid();
  if(chips)main.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
    const rid=+c.dataset.rid;
-   location.hash=rid===0?'#/':'#/region/'+rid});
+   location.hash=rid===-1?'#/live':rid===0?'#/':'#/region/'+rid});
  let page=1,loading=false,done=false;const all=[];
  const grid=document.createElement('div');grid.className='grid';
  async function load(){
@@ -1426,7 +1750,7 @@ async function searchPage(keyword,type='video'){
  clearScroll();
  const main=$('#main');
  $('#searchinput').value=keyword;
- const tabs=[['video','视频'],['media_bangumi','番剧'],['media_ft','影视']];
+ const tabs=[['video','视频'],['bili_user','用户'],['media_bangumi','番剧'],['media_ft','影视']];
  main.innerHTML=`<div class="chips" style="padding-top:14px">${tabs.map(([k,l])=>
    `<button class="chip ${k===type?'active':''}" data-stype="${k}">${l}</button>`).join('')}</div>
   <div id="searchbody">${skeletonGrid(6)}</div>`;
@@ -1459,6 +1783,17 @@ async function searchPage(keyword,type='video'){
       </div></div>`).join(''));
     box.querySelectorAll('.result').forEach(r=>r.onclick=()=>
       location.hash='#/watch?v='+r.dataset.bvid);
+   }else if(type==='bili_user'){
+    box.insertAdjacentHTML('beforeend',list.map(u=>`
+     <div class="up-row" data-mid="${u.mid}" style="padding:12px 4px">
+      <img src="${faceUrl(u.face)}" style="width:56px;height:56px">
+      <div class="msg-main">
+       <div class="msg-name">${esc(u.uname)}${lvBadge(u.level)}</div>
+       <div class="msg-last">${fmt(u.fans)} 粉丝 · ${u.videos} 个视频</div>
+       <div class="msg-last">${esc(u.sign||'')}</div></div>
+     </div>`).join(''));
+    box.querySelectorAll('.up-row').forEach(r=>r.onclick=()=>
+      location.hash='#/up?mid='+r.dataset.mid);
    }else{
     box.insertAdjacentHTML('beforeend',list.map(m=>`
      <div class="media-card" data-season="${m.season_id}">
@@ -1740,6 +2075,10 @@ async function refreshMe(){
   av.innerHTML=`<img src="${faceUrl(me.face)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
   av.title=me.uname;
  }else{av.textContent='宽';av.title='点击登录 B 站'}
+ const bnMe=document.querySelector('#bottomnav button[data-navkey="me"]');
+ if(bnMe&&document.body.classList.contains('yt'))
+  bnMe.innerHTML=me.isLogin&&me.face
+   ?`<img class="bn-ava" src="${faceUrl(me.face)}">`:icon('person');
  refreshUnread();
  return me;
 }
@@ -2233,7 +2572,7 @@ async function followingPage(){
  main.innerHTML=`<div class="page-title">我的关注</div>
   <div class="empty">加载中…</div>`;
  try{
-  const {list,total}=await api('/api/followings?pn=1');
+  const {list,total}=await api('/api/followings?pn=1&mid='+me.mid);
   main.innerHTML=`<div class="page-title">我的关注（${total}）</div>
    <div class="up-list">${list.map(u=>`
     <div class="up-row" data-mid="${u.mid}">
@@ -2250,13 +2589,19 @@ async function upPage(mid){
  clearScroll();
  const main=$('#main');
  main.innerHTML=`<div class="up-head" id="uphead">
-   <div class="empty">加载中…</div></div>`+skeletonGrid(8);
+   <div class="empty">加载中…</div></div>`;
  api('/api/card?mid='+mid).then(c=>{
   const head=$('#uphead');if(!head)return;
   head.innerHTML=`<img class="up-ava" src="${faceUrl(c.face)}">
-   <div><div class="up-name">${esc(c.name)}</div>
+   <div><div class="up-name">${esc(c.name)}${lvBadge(c.level)}</div>
    <div class="msg-last up-sign" id="upsign">${fmt(c.follower)} 粉丝 · ${esc(c.sign||'这个 UP 还没有简介')} <span style="color:var(--accent,#fb7299)">展开</span></div></div>
-   <button class="sub-btn ${c.following?'done':''}" id="upfollow">${c.following?'已关注':'关注'}</button>`;
+   <button class="sub-btn ${c.following?'done':''}" id="upfollow">${c.following?'已关注':'关注'}</button>
+   <div class="yt-tabs">${['首页','视频','播放列表','收藏夹','帖子'].map((t,i)=>
+     `<span class="${i===0?'on':''}" data-tab="${i}">${t}</span>`).join('')}</div>`;
+  head.querySelectorAll('.yt-tabs span').forEach(el=>el.onclick=()=>{
+   head.querySelectorAll('.yt-tabs span').forEach(x=>
+    x.classList.toggle('on',x===el));
+   upTab(mid,+el.dataset.tab)});
   const signEl=$('#upsign');
   signEl.onclick=()=>{
    const open=signEl.classList.toggle('expanded');
@@ -2269,14 +2614,18 @@ async function upPage(mid){
    else if(await doAction('follow',{mid},null,'已关注 '+c.name)){
     btn.textContent='已关注';btn.classList.add('done')}};
  }).catch(()=>{});
- let pn=1,done=false,loading=false;const all=[];
- const grid=document.createElement('div');grid.className='grid';
- async function load(){
-  if(loading||done)return;loading=true;
-  try{
-   const {list}=await api(`/api/upvideos?mid=${mid}&pn=${pn}`);
-   if(pn===1){main.querySelector('.grid')?.remove();
-    main.appendChild(grid)}
+ const body=document.createElement('div');body.id='upbody';
+ main.appendChild(body);
+ window.__upVideos=async()=>{
+  clearScroll();
+  body.innerHTML=skeletonGrid(8);
+  let pn=1,done=false,loading=false;const all=[];
+  const grid=document.createElement('div');grid.className='grid';
+  async function load(){
+   if(loading||done)return;loading=true;
+   try{
+    const {list}=await api(`/api/upvideos?mid=${mid}&pn=${pn}`);
+    if(pn===1){body.innerHTML='';body.appendChild(grid)}
    if(!list.length){
     if(pn===1&&!all.length){
      grid.innerHTML=`<div class="empty">视频暂时加载不出来（可能被 B 站限流）<br><br>
@@ -2284,16 +2633,83 @@ async function upPage(mid){
      const rb=grid.querySelector('#upretry');
      if(rb)rb.onclick=()=>{grid.innerHTML='';done=false;load()};
     }
-    done=true;return}
-   all.push(...list);
-   grid.insertAdjacentHTML('beforeend',list.map(cardHTML).join(''));
-   bindCards(grid,all);pn++;
-  }catch{done=true}finally{loading=false}
+     done=true;return}
+    all.push(...list);
+    grid.insertAdjacentHTML('beforeend',list.map(cardHTML).join(''));
+    bindCards(grid,all);pn++;
+   }catch{done=true}finally{loading=false}
+  }
+  await load();
+  scrollHandler=()=>{
+   if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
+  addEventListener('scroll',scrollHandler);
+ };
+ window.__upVideos();
+}
+async function upTab(mid,tab){
+ const body=$('#upbody');if(!body)return;
+ if(tab<=1){window.__upVideos&&window.__upVideos();return}
+ clearScroll();
+ if(tab===2){
+  body.innerHTML='<div class="empty">加载中…</div>';
+  try{
+   const seasons=(await api('/api/upseasons?mid='+mid)).list||[];
+   body.innerHTML=seasons.length?seasons.map(s=>`
+    <div class="yt-librow" data-season="${s.id}" data-kind="${s.kind}"
+     style="padding:10px 16px;cursor:pointer">
+     <span class="yt-stack"><img class="cover" loading="lazy"
+       src="${thumbUrl(s.cover)}"></span>
+     <span><div class="yt-libname">${esc(s.title)}</div>
+      <div class="yt-libsub">${s.total} 个视频</div></span>
+     <span class="yt-dots">⋯</span></div>`).join('')
+    :'<div class="empty">这个 UP 还没有合集</div>';
+   body.querySelectorAll('[data-season]').forEach(el=>el.onclick=async()=>{
+    body.innerHTML=skeletonGrid(8);
+    const r=await api('/api/upseasonvideos?mid='+mid+'&id='
+     +el.dataset.season+'&kind='+el.dataset.kind);
+    const grid=document.createElement('div');grid.className='grid';
+    grid.innerHTML=(r.list||[]).map(cardHTML).join('')
+     ||'<div class="empty">合集是空的</div>';
+    body.innerHTML='';body.appendChild(grid);
+    bindCards(grid,r.list||[])});
+  }catch(e){body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+  return;
  }
- await load();
- scrollHandler=()=>{
-  if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
- addEventListener('scroll',scrollHandler);
+ if(tab===3){
+  body.innerHTML='<div class="empty">加载中…</div>';
+  try{
+   const folders=(await api('/api/favfolders?mid='+mid)).list||[];
+   body.innerHTML=folders.length?folders.map(f=>`
+    <div class="up-row" data-folder="${f.id}" style="padding:14px 16px">
+     <div class="msg-main"><div class="msg-name">${esc(f.title)}</div>
+      <div class="msg-last">${f.count} 个视频</div></div></div>`).join('')
+    :'<div class="empty">这个 UP 没有公开收藏夹</div>';
+   body.querySelectorAll('[data-folder]').forEach(el=>el.onclick=async()=>{
+    body.innerHTML=skeletonGrid(8);
+    const r=await api('/api/favlist?media_id='+el.dataset.folder+'&pn=1');
+    const grid=document.createElement('div');grid.className='grid';
+    grid.innerHTML=(r.list||[]).map(cardHTML).join('')
+     ||'<div class="empty">这个收藏夹是空的</div>';
+    body.innerHTML='';body.appendChild(grid);
+    bindCards(grid,r.list||[])});
+  }catch(e){body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+  return;
+ }
+ body.innerHTML='<div class="empty">加载中…</div>';
+ try{
+  const r=await api('/api/updynamic?mid='+mid);
+  body.innerHTML=(r.list||[]).map(d=>`
+   <div class="dyn-item"><div class="dyn-time">${esc(d.time)}</div>
+    ${d.text?`<div class="dyn-text">${esc(d.text)}</div>`:''}
+    ${d.pics&&d.pics.length?`<div class="dyn-pics">${d.pics.map(p=>
+      `<img loading="lazy" src="${thumbUrl(p,320,320)}">`).join('')}</div>`:''}
+    ${d.bvid?`<div class="card" data-bvid="${d.bvid}" style="margin-top:10px">
+      <div class="thumb"><img loading="lazy" src="${thumbUrl(d.cover)}"></div>
+      <div class="card-title" style="padding:8px 0">${esc(d.title)}</div></div>`:''}
+   </div>`).join('')||'<div class="empty">暂无动态（可能需要登录或 UP 没发过）</div>';
+  body.querySelectorAll('[data-bvid]').forEach(el=>el.onclick=()=>
+   location.hash='#/watch?v='+el.dataset.bvid);
+ }catch(e){body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
 }
 
 function mePage(){
@@ -2309,8 +2725,34 @@ function mePage(){
  main.innerHTML=`
   <div class="me-head">
    <img class="up-ava" src="${faceUrl(me.face)}">
-   <div><div class="up-name">${esc(me.uname)}</div>
-   <div class="msg-last">${me.vip?'大会员':'普通会员'} · UID ${me.mid}</div></div>
+   <div><div class="up-name">${esc(me.uname)}${lvBadge(me.level)}</div>
+   <div class="msg-last">${me.vip?'大会员':'普通会员'} · UID ${me.mid}${me.next_exp?' · 经验 '+me.cur_exp+'/'+me.next_exp:''}</div></div>
+  </div>
+  <div class="yt-me">
+   <span class="yt-acct">账号 ▾</span>
+   <div class="yt-head"><img src="${faceUrl(me.face)}">
+    <div><div class="yt-name">${esc(me.uname)}${lvBadge(me.level)}</div>
+    <div class="yt-handle">@${esc(me.uname)} · UID ${me.mid}</div></div></div>
+   <div class="yt-btns"><a class="primary" href="#/up?mid=${me.mid}">查看频道</a>
+    <a href="#/settings">设置</a></div>
+   <h2><a href="#/history">历史记录 ›</a></h2>
+   <div class="yt-shelf" id="ythist"><div class="yt-ssub">加载中…</div></div>
+   <h2>媒体库</h2>
+   <div class="yt-libchips"><span>最近 ▾</span><span>播放列表</span><span>收藏</span></div>
+   ${[['#/fav','bookmark','我的收藏','私享'],['#/later','clock','稍后再看','私享'],
+      ['#/following','thumb','我的关注',''],['#/messages','chat','消息','']]
+     .map(([h,ic,n,sub])=>`<a class="yt-librow" href="${h}" data-lib="${n}">
+      <span class="yt-stack">${icon(ic)}</span>
+      <span><div class="yt-libname">${n}</div>
+      <div class="yt-libsub">${sub}</div></span>
+      <span class="yt-dots">⋯</span></a>`).join('')}
+   <a class="yt-librow" href="#/live"><span class="yt-stack">${icon('fire')}</span>
+    <span><div class="yt-libname">直播</div>
+    <div class="yt-libsub">直播广场</div></span>
+    <span class="yt-dots">⋯</span></a>
+   <a class="yt-librow" id="ytlogout"><span class="yt-stack">${icon('back')}</span>
+    <span><div class="yt-libname">退出登录</div></span>
+    <span class="yt-dots">⋯</span></a>
   </div>
   <div class="me-list">
    ${entry('#/history','history','历史记录')}
@@ -2325,6 +2767,63 @@ function mePage(){
     <span class="me-arrow">›</span></a>
   </div>`;
  $('#metheme').onclick=()=>$('#themebtn').click();
+ const acct=main.querySelector('.yt-acct');
+ if(acct)acct.onclick=()=>{
+  const wrap=bottomSheet('账号',`
+   <div class="fav-folder"><img src="${faceUrl(me.face)}"
+     style="width:40px;height:40px;border-radius:50%">
+    <span>${esc(me.uname)}${lvBadge(me.level)}</span>
+    <span class="cnt">当前账号</span></div>
+   <button class="fav-folder" id="acct-switch"><span>切换账号</span>
+    <span class="cnt">退出并重新登录</span></button>
+   <button class="fav-folder" id="acct-channel"><span>查看我的频道</span></button>
+   <button class="fav-folder" id="acct-settings"><span>设置</span></button>`);
+  wrap.querySelector('#acct-switch').onclick=async()=>{
+   closeSheet();await api('/api/logout').catch(()=>{});
+   if(window.AndroidApp&&AndroidApp.clearLoginCookies)
+    AndroidApp.clearLoginCookies();
+   await refreshMe();openLogin();route()};
+  wrap.querySelector('#acct-channel').onclick=()=>{closeSheet();
+   location.hash='#/up?mid='+me.mid};
+  wrap.querySelector('#acct-settings').onclick=()=>{closeSheet();
+   location.hash='#/settings'};
+ };
+ // library covers: first fav / later / following face
+ (async()=>{
+  const setCover=(name,url)=>{
+   if(!url)return;
+   const row=main.querySelector(`[data-lib="${name}"] .yt-stack`);
+   if(row)row.innerHTML=`<img class="cover" src="${thumbUrl(url)}">`};
+  try{
+   const folders=(await api('/api/favfolders')).list||[];
+   if(folders.length){
+    const fl=await api('/api/favlist?media_id='+folders[0].id+'&pn=1');
+    if(fl.list&&fl.list[0])setCover('我的收藏',fl.list[0].pic);
+   }
+  }catch(e){}
+  const later=store.get('later');
+  if(later[0])setCover('稍后再看',later[0].pic);
+  try{
+   const fw=await api('/api/followings?pn=1&mid='+me.mid);
+   if(fw.list&&fw.list[0])setCover('我的关注',fw.list[0].face);
+  }catch(e){}
+ })();
+ const ytl=$('#ytlogout');if(ytl)ytl.onclick=()=>$('#melogout').click();
+ (async()=>{const box=$('#ythist');if(!box)return;
+  let list=[];
+  try{const r=await api('/api/myhistory?max=0&view_at=0');
+   if(r.code===0)list=r.list||[]}catch(e){}
+  if(!list.length)list=store.get('history');
+  if(!document.body.contains(box))return;
+  box.innerHTML=list.slice(0,10).map(v=>`<div class="yt-scard" data-bvid="${v.bvid}">
+   <div class="thumb"><img loading="lazy" src="${thumbUrl(v.pic)}">
+   <span class="dur">${dur(v.duration)}</span></div>
+   <div class="yt-stitle">${esc(v.title)}</div>
+   <div class="yt-ssub">${esc(v.owner?v.owner.name:'')}</div></div>`).join('')
+   ||'<div class="yt-ssub">还没有观看历史</div>';
+  box.querySelectorAll('.yt-scard').forEach(c=>c.onclick=()=>
+   location.hash='#/watch?v='+c.dataset.bvid);
+ })();
  $('#melogout').onclick=async()=>{
   await api('/api/logout').catch(()=>{});
   if(window.AndroidApp&&AndroidApp.clearLoginCookies)
@@ -2333,12 +2832,167 @@ function mePage(){
  };
 }
 
+/* ---------- live ---------- */
+let liveWs=null,liveHb=null;
+function pushLiveDm(uname,msg,mine){
+ const chat=$('#livechat'),dm=$('#livedm');
+ if(chat){
+  const d=document.createElement('div');
+  d.innerHTML=`<b>${esc(uname)}</b>${esc(msg)}`;
+  chat.appendChild(d);
+  while(chat.children.length>80)chat.firstChild.remove();
+  chat.scrollTop=chat.scrollHeight;
+ }
+ if(dm){
+  const s=document.createElement('span');
+  s.textContent=msg;
+  s.style.top=(4+Math.random()*62)+'%';
+  if(mine)s.style.color='#ffd166';
+  dm.appendChild(s);
+  setTimeout(()=>s.remove(),8200);
+ }
+}
+function livePacket(op,body){
+ const enc=new TextEncoder().encode(body);
+ const buf=new ArrayBuffer(16+enc.length);
+ const v=new DataView(buf);
+ v.setUint32(0,16+enc.length);v.setUint16(4,16);
+ v.setUint16(6,1);v.setUint32(8,op);v.setUint32(12,1);
+ new Uint8Array(buf).set(enc,16);
+ return buf;
+}
+async function handleLiveBody(buf){
+ const v=new DataView(buf);
+ let off=0;
+ while(off+16<=buf.byteLength){
+  const len=v.getUint32(off),op=v.getUint32(off+8);
+  const ver=v.getUint16(off+6);
+  const body=buf.slice(off+16,off+len);
+  if(op===5){
+   if(ver===2){
+    try{
+     const ds=new DecompressionStream('deflate');
+     const out=await new Response(
+      new Blob([body]).stream().pipeThrough(ds)).arrayBuffer();
+     await handleLiveBody(out);
+    }catch(e){}
+   }else{
+    try{
+     const j=JSON.parse(new TextDecoder().decode(body));
+     if(j.cmd&&j.cmd.startsWith('DANMU_MSG')&&j.info)
+      pushLiveDm(j.info[2][1],j.info[1]);
+     else if(j.cmd==='SEND_GIFT'&&j.data)
+      pushLiveDm(j.data.uname,'送出 '+j.data.giftName+' x'+j.data.num);
+     else if(j.cmd==='INTERACT_WORD'&&j.data)
+      pushLiveDm(j.data.uname,'进入直播间');
+    }catch(e){}
+   }
+  }
+  if(len<=0)break;
+  off+=len;
+ }
+}
+function startLiveDm(roomid,r){
+ stopLiveDm();
+ if(!r.dm_token)return;
+ try{
+  liveWs=new WebSocket('wss://'+r.dm_host+'/sub');
+  liveWs.binaryType='arraybuffer';
+  liveWs.onopen=()=>{
+   liveWs.send(livePacket(7,JSON.stringify({
+    uid:me.mid||0,roomid:+roomid,protover:2,
+    platform:'web',type:2,key:r.dm_token})));
+   liveHb=setInterval(()=>{
+    if(liveWs&&liveWs.readyState===1)
+     liveWs.send(livePacket(2,'[object Object]'))},30000);
+  };
+  liveWs.onmessage=e=>handleLiveBody(e.data);
+ }catch(e){}
+}
+function stopLiveDm(){
+ if(liveHb){clearInterval(liveHb);liveHb=null}
+ if(liveWs){try{liveWs.close()}catch(e){}liveWs=null}
+}
+async function livePage(){
+ clearScroll();
+ const main=$('#main');
+ main.innerHTML=`<div class="page-title">直播</div>`+skeletonGrid(8);
+ let pn=1,done=false,loading=false;
+ const grid=document.createElement('div');grid.className='grid';
+ async function load(){
+  if(loading||done)return;loading=true;
+  try{
+   const {list}=await api('/api/livelist?pn='+pn);
+   if(pn===1){main.querySelector('.grid')?.remove();main.appendChild(grid)}
+   if(!list.length){done=true;return}
+   grid.insertAdjacentHTML('beforeend',list.map(r=>`
+    <div class="card" data-room="${r.roomid}">
+     <div class="thumb"><img loading="lazy" src="${thumbUrl(r.cover)}">
+      <span class="live-badge">● 直播中</span></div>
+     <div class="card-meta"><img class="ava" loading="lazy"
+       src="${faceUrl(r.face)}">
+      <div class="card-text"><div class="card-title">${esc(r.title)}</div>
+       <div class="card-sub">${esc(r.uname)}${r.area?' · '+esc(r.area):''}</div>
+       <div class="card-sub">${fmt(r.online)} 人气</div></div>
+      <button class="menu-btn">⋮</button></div></div>`).join(''));
+   grid.querySelectorAll('[data-room]').forEach(el=>el.onclick=()=>
+    location.hash='#/liveroom?roomid='+el.dataset.room);
+   pn++;
+  }catch(e){done=true;
+   if(pn===1)main.innerHTML=`<div class="page-title">直播</div>
+    <div class="empty">直播加载失败：${esc(e.message)}</div>`}
+  finally{loading=false}
+ }
+ await load();
+ scrollHandler=()=>{
+  if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
+ addEventListener('scroll',scrollHandler);
+}
+async function liveRoomPage(roomid){
+ clearScroll();
+ const main=$('#main');
+ main.innerHTML=`<div class="watch"><div class="live-wrap">
+   <video id="video" controls autoplay playsinline
+    style="width:100%;aspect-ratio:16/9;background:#000"></video>
+   <div class="live-dm" id="livedm"></div></div>
+  <div class="w-pad"><div class="w-title" id="livetitle">加载中…</div>
+  <div class="card-sub" id="livemeta"></div></div>
+  <div class="live-chat" id="livechat"></div>
+  <div class="live-send"><input id="liveinput"
+    placeholder="发个弹幕和大家互动">
+   <button id="livesend">发送</button></div>
+  <div class="empty" id="livehint"></div></div>`;
+ try{
+  const r=await api('/api/liveroom?roomid='+roomid);
+  $('#livetitle').textContent=r.title||'直播间 '+roomid;
+  $('#livemeta').textContent=fmt(r.online)+' 人气';
+  if(r.live_status!==1||!r.url){
+   $('#livehint').textContent='这个直播间还没开播';
+   return}
+  const vid=$('#video');
+  vid.src=r.url;
+  vid.play().catch(()=>{$('#livehint').textContent='点一下播放按钮开始看直播'});
+  startLiveDm(roomid,r);
+  const sendLive=async()=>{
+   const inp=$('#liveinput');const msg=inp.value.trim();
+   if(!msg)return;
+   if(!me.isLogin){toast('先登录 B 站账号');openLogin();return}
+   inp.value='';
+   if(await doAction('livedm',{roomid,msg},null,'弹幕已发送'))
+    pushLiveDm(me.uname,msg,true)};
+  $('#livesend').onclick=sendLive;
+  $('#liveinput').addEventListener('keydown',e=>{
+   if(e.key==='Enter')sendLive()});
+ }catch(e){
+  $('#livehint').textContent='直播加载失败：'+e.message}
+}
+
 /* ---------- comments with replies ---------- */
 function commentHTML(c,isSub=false){
  return `<div class="comment" data-rpid="${c.rpid}">
   <img loading="lazy" src="${faceUrl(c.avatar)}">
   <div style="flex:1;min-width:0">
-   <div class="cm-head">@${esc(c.uname)}<span>${ago(c.ctime)}</span></div>
+   <div class="cm-head">@${esc(c.uname)}${lvBadge(c.level)}<span>${ago(c.ctime)}</span></div>
    <div class="cm-body">${renderEmotes(c.message)}</div>
    ${(c.pictures&&c.pictures.length)?`<div class="cm-pics">${c.pictures.map(p=>
      `<img class="cm-pic" loading="lazy" src="${thumbUrl(p,320,320)}" data-full="${p}">`).join('')}</div>`:''}
@@ -2622,6 +3276,7 @@ function dmBubbleHTML(m){
 function applyPrefs(){
  const style=localStorage.getItem('ui_style')||'glass';
  document.body.classList.toggle('md3',style==='md3');
+ document.body.classList.toggle('yt',style==='yt');
  document.body.classList.toggle('ba',localStorage.getItem('ba_theme')==='1');
  const theme=localStorage.getItem('theme')||'dark';
  const light=localStorage.getItem('ba_theme')==='1'||theme==='light'||(theme==='auto'&&
@@ -2684,6 +3339,10 @@ function settingsPage(){
      <div class="style-preview md3"></div>
      <div class="set-title">Material You</div>
      <div class="set-sub">Material Design 3</div></div>
+    <div class="style-opt ${style==='yt'?'active':''}" data-style="yt">
+     <div class="style-preview yt"></div>
+     <div class="set-title">YouTube 原版</div>
+     <div class="set-sub">Original YouTube</div></div>
    </div>
    ${row('set-theme','深色模式','深色 / 浅色 / 跟随系统',
      {dark:'深色',light:'浅色',auto:'跟随系统'}[theme]||'深色')}
@@ -2735,16 +3394,21 @@ function settingsPage(){
   </div>
   <div class="set-sec">关于</div>
   <div class="set-card">
-   ${row('set-about','关于 BiliTube','非官方第三方客户端','v8.1')}
+   ${row('set-about','关于 BiliTube','非官方第三方客户端','v9.2')}
+   ${row('set-update','检查更新','自动检查 GitHub 最新版','')}
+   ${row('set-contact','联系作者','fanhongtao165@gmail.com','')}
+   ${row('set-repo','项目地址','GitHub 开源仓库','')}
+   ${row('set-site','官方网站','下载与协议全文','')}
+   ${row('set-agreement','用户协议与免责声明','使用前请阅读','')}
    ${row('set-open-bili','在哔哩哔哩打开','跳转官方网站','')}
   </div>
  </div>`;
  scrollTo(0,0);
- main.querySelectorAll('.style-opt').forEach(el=>el.onclick=()=>{
+ main.querySelectorAll('.style-opt[data-style]').forEach(el=>el.onclick=()=>{
   localStorage.setItem('ui_style',el.dataset.style);
-  applyPrefs();settingsPage();moveNavIndicator();
-  toast(el.dataset.style==='md3'
-   ?'已切换到 Material Design 3':'已切换到液态玻璃');
+  applyPrefs();renderSidebar('settings');settingsPage();moveNavIndicator();
+  toast({md3:'已切换到 Material Design 3',yt:'已切换到 YouTube 原版风格',
+   glass:'已切换到液态玻璃'}[el.dataset.style]);
   if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(20);
  });
  main.querySelectorAll('[data-theme-choice]').forEach(el=>el.onclick=()=>{
@@ -2799,8 +3463,18 @@ function settingsPage(){
   toast('本地记录已清除');
  };
  $('#set-clear-cache').onclick=()=>toast('缓存已清除');
- $('#set-about').onclick=()=>toast(
-  'BiliTube v8.1 · 非官方第三方客户端，数据来自哔哩哔哩公开接口');
+ $('#set-about').onclick=()=>showAbout();
+ $('#set-update').onclick=()=>checkUpdate(true);
+ $('#set-contact').onclick=()=>{
+  const u='mailto:fanhongtao165@gmail.com';
+  window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
+ $('#set-repo').onclick=()=>{
+  const u='https://github.com/fanhongtao165-bilitube/BiliTube';
+  window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
+ $('#set-site').onclick=()=>{
+  const u='https://fanhongtao165-bilitube.github.io/BiliTube/';
+  window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
+ $('#set-agreement').onclick=()=>showAgreement(false);
  $('#set-open-bili').onclick=()=>{
   const u='https://www.bilibili.com';
   window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
@@ -3374,9 +4048,44 @@ async function watchPage(bvid,pageNum=1){
     }
    };
  };
- $('#favbtn').onclick=async e=>{
-   if(await doAction('fav',{aid:v.aid},e.currentTarget,'已收藏'))
-     bump(e.currentTarget,1)};
+ favBtn.onclick=async()=>{
+   if(!me.isLogin){toast('先登录 B 站账号');openLogin();return}
+   let folders=[];
+   try{folders=(await api('/api/favfolders?rid='+v.aid)).list||[]}
+   catch(e){toast('收藏夹加载失败：'+e.message);return}
+   if(!folders.length){toast('还没有收藏夹');return}
+   const wrap=bottomSheet('选择收藏夹',folders.map(f=>
+    `<button class="fav-folder ${f.faved?'sel':''}" data-id="${f.id}"
+      data-was="${f.faved?1:0}"><span class="box">${f.faved?'✓':''}</span>
+      <span>${esc(f.title)}</span><span class="cnt">${f.count} 个视频</span>
+     </button>`).join('')+
+    `<button class="pill on" id="favconfirm"
+      style="width:100%;height:48px;border-radius:24px;font-size:16px;margin-top:10px">确定</button>`);
+   wrap.querySelectorAll('.fav-folder').forEach(el=>el.onclick=()=>{
+    el.classList.toggle('sel');
+    el.querySelector('.box').textContent=
+     el.classList.contains('sel')?'✓':''});
+   wrap.querySelector('#favconfirm').onclick=async()=>{
+    const add=[],del=[];
+    wrap.querySelectorAll('.fav-folder').forEach(el=>{
+     const sel=el.classList.contains('sel'),was=el.dataset.was==='1';
+     if(sel&&!was)add.push(el.dataset.id);
+     if(!sel&&was)del.push(el.dataset.id)});
+    closeSheet();
+    if(!add.length&&!del.length){toast('没有变化');return}
+    const wasFaved=favBtn.classList.contains('on');
+    if(await doAction('fav',{aid:v.aid,add:add.join(','),
+        del:del.join(',')},null,
+        add.length&&del.length?'收藏夹已更新'
+        :add.length?'已收藏':'已取消收藏')){
+     const nowFaved=add.length>0||(wasFaved&&!del.length)
+      ||[...wrap.querySelectorAll('.fav-folder.sel')].length>0;
+     favBtn.classList.toggle('on',nowFaved);
+     if(nowFaved&&!wasFaved)bump(favBtn,1);
+     if(!nowFaved&&wasFaved)bump(favBtn,-1);
+    }
+   };
+ };
  $('#laterbtn').onclick=()=>{store.add('later',v);toast('已保存到稍后再看')};
  $('#openbtn').onclick=()=>{const u='https://www.bilibili.com/video/'+v.bvid;
    window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
@@ -3543,7 +4252,7 @@ async function watchPage(bvid,pageNum=1){
   function showHistory(){
    const list=searchHistory();
    if(!list.length){box.style.display='none';return}
-   box.innerHTML=`<div class="sh-head">搜索历史
+   box.innerHTML=`<div class="sh-head"><span>搜索历史</span>
      <button class="sh-clear" id="shclear">清空</button></div>`+
     list.map(w=>`<div class="sh-item" data-w="${esc(w)}">
      ${icon('history')}<span>${esc(w)}</span>
@@ -3594,6 +4303,90 @@ async function watchPage(bvid,pageNum=1){
  }
 })();
 
+/* ---------- agreement / about / auto update ---------- */
+const APP_VERSION='9.2';
+const AGREEMENT_HTML=`
+ <h3>用户协议</h3>
+ <p>1. BiliTube 是非官方第三方客户端，与哔哩哔哩（Bilibili）及其关联公司无任何隶属、授权或合作关系。应用内出现的名称、商标归其权利人所有。</p>
+ <p>2. 本应用仅供个人学习与交流使用，数据来自哔哩哔哩公开接口。您应遵守哔哩哔哩平台规则及相关法律法规，不得利用本应用从事侵权、爬取、批量操作或其他违规行为。</p>
+ <p>3. 登录凭证仅保存在您的设备本地，不会上传到作者服务器。您应妥善保管账号，因账号使用产生的后果由您自行承担。</p>
+ <p>4. 使用第三方客户端可能触发平台风控（包括但不限于限制功能、冻结账号），相关风险由您自行承担，作者不承担责任。</p>
+ <p>5. 本应用免费开源（GitHub: fanhongtao165-bilitube/BiliTube），按「现状」提供，不保证功能完整、持续可用或无错误。接口变更可能导致部分功能失效。</p>
+ <h3>免责声明</h3>
+ <p>1. 应用内视频、弹幕、评论等内容均来自哔哩哔哩平台，版权归原作者及平台所有，作者不对内容本身负责。</p>
+ <p>2. 因使用或无法使用本应用造成的任何直接或间接损失，作者不承担责任。</p>
+ <p>3. 协议全文见官网：fanhongtao165-bilitube.github.io/BiliTube</p>
+ <p>4. 联系作者：fanhongtao165@gmail.com</p>
+ <p>点击「同意并进入」即表示您已阅读并同意上述用户协议与免责声明。</p>`;
+function showAgreement(first){
+ const back=document.createElement('div');back.className='agree-back';
+ back.innerHTML=`<div class="agree-box">
+  <h2>用户协议与免责声明</h2>
+  <div class="agree-text">${AGREEMENT_HTML}</div>
+  <div class="agree-btns">
+   <button class="no">${first?'不同意':'关闭'}</button>
+   <button class="yes">${first?'同意并进入':'我已阅读'}</button>
+  </div></div>`;
+ document.body.appendChild(back);
+ back.querySelector('.yes').onclick=()=>{
+  localStorage.setItem('agreement_v1','1');back.remove();
+  if(first)checkUpdate(false)};
+ back.querySelector('.no').onclick=()=>{
+  if(first)toast('需同意协议后才能使用 BiliTube');
+  else back.remove()};
+}
+function showAbout(){
+ const open=u=>window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank');
+ const wrap=bottomSheet('关于 BiliTube',`
+  <div class="about-row"><span>版本</span><span class="cnt">v${APP_VERSION}</span></div>
+  <button class="about-row" id="ab-contact"><span>联系作者</span>
+   <span class="cnt">fanhongtao165@gmail.com</span></button>
+  <button class="about-row" id="ab-repo"><span>项目地址</span>
+   <span class="cnt">github.com/fanhongtao165-bilitube/BiliTube</span></button>
+  <button class="about-row" id="ab-site"><span>官方网站</span>
+   <span class="cnt">fanhongtao165-bilitube.github.io/BiliTube</span></button>
+  <button class="about-row" id="ab-agree"><span>用户协议与免责声明</span></button>
+  <button class="about-row" id="ab-update"><span>检查更新</span></button>`);
+ wrap.querySelector('#ab-contact').onclick=()=>open('mailto:fanhongtao165@gmail.com');
+ wrap.querySelector('#ab-repo').onclick=()=>
+  open('https://github.com/fanhongtao165-bilitube/BiliTube');
+ wrap.querySelector('#ab-site').onclick=()=>
+  open('https://fanhongtao165-bilitube.github.io/BiliTube/');
+ wrap.querySelector('#ab-agree').onclick=()=>{closeSheet();showAgreement(false)};
+ wrap.querySelector('#ab-update').onclick=()=>{closeSheet();checkUpdate(true)};
+}
+function verCmp(a,b){
+ const pa=a.split('.').map(Number),pb=b.split('.').map(Number);
+ for(let i=0;i<Math.max(pa.length,pb.length);i++){
+  if((pa[i]||0)!==(pb[i]||0))return (pa[i]||0)-(pb[i]||0)}
+ return 0;
+}
+async function checkUpdate(manual){
+ try{
+  const r=await fetch('https://api.github.com/repos/'
+   +'fanhongtao165-bilitube/BiliTube/releases/latest');
+  const j=await r.json();
+  const latest=(j.tag_name||'').replace(/^v/,'');
+  if(!latest)throw new Error('no release');
+  if(verCmp(latest,APP_VERSION)>0){
+   const apk=(j.assets||[]).find(a=>a.name==='BiliTube.apk');
+   const wrap=bottomSheet('发现新版本 v'+latest,`
+    <div style="padding:0 16px 6px;color:var(--text2);font-size:14px;
+     line-height:1.7;white-space:pre-wrap;max-height:40dvh;overflow-y:auto">${esc((j.body||'').slice(0,800))}</div>
+    <button class="pill on" id="upd-go"
+     style="width:calc(100% - 32px);margin:12px 16px 4px;height:48px;
+     border-radius:24px;font-size:16px">下载更新</button>
+    <button class="pill" id="upd-later"
+     style="width:calc(100% - 32px);margin:4px 16px;height:44px;
+     border-radius:22px">以后再说</button>`);
+   wrap.querySelector('#upd-go').onclick=()=>{closeSheet();
+    const u=apk?apk.browser_download_url:j.html_url;
+    window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank')};
+   wrap.querySelector('#upd-later').onclick=closeSheet;
+  }else if(manual)toast('已是最新版本 v'+APP_VERSION);
+ }catch(e){if(manual)toast('检查更新失败：'+e.message)}
+}
+
 function route(){
  document.body.classList.remove('search-open','drawer-open');
  if(typeof closeCommentsSheet==='function')closeCommentsSheet();
@@ -3603,6 +4396,7 @@ function route(){
  mainEl.classList.add('page-in');
  closeModal();
  if(dmCleanup){dmCleanup();dmCleanup=null}
+ if(typeof stopLiveDm==='function')stopLiveDm();
  const hash=location.hash||'#/';
  const [path,qs]=hash.slice(2).split('?');
  const q=new URLSearchParams(qs||'');
@@ -3633,12 +4427,17 @@ function route(){
  else if(seg[0]==='me'){renderSidebar('me');mePage()}
  else if(seg[0]==='settings'){renderSidebar('settings');settingsPage()}
  else if(seg[0]==='later'){renderSidebar('later');localPage('稍后再看','later')}
+ else if(seg[0]==='live'){renderSidebar('live');livePage()}
+ else if(seg[0]==='liveroom'){renderSidebar('live');
+   liveRoomPage(q.get('roomid')||'')}
  else{renderSidebar('home');
    feedPage({chips:CHIPS,activeChip:0,
      fetchPage:p=>api('/api/popular?pn='+p)})}
 }
 addEventListener('hashchange',route);
 route();
+if(localStorage.getItem('agreement_v1')!=='1')showAgreement(true);
+else setTimeout(()=>checkUpdate(false),2500);
 
 if(new URLSearchParams(location.search).get('tv')==='1'){
  document.body.classList.add('tv');

@@ -186,12 +186,21 @@ def api(route, q):
         return {"list": [norm_video(v) for v in d["data"]["archives"]]}
     if route == "search":
         stype = q.get("type", "video")
-        if stype not in ("video", "media_bangumi", "media_ft"):
+        if stype not in ("video", "media_bangumi", "media_ft", "bili_user"):
             stype = "video"
         d = bili("/x/web-interface/search/type", {
             "search_type": stype, "keyword": q.get("keyword", ""),
             "page": q.get("page", 1)})
         results = (d.get("data") or {}).get("result") or []
+        if stype == "bili_user":
+            return {"list": [{
+                "mid": u.get("mid", 0),
+                "uname": re.sub(r"</?em[^>]*>", "", u.get("uname", "")),
+                "face": https(u.get("upic", "")),
+                "fans": u.get("fans", 0), "videos": u.get("videos", 0),
+                "sign": u.get("usign", ""), "level": u.get("level", 0)}
+                for u in results],
+                "numResults": (d.get("data") or {}).get("numResults", 0)}
         if stype == "video":
             return {"list": [norm_video(v) for v in results],
                     "numResults": (d.get("data") or {}).get("numResults", 0)}
@@ -262,7 +271,9 @@ def api(route, q):
         return {"name": card.get("name", ""), "face": https(card.get("face", "")),
                 "follower": (d.get("data") or {}).get("follower", 0),
                 "sign": card.get("sign", ""),
-                "following": bool((d.get("data") or {}).get("following"))}
+                "following": bool((d.get("data") or {}).get("following")),
+                "level": ((card.get("level_info") or {})
+                          .get("current_level", 0))}
     if route == "nav":
         d = bili("/x/web-interface/nav", {})
         data = d.get("data") or {}
@@ -270,7 +281,13 @@ def api(route, q):
                 "uname": data.get("uname", ""),
                 "face": https(data.get("face", "")),
                 "mid": data.get("mid", 0),
-                "vip": (data.get("vipType") or 0) > 0}
+                "vip": (data.get("vipType") or 0) > 0,
+                "level": ((data.get("level_info") or {})
+                          .get("current_level", 0)),
+                "next_exp": ((data.get("level_info") or {})
+                             .get("next_exp", 0)),
+                "cur_exp": ((data.get("level_info") or {})
+                            .get("current_exp", 0))}
     if route == "qualities":
         if q.get("ep_id"):
             d = bili("/pgc/player/web/playurl", {
@@ -311,6 +328,112 @@ def api(route, q):
                 "count": ((d.get("data") or {}).get("page") or {}).get("count", 0)}
     if route == "postcomment":
         return post_comment(q)
+    if route == "upseasons":
+        d = bili("/x/polymer/web-space/seasons_series_list",
+                 {"mid": q.get("mid", ""), "page_num": 1,
+                  "page_size": 50})
+        il = ((d.get("data") or {}).get("items_lists") or {})
+        out = []
+        for kind in ("seasons_list", "series_list"):
+            for it in il.get(kind) or []:
+                meta = it.get("meta") or {}
+                out.append({
+                    "id": meta.get("season_id") or meta.get("series_id", 0),
+                    "kind": "season" if kind == "seasons_list" else "series",
+                    "title": meta.get("title") or meta.get("name", ""),
+                    "cover": https(meta.get("cover", "")),
+                    "total": meta.get("total", 0)})
+        return {"code": d.get("code", 0), "list": out}
+    if route == "upseasonvideos":
+        if q.get("kind") == "series":
+            d = bili("/x/series/archives",
+                     {"mid": q.get("mid", ""),
+                      "series_id": q.get("id", ""),
+                      "only_normal": "true", "sort": "desc",
+                      "pn": 1, "ps": 50})
+            arcs = ((d.get("data") or {}).get("archives")) or []
+        else:
+            d = bili("/x/polymer/web-space/seasons_archives_list",
+                     {"mid": q.get("mid", ""),
+                      "season_id": q.get("id", ""),
+                      "sort_reverse": "false", "page_num": 1,
+                      "page_size": 50})
+            arcs = ((d.get("data") or {}).get("archives")) or []
+        return {"code": d.get("code", 0),
+                "list": [norm_video(a) for a in arcs]}
+    if route == "updynamic":
+        d = bili("/x/polymer/web-dynamic/v1/feed/space",
+                 {"host_mid": q.get("mid", ""),
+                  "offset": q.get("offset", "")})
+        data = d.get("data") or {}
+        out = []
+        for it in data.get("items") or []:
+            mods = it.get("modules") or {}
+            dyn = mods.get("module_dynamic") or {}
+            desc = (dyn.get("desc") or {}).get("text", "")
+            major = dyn.get("major") or {}
+            pics = []
+            draw = major.get("draw") or {}
+            for p in draw.get("items") or []:
+                pics.append(https(p.get("src", "")))
+            arc = major.get("archive") or {}
+            out.append({"text": desc, "pics": pics,
+                        "bvid": arc.get("bvid", ""),
+                        "title": arc.get("title", ""),
+                        "cover": https(arc.get("cover", "")),
+                        "time": ((mods.get("module_author") or {})
+                                 .get("pub_time", ""))})
+        return {"code": d.get("code", 0), "list": out,
+                "offset": data.get("offset", ""),
+                "has_more": bool(data.get("has_more"))}
+    if route == "livelist":
+        d = live_api("/room/v1/room/get_user_recommend",
+                     {"page": q.get("pn", 1), "page_size": 30})
+        out = []
+        for r in d.get("data") or []:
+            out.append({"roomid": r.get("roomid", 0),
+                        "title": r.get("title", ""),
+                        "uname": r.get("uname", ""),
+                        "face": https(r.get("face", "")),
+                        "cover": https(r.get("user_cover")
+                                       or r.get("cover", "")),
+                        "online": r.get("online", 0),
+                        "area": r.get("area_v2_name", "")})
+        return {"code": d.get("code", 0), "list": out}
+    if route == "liveroom":
+        rid = q.get("roomid", "")
+        info = live_api("/room/v1/Room/get_info", {"room_id": rid})
+        ri = info.get("data") or {}
+        play = live_api("/xlive/web-room/v2/index/getRoomPlayInfo", {
+            "room_id": rid, "protocol": "0,1", "format": "0,1,2",
+            "codec": "0,1", "qn": 10000, "platform": "web",
+            "ptype": 8})
+        url = ""
+        pi = (((play.get("data") or {}).get("playurl_info") or {})
+              .get("playurl") or {})
+        for stream in pi.get("stream") or []:
+            for fmt_ in stream.get("format") or []:
+                for codec in fmt_.get("codec") or []:
+                    if (stream.get("protocol_name") == "http_hls"
+                            and fmt_.get("format_name") == "ts"
+                            and codec.get("codec_name") == "avc"):
+                        ui = (codec.get("url_info") or [{}])[0]
+                        url = (ui.get("host", "") + codec.get("base_url", "")
+                               + ui.get("extra", ""))
+        conf = live_api("/room/v1/Danmu/getConf",
+                        {"room_id": rid, "platform": "pc",
+                         "player": "web"})
+        cdata = conf.get("data") or {}
+        hosts = cdata.get("host_server_list") or []
+        return {"code": play.get("code", 0),
+                "dm_token": cdata.get("token", ""),
+                "dm_host": (hosts[0].get("host", "")
+                            if hosts else
+                            "broadcastlv.chat.bilibili.com"),
+                "title": ri.get("title", ""),
+                "online": ri.get("online", 0),
+                "live_status": ri.get("live_status", 0),
+                "uid": ri.get("uid", 0), "url": url}
     if route == "actionstate":
         aid = q.get("aid", "")
         like = bili("/x/web-interface/archive/has/like", {"aid": aid})
@@ -326,11 +449,16 @@ def api(route, q):
         return my_history(q)
     if route == "favfolders":
         mid = q.get("mid") or _cookies.get("DedeUserID", "")
-        d = bili("/x/v3/fav/folder/created/list-all", {"up_mid": mid})
+        params = {"up_mid": mid}
+        if q.get("rid"):
+            params.update({"rid": q["rid"], "type": 2})
+        d = bili("/x/v3/fav/folder/created/list-all", params)
         lst = ((d.get("data") or {}).get("list")) or []
         return {"code": d.get("code", 0),
                 "list": [{"id": f["id"], "title": f.get("title", ""),
-                          "count": f.get("media_count", 0)} for f in lst]}
+                          "count": f.get("media_count", 0),
+                          "faved": bool(f.get("fav_state"))}
+                         for f in lst]}
     if route == "favlist":
         d = bili("/x/v3/fav/resource/list", {
             "media_id": q.get("media_id", ""), "pn": q.get("pn", 1),
@@ -492,6 +620,21 @@ def action(q):
                        "multiply": q.get("multiply", 1),
                        "select_like": q.get("select_like", 0),
                        "cross_domain": "true", "csrf": csrf})
+    elif kind == "livedm":
+        d = bili_post("/msg/send",
+                      {"bubble": 0, "msg": q.get("msg", ""),
+                       "color": 16777215, "mode": 1, "fontsize": 25,
+                       "rnd": int(time.time()),
+                       "roomid": q.get("roomid", ""), "csrf": csrf,
+                       "csrf_token": csrf},
+                      host="api.live.bilibili.com")
+    elif kind == "dynamic":
+        d = bili_post("/dynamic_svr/v1/dynamic_svr/create",
+                      {"dynamic_id": 0, "type": 4, "rid": 0,
+                       "content": q.get("content", ""),
+                       "extension": '{"emoji_type":1}',
+                       "at_uids": "", "ctrl": "[]", "csrf": csrf},
+                      host="api.vc.bilibili.com")
     elif kind == "commentlike":
         d = bili_post("/x/v2/reply/action",
                       {"type": 1, "oid": q.get("oid", ""),
@@ -503,17 +646,35 @@ def action(q):
                        "act": 1 if kind == "follow" else 2,
                        "re_src": 11, "csrf": csrf})
     elif kind == "fav":
-        folders = bili("/x/v3/fav/folder/created/list-all",
-                       {"up_mid": _cookies.get("DedeUserID", "")})
-        lst = ((folders.get("data") or {}).get("list")) or []
-        if not lst:
-            return {"code": -1, "message": "没有收藏夹"}
-        d = bili_post("/x/v3/fav/resource/deal",
-                      {"rid": q.get("aid", ""), "type": 2,
-                       "add_media_ids": lst[0]["id"], "csrf": csrf})
+        add_ids = q.get("add", "")
+        del_ids = q.get("del", "")
+        if not add_ids and not del_ids:
+            folders = bili("/x/v3/fav/folder/created/list-all",
+                           {"up_mid": _cookies.get("DedeUserID", "")})
+            lst = ((folders.get("data") or {}).get("list")) or []
+            if not lst:
+                return {"code": -1, "message": "没有收藏夹"}
+            add_ids = str(lst[0]["id"])
+        form = {"rid": q.get("aid", ""), "type": 2, "csrf": csrf}
+        if add_ids:
+            form["add_media_ids"] = add_ids
+        if del_ids:
+            form["del_media_ids"] = del_ids
+        d = bili_post("/x/v3/fav/resource/deal", form)
     else:
         return {"code": -1, "message": "unknown action"}
     return {"code": d.get("code", -1), "message": d.get("message", "")}
+
+
+def live_api(path, params):
+    url = "https://api.live.bilibili.com" + path + "?" + \
+        urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA, "Referer": "https://live.bilibili.com/"})
+    if _cookies.get("SESSDATA"):
+        req.add_header("Cookie", cookie_header())
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return json.loads(resp.read().decode("utf-8", "ignore"))
 
 
 def norm_comments(replies):
@@ -526,6 +687,8 @@ def norm_comments(replies):
             "avatar": https(m.get("avatar", "")),
             "message": (r.get("content") or {}).get("message", ""),
             "like": r.get("like", 0), "ctime": r.get("ctime", 0),
+            "level": ((m.get("level_info") or {})
+                      .get("current_level", 0)),
             "rcount": r.get("rcount", 0)})
     return out
 

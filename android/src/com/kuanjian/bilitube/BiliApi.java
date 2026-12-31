@@ -270,7 +270,8 @@ public class BiliApi {
                 String stype = q.getOrDefault("type", "video");
                 if (!stype.equals("video")
                         && !stype.equals("media_bangumi")
-                        && !stype.equals("media_ft")) stype = "video";
+                        && !stype.equals("media_ft")
+                        && !stype.equals("bili_user")) stype = "video";
                 JSONObject d = bili("/x/web-interface/search/type",
                         params("search_type", stype,
                                 "keyword", q.getOrDefault("keyword", ""),
@@ -278,7 +279,25 @@ public class BiliApi {
                 JSONObject data = d.optJSONObject("data");
                 JSONArray results = data == null ? null
                         : data.optJSONArray("result");
-                if (stype.equals("video")) {
+                if (stype.equals("bili_user")) {
+                    JSONArray list = new JSONArray();
+                    if (results != null) {
+                        for (int i = 0; i < results.length(); i++) {
+                            JSONObject u = results.getJSONObject(i);
+                            JSONObject item = new JSONObject();
+                            item.put("mid", u.optLong("mid"));
+                            item.put("uname", u.optString("uname")
+                                    .replaceAll("</?em[^>]*>", ""));
+                            item.put("face", https(u.optString("upic")));
+                            item.put("fans", u.optLong("fans"));
+                            item.put("videos", u.optLong("videos"));
+                            item.put("sign", u.optString("usign"));
+                            item.put("level", u.optInt("level"));
+                            list.put(item);
+                        }
+                    }
+                    out.put("list", list);
+                } else if (stype.equals("video")) {
                     out.put("list", normList(results));
                 } else {
                     JSONArray list = new JSONArray();
@@ -391,6 +410,10 @@ public class BiliApi {
                             c.put("message", content == null ? ""
                                     : content.optString("message"));
                             c.put("like", r.optLong("like"));
+            JSONObject mlv = m == null ? null
+                    : m.optJSONObject("level_info");
+            c.put("level", mlv == null ? 0
+                    : mlv.optInt("current_level"));
                             c.put("ctime", r.optLong("ctime"));
                             c.put("rcount", r.optLong("rcount"));
                             list.put(c);
@@ -412,6 +435,10 @@ public class BiliApi {
                 out.put("sign", card == null ? "" : card.optString("sign"));
                 out.put("following", data != null
                         && data.optBoolean("following"));
+                JSONObject cardLv = card == null ? null
+                        : card.optJSONObject("level_info");
+                out.put("level", cardLv == null ? 0
+                        : cardLv.optInt("current_level"));
                 return out;
             }
             case "nav": {
@@ -423,6 +450,14 @@ public class BiliApi {
                         : data.optString("face")));
                 out.put("mid", data == null ? 0 : data.optLong("mid"));
                 out.put("vip", data != null && data.optInt("vipType") > 0);
+                JSONObject lv = data == null ? null
+                        : data.optJSONObject("level_info");
+                out.put("level", lv == null ? 0
+                        : lv.optInt("current_level"));
+                out.put("cur_exp", lv == null ? 0
+                        : lv.optLong("current_exp"));
+                out.put("next_exp", lv == null ? 0
+                        : lv.optLong("next_exp"));
                 return out;
             }
             case "qualities": {
@@ -512,6 +547,224 @@ public class BiliApi {
             }
             case "postcomment":
                 return postComment(q);
+            case "upseasons": {
+                JSONObject d = bili(
+                        "/x/polymer/web-space/seasons_series_list",
+                        params("mid", q.getOrDefault("mid", ""),
+                                "page_num", "1", "page_size", "50"));
+                JSONObject data = d.optJSONObject("data");
+                JSONObject il = data == null ? null
+                        : data.optJSONObject("items_lists");
+                JSONArray list = new JSONArray();
+                String[] kinds = {"seasons_list", "series_list"};
+                for (String kind : kinds) {
+                    JSONArray arr = il == null ? null
+                            : il.optJSONArray(kind);
+                    if (arr == null) continue;
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject meta = arr.getJSONObject(i)
+                                .optJSONObject("meta");
+                        if (meta == null) continue;
+                        JSONObject item = new JSONObject();
+                        long id = meta.optLong("season_id");
+                        if (id == 0) id = meta.optLong("series_id");
+                        item.put("id", id);
+                        item.put("kind", "seasons_list".equals(kind)
+                                ? "season" : "series");
+                        String title = meta.optString("title");
+                        if (title.isEmpty()) title = meta.optString("name");
+                        item.put("title", title);
+                        item.put("cover", https(meta.optString("cover")));
+                        item.put("total", meta.optLong("total"));
+                        list.put(item);
+                    }
+                }
+                out.put("code", d.optInt("code"));
+                out.put("list", list);
+                return out;
+            }
+            case "upseasonvideos": {
+                JSONObject d;
+                if ("series".equals(q.getOrDefault("kind", ""))) {
+                    d = bili("/x/series/archives", params(
+                            "mid", q.getOrDefault("mid", ""),
+                            "series_id", q.getOrDefault("id", ""),
+                            "only_normal", "true", "sort", "desc",
+                            "pn", "1", "ps", "50"));
+                } else {
+                    d = bili("/x/polymer/web-space/seasons_archives_list",
+                            params("mid", q.getOrDefault("mid", ""),
+                                    "season_id", q.getOrDefault("id", ""),
+                                    "sort_reverse", "false",
+                                    "page_num", "1", "page_size", "50"));
+                }
+                JSONObject data = d.optJSONObject("data");
+                JSONArray arcs = data == null ? null
+                        : data.optJSONArray("archives");
+                JSONArray list = new JSONArray();
+                if (arcs != null) {
+                    for (int i = 0; i < arcs.length(); i++)
+                        list.put(normVideo(arcs.getJSONObject(i)));
+                }
+                out.put("code", d.optInt("code"));
+                out.put("list", list);
+                return out;
+            }
+            case "updynamic": {
+                JSONObject d = bili(
+                        "/x/polymer/web-dynamic/v1/feed/space",
+                        params("host_mid", q.getOrDefault("mid", ""),
+                                "offset", q.getOrDefault("offset", "")));
+                JSONObject data = d.optJSONObject("data");
+                JSONArray items = data == null ? null
+                        : data.optJSONArray("items");
+                JSONArray list = new JSONArray();
+                if (items != null) {
+                    for (int i = 0; i < items.length(); i++) {
+                        JSONObject mods = items.getJSONObject(i)
+                                .optJSONObject("modules");
+                        JSONObject dyn = mods == null ? null
+                                : mods.optJSONObject("module_dynamic");
+                        JSONObject desc = dyn == null ? null
+                                : dyn.optJSONObject("desc");
+                        JSONObject major = dyn == null ? null
+                                : dyn.optJSONObject("major");
+                        JSONObject draw = major == null ? null
+                                : major.optJSONObject("draw");
+                        JSONArray drawItems = draw == null ? null
+                                : draw.optJSONArray("items");
+                        JSONArray pics = new JSONArray();
+                        if (drawItems != null) {
+                            for (int j = 0; j < drawItems.length(); j++)
+                                pics.put(https(drawItems.getJSONObject(j)
+                                        .optString("src")));
+                        }
+                        JSONObject arc = major == null ? null
+                                : major.optJSONObject("archive");
+                        JSONObject author = mods == null ? null
+                                : mods.optJSONObject("module_author");
+                        JSONObject item = new JSONObject();
+                        item.put("text", desc == null ? ""
+                                : desc.optString("text"));
+                        item.put("pics", pics);
+                        item.put("bvid", arc == null ? ""
+                                : arc.optString("bvid"));
+                        item.put("title", arc == null ? ""
+                                : arc.optString("title"));
+                        item.put("cover", https(arc == null ? ""
+                                : arc.optString("cover")));
+                        item.put("time", author == null ? ""
+                                : author.optString("pub_time"));
+                        list.put(item);
+                    }
+                }
+                out.put("code", d.optInt("code"));
+                out.put("list", list);
+                out.put("offset", data == null ? ""
+                        : data.optString("offset"));
+                out.put("has_more", data != null
+                        && data.optBoolean("has_more"));
+                return out;
+            }
+            case "livelist": {
+                JSONObject d = bili("/room/v1/room/get_user_recommend",
+                        params("page", q.getOrDefault("pn", "1"),
+                                "page_size", "30"),
+                        "api.live.bilibili.com");
+                JSONArray raw = d.optJSONArray("data");
+                JSONArray list = new JSONArray();
+                if (raw != null) {
+                    for (int i = 0; i < raw.length(); i++) {
+                        JSONObject r = raw.getJSONObject(i);
+                        JSONObject item = new JSONObject();
+                        item.put("roomid", r.optLong("roomid"));
+                        item.put("title", r.optString("title"));
+                        item.put("uname", r.optString("uname"));
+                        item.put("face", https(r.optString("face")));
+                        String cover = r.optString("user_cover");
+                        if (cover.isEmpty()) cover = r.optString("cover");
+                        item.put("cover", https(cover));
+                        item.put("online", r.optLong("online"));
+                        item.put("area", r.optString("area_v2_name"));
+                        list.put(item);
+                    }
+                }
+                out.put("code", d.optInt("code"));
+                out.put("list", list);
+                return out;
+            }
+            case "liveroom": {
+                String rid = q.getOrDefault("roomid", "");
+                JSONObject info = bili("/room/v1/Room/get_info",
+                        params("room_id", rid), "api.live.bilibili.com");
+                JSONObject ri = info.optJSONObject("data");
+                JSONObject play = bili(
+                        "/xlive/web-room/v2/index/getRoomPlayInfo",
+                        params("room_id", rid, "protocol", "0,1",
+                                "format", "0,1,2", "codec", "0,1",
+                                "qn", "10000", "platform", "web",
+                                "ptype", "8"),
+                        "api.live.bilibili.com");
+                String url = "";
+                JSONObject pdata = play.optJSONObject("data");
+                JSONObject pinfo = pdata == null ? null
+                        : pdata.optJSONObject("playurl_info");
+                JSONObject playurl = pinfo == null ? null
+                        : pinfo.optJSONObject("playurl");
+                JSONArray streams = playurl == null ? null
+                        : playurl.optJSONArray("stream");
+                if (streams != null) {
+                    for (int i = 0; i < streams.length(); i++) {
+                        JSONObject stream = streams.getJSONObject(i);
+                        JSONArray formats = stream.optJSONArray("format");
+                        if (formats == null) continue;
+                        for (int j = 0; j < formats.length(); j++) {
+                            JSONObject format = formats.getJSONObject(j);
+                            JSONArray codecs = format.optJSONArray("codec");
+                            if (codecs == null) continue;
+                            for (int k = 0; k < codecs.length(); k++) {
+                                JSONObject codec = codecs.getJSONObject(k);
+                                if ("http_hls".equals(stream.optString(
+                                            "protocol_name"))
+                                        && "ts".equals(format.optString(
+                                            "format_name"))
+                                        && "avc".equals(codec.optString(
+                                            "codec_name"))) {
+                                    JSONArray ui = codec.optJSONArray(
+                                            "url_info");
+                                    JSONObject first = ui == null
+                                            || ui.length() == 0
+                                            ? new JSONObject()
+                                            : ui.getJSONObject(0);
+                                    url = first.optString("host")
+                                            + codec.optString("base_url")
+                                            + first.optString("extra");
+                                }
+                            }
+                        }
+                    }
+                }
+                JSONObject conf = bili("/room/v1/Danmu/getConf",
+                        params("room_id", rid, "platform", "pc",
+                                "player", "web"),
+                        "api.live.bilibili.com");
+                JSONObject cdata = conf.optJSONObject("data");
+                JSONArray hosts = cdata == null ? null
+                        : cdata.optJSONArray("host_server_list");
+                out.put("dm_token", cdata == null ? ""
+                        : cdata.optString("token"));
+                out.put("dm_host", hosts == null || hosts.length() == 0
+                        ? "broadcastlv.chat.bilibili.com"
+                        : hosts.getJSONObject(0).optString("host"));
+                out.put("code", play.optInt("code"));
+                out.put("title", ri == null ? "" : ri.optString("title"));
+                out.put("online", ri == null ? 0 : ri.optLong("online"));
+                out.put("live_status",
+                        ri == null ? 0 : ri.optInt("live_status"));
+                out.put("uid", ri == null ? 0 : ri.optLong("uid"));
+                out.put("url", url);
+                return out;
+            }
             case "actionstate": {
                 String aid = q.getOrDefault("aid", "");
                 JSONObject like = bili(
@@ -538,8 +791,12 @@ public class BiliApi {
             case "favfolders": {
                 String mid = q.getOrDefault("mid",
                         prefs.getString("DedeUserID", ""));
-                JSONObject d = bili("/x/v3/fav/folder/created/list-all",
-                        params("up_mid", mid));
+                Map<String, String> fp = params("up_mid", mid);
+                if (q.containsKey("rid")) {
+                    fp.put("rid", q.get("rid"));
+                    fp.put("type", "2");
+                }
+                JSONObject d = bili("/x/v3/fav/folder/created/list-all", fp);
                 JSONObject data = d.optJSONObject("data");
                 JSONArray raw = data == null ? null : data.optJSONArray("list");
                 JSONArray list = new JSONArray();
@@ -550,6 +807,7 @@ public class BiliApi {
                         item.put("id", f.optLong("id"));
                         item.put("title", f.optString("title"));
                         item.put("count", f.optLong("media_count"));
+                        item.put("faved", f.optInt("fav_state") != 0);
                         list.put(item);
                     }
                 }
@@ -825,6 +1083,25 @@ public class BiliApi {
                         "select_like", q.getOrDefault("select_like", "0"),
                         "cross_domain", "true", "csrf", csrf));
                 break;
+            case "livedm":
+                d = biliPost("/msg/send", params(
+                        "bubble", "0", "msg", q.getOrDefault("msg", ""),
+                        "color", "16777215", "mode", "1",
+                        "fontsize", "25",
+                        "rnd", String.valueOf(
+                                System.currentTimeMillis() / 1000),
+                        "roomid", q.getOrDefault("roomid", ""),
+                        "csrf", csrf, "csrf_token", csrf),
+                        "api.live.bilibili.com");
+                break;
+            case "dynamic":
+                d = biliPost("/dynamic_svr/v1/dynamic_svr/create", params(
+                        "dynamic_id", "0", "type", "4", "rid", "0",
+                        "content", q.getOrDefault("content", ""),
+                        "extension", "{\"emoji_type\":1}",
+                        "at_uids", "", "ctrl", "[]", "csrf", csrf),
+                        "api.vc.bilibili.com");
+                break;
             case "commentlike":
                 d = biliPost("/x/v2/reply/action", params(
                         "type", "1", "oid", q.getOrDefault("oid", ""),
@@ -839,20 +1116,30 @@ public class BiliApi {
                         "re_src", "11", "csrf", csrf));
                 break;
             case "fav": {
-                JSONObject folders = bili("/x/v3/fav/folder/created/list-all",
-                        params("up_mid", prefs.getString("DedeUserID", "")));
-                JSONObject data = folders.optJSONObject("data");
-                JSONArray list = data == null ? null : data.optJSONArray("list");
-                if (list == null || list.length() == 0) {
-                    out.put("code", -1);
-                    out.put("message", "没有收藏夹");
-                    return out;
+                String add = q.getOrDefault("add", "");
+                String del = q.getOrDefault("del", "");
+                if (add.isEmpty() && del.isEmpty()) {
+                    JSONObject folders = bili(
+                            "/x/v3/fav/folder/created/list-all",
+                            params("up_mid",
+                                    prefs.getString("DedeUserID", "")));
+                    JSONObject data = folders.optJSONObject("data");
+                    JSONArray list = data == null ? null
+                            : data.optJSONArray("list");
+                    if (list == null || list.length() == 0) {
+                        out.put("code", -1);
+                        out.put("message", "没有收藏夹");
+                        return out;
+                    }
+                    add = String.valueOf(
+                            list.getJSONObject(0).optLong("id"));
                 }
-                d = biliPost("/x/v3/fav/resource/deal", params(
+                Map<String, String> form = params(
                         "rid", q.getOrDefault("aid", ""), "type", "2",
-                        "add_media_ids",
-                        String.valueOf(list.getJSONObject(0).optLong("id")),
-                        "csrf", csrf));
+                        "csrf", csrf);
+                if (!add.isEmpty()) form.put("add_media_ids", add);
+                if (!del.isEmpty()) form.put("del_media_ids", del);
+                d = biliPost("/x/v3/fav/resource/deal", form);
                 break;
             }
             default:

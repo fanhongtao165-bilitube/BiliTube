@@ -12,6 +12,11 @@ YouTube 风格的 Bilibili 第三方 Android 客户端。非官方应用，与�
 
 - 液态玻璃 / Material You (MD3) 双风格，深色/浅色/跟随系统
 - 主题分区：默认 / 蔚蓝档案（天蓝白、光环、启动动画），与风格自由组合
+- 风格：液态玻璃 / Material You / YouTube 原版（含浅色模式）
+- 直播（弹幕互动）、用户搜索、UP 合集/收藏夹/动态、等级徽章
+- 首次打开用户协议与免责声明确认、自动检查更新
+- 联系作者：fanhongtao165@gmail.com
+- 官网：https://fanhongtao165-bilitube.github.io/BiliTube/
 - TV 版（BiliTubeTV.apk）：横屏大屏 + 遥控器方向键导航
 - 弹幕：观看、发送、字号与透明度调节
 - 横屏全屏：倍速、清晰度、弹幕开关、评论侧栏
