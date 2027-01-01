@@ -464,7 +464,7 @@ public class BiliApi {
                 if (q.containsKey("ep_id")) {
                     JSONObject d = bili("/pgc/player/web/playurl", params(
                             "ep_id", q.get("ep_id"), "qn", "127",
-                            "fnval", "1", "fnver", "0", "fourk", "1"));
+                            "fnval", "4048", "fnver", "0", "fourk", "1"));
                     JSONObject result = d.optJSONObject("result");
                     JSONArray accept = result == null ? null
                             : result.optJSONArray("accept_quality");
@@ -486,26 +486,105 @@ public class BiliApi {
                 JSONObject d = bili("/x/player/playurl", params(
                         "bvid", q.getOrDefault("bvid", ""),
                         "cid", q.getOrDefault("cid", ""),
-                        "qn", "127", "fnval", "1", "fnver", "0",
+                        "qn", "127", "fnval", "4048", "fnver", "0",
                         "fourk", "1"));
                 JSONObject data = d.optJSONObject("data");
                 JSONArray accept = data == null ? null
                         : data.optJSONArray("accept_quality");
                 JSONArray labels = data == null ? null
                         : data.optJSONArray("accept_description");
-                JSONArray list = new JSONArray();
+                java.util.TreeSet<Integer> qns =
+                        new java.util.TreeSet<>(
+                                java.util.Collections.reverseOrder());
                 if (accept != null) {
-                    for (int i = 0; i < accept.length(); i++) {
-                        JSONObject item = new JSONObject();
-                        item.put("qn", accept.optInt(i));
-                        item.put("label", labels != null && i < labels.length()
-                                ? labels.optString(i)
-                                : String.valueOf(accept.optInt(i)));
-                        list.put(item);
-                    }
+                    for (int i = 0; i < accept.length(); i++)
+                        qns.add(accept.optInt(i));
+                }
+                JSONObject dash = data == null ? null
+                        : data.optJSONObject("dash");
+                JSONArray dv = dash == null ? null
+                        : dash.optJSONArray("video");
+                if (dv != null) {
+                    for (int i = 0; i < dv.length(); i++)
+                        qns.add(dv.getJSONObject(i).optInt("id"));
+                }
+                JSONArray list = new JSONArray();
+                for (int qn : qns) {
+                    JSONObject item = new JSONObject();
+                    item.put("qn", qn);
+                    item.put("label", qnLabel(qn));
+                    list.put(item);
                 }
                 out.put("list", list);
                 out.put("quality", data == null ? 64 : data.optInt("quality", 64));
+                return out;
+            }
+            case "dash": {
+                JSONObject d = bili("/x/player/playurl", params(
+                        "bvid", q.getOrDefault("bvid", ""),
+                        "cid", q.getOrDefault("cid", ""),
+                        "qn", q.getOrDefault("qn", "80"),
+                        "fnval", "4048", "fnver", "0", "fourk", "1"));
+                JSONObject data = d.optJSONObject("data");
+                JSONObject dash = data == null ? null
+                        : data.optJSONObject("dash");
+                int want = Integer.parseInt(q.getOrDefault("qn", "80"));
+                JSONArray vids = dash == null ? null
+                        : dash.optJSONArray("video");
+                JSONArray auds = dash == null ? null
+                        : dash.optJSONArray("audio");
+                JSONObject bestV = null, bestA = null;
+                if (vids != null) {
+                    for (int i = 0; i < vids.length(); i++) {
+                        JSONObject v = vids.getJSONObject(i);
+                        if (v.optInt("id") > want) continue;
+                        if (bestV == null
+                                || v.optInt("id") > bestV.optInt("id")
+                                || (v.optInt("id") == bestV.optInt("id")
+                                && v.optLong("bandwidth")
+                                > bestV.optLong("bandwidth")))
+                            bestV = v;
+                    }
+                }
+                if (auds != null) {
+                    for (int i = 0; i < auds.length(); i++) {
+                        JSONObject a = auds.getJSONObject(i);
+                        if (bestA == null || a.optLong("bandwidth")
+                                > bestA.optLong("bandwidth")) bestA = a;
+                    }
+                }
+                if (bestV == null || bestA == null) {
+                    out.put("code", -1);
+                    out.put("message", "no dash stream");
+                    return out;
+                }
+                JSONObject vo = new JSONObject(), ao = new JSONObject();
+                vo.put("url", bestV.optString("baseUrl"));
+                vo.put("codecs", bestV.optString("codecs"));
+                vo.put("mime", bestV.optString("mimeType", "video/mp4"));
+                ao.put("url", bestA.optString("baseUrl"));
+                ao.put("codecs", bestA.optString("codecs"));
+                ao.put("mime", bestA.optString("mimeType", "audio/mp4"));
+                JSONArray tracks = new JSONArray();
+                if (vids != null) {
+                    for (int i = 0; i < vids.length(); i++) {
+                        JSONObject t = vids.getJSONObject(i);
+                        if (t.optInt("id") > want) continue;
+                        JSONObject to = new JSONObject();
+                        to.put("id", t.optInt("id"));
+                        to.put("url", t.optString("baseUrl"));
+                        to.put("codecs", t.optString("codecs"));
+                        to.put("mime", t.optString("mimeType", "video/mp4"));
+                        to.put("width", t.optInt("width"));
+                        to.put("height", t.optInt("height"));
+                        tracks.put(to);
+                    }
+                }
+                out.put("code", 0);
+                out.put("tracks", tracks);
+                out.put("quality", bestV.optInt("id"));
+                out.put("video", vo);
+                out.put("audio", ao);
                 return out;
             }
             case "danmaku": {
@@ -1379,9 +1458,12 @@ public class BiliApi {
                 o.put("target", item == null ? ""
                         : item.optString("target_reply_content"));
                 o.put("uri", item == null ? "" : item.optString("uri"));
-                o.put("bvid", item != null
-                        && "reply".equals(item.optString("type"))
-                        ? item.optString("business_id") : "");
+                String bvSrc = item == null ? ""
+                        : item.optString("uri") + " "
+                        + item.optString("business_id");
+                java.util.regex.Matcher bvM = java.util.regex.Pattern
+                        .compile("BV[0-9A-Za-z]+").matcher(bvSrc);
+                o.put("bvid", bvM.find() ? bvM.group() : "");
                 long time = it.optLong("reply_time");
                 if (time == 0) time = it.optLong("like_time");
                 if (time == 0) time = it.optLong("at_time");

@@ -103,6 +103,8 @@ public class MiniServer {
                 respond(out, 200, "OK", "text/html; charset=utf-8", body);
             } else if (route.equals("/api/stream")) {
                 stream(out, uri, range);
+            } else if (route.equals("/api/proxy")) {
+                proxy(out, uri, range);
             } else if (route.startsWith("/api/")) {
                 Map<String, String> q = new HashMap<>();
                 for (String name : uri.getQueryParameterNames()) {
@@ -129,6 +131,53 @@ public class MiniServer {
             e.printStackTrace();
         } finally {
             try { client.close(); } catch (IOException ignored) {}
+        }
+    }
+
+    private void proxy(OutputStream out, Uri uri, String range)
+            throws Exception {
+        String enc = uri.getQueryParameter("u");
+        String url = new String(android.util.Base64.decode(enc,
+                android.util.Base64.URL_SAFE), StandardCharsets.UTF_8);
+        String host = Uri.parse(url).getHost();
+        if (host == null || !(host.endsWith("bilivideo.com")
+                || host.endsWith("bilivideo.cn")
+                || host.endsWith("akamaized.net"))) {
+            respond(out, 403, "Forbidden", "text/plain",
+                    "bad host".getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+        forward(out, url, range);
+    }
+
+    private void forward(OutputStream out, String url, String range)
+            throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent", BiliApi.UA);
+        c.setRequestProperty("Referer", "https://www.bilibili.com/");
+        if (range != null) c.setRequestProperty("Range", range);
+        int code = c.getResponseCode();
+        StringBuilder h = new StringBuilder();
+        h.append("HTTP/1.1 ").append(code).append(' ')
+                .append(code == 206 ? "Partial Content" : "OK").append("\r\n");
+        String type = c.getContentType();
+        h.append("Content-Type: ")
+                .append(type == null ? "video/mp4" : type).append("\r\n");
+        for (String name : new String[]{"Content-Length", "Content-Range",
+                "Accept-Ranges"}) {
+            String v = c.getHeaderField(name);
+            if (v != null) h.append(name).append(": ").append(v).append("\r\n");
+        }
+        h.append("Connection: close\r\n\r\n");
+        out.write(h.toString().getBytes(StandardCharsets.UTF_8));
+        try (InputStream body = c.getInputStream()) {
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = body.read(buf)) != -1) out.write(buf, 0, n);
+        } finally {
+            c.disconnect();
         }
     }
 

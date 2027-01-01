@@ -292,7 +292,7 @@ def api(route, q):
         if q.get("ep_id"):
             d = bili("/pgc/player/web/playurl", {
                 "ep_id": q["ep_id"], "qn": 127,
-                "fnval": 1, "fnver": 0, "fourk": 1})
+                "fnval": 4048, "fnver": 0, "fourk": 1})
             result = d.get("result") or {}
             accept = result.get("accept_quality") or [64, 32, 16]
             return {"list": [{"qn": qn, "label": QN_LABELS.get(qn, str(qn))}
@@ -300,14 +300,46 @@ def api(route, q):
                     "quality": result.get("quality", 32)}
         d = bili("/x/player/playurl", {
             "bvid": q.get("bvid", ""), "cid": q.get("cid", ""),
-            "qn": 127, "fnval": 1, "fnver": 0, "fourk": 1})
+            "qn": 127, "fnval": 4048, "fnver": 0, "fourk": 1})
         data = d.get("data") or {}
-        accept = data.get("accept_quality") or [64, 16]
-        labels = data.get("accept_description") or []
+        accept = set(data.get("accept_quality") or [64, 16])
+        for v in ((data.get("dash") or {}).get("video") or []):
+            if v.get("id"):
+                accept.add(v["id"])
         return {"list": [{"qn": qn,
-                           "label": labels[i] if i < len(labels) else str(qn)}
-                          for i, qn in enumerate(accept)],
+                           "label": QN_LABELS.get(qn, str(qn))}
+                          for qn in sorted(accept, reverse=True)],
                 "quality": data.get("quality", 64)}
+    if route == "dash":
+        d = bili("/x/player/playurl", {
+            "bvid": q.get("bvid", ""), "cid": q.get("cid", ""),
+            "qn": q.get("qn", 80), "fnval": 4048, "fnver": 0,
+            "fourk": 1})
+        data = d.get("data") or {}
+        dash = data.get("dash") or {}
+        want = int(q.get("qn", 80))
+        vids = [v for v in dash.get("video") or []
+                if v.get("id", 0) <= want]
+        auds = dash.get("audio") or []
+        if not vids or not auds:
+            return {"code": -1, "message": "no dash stream"}
+        v = max(vids, key=lambda x: (x.get("id", 0),
+                                     x.get("bandwidth", 0)))
+        a = max(auds, key=lambda x: x.get("bandwidth", 0))
+        tracks = [{"id": t.get("id"),
+                   "url": t.get("baseUrl") or t.get("base_url"),
+                   "codecs": t.get("codecs"),
+                   "mime": t.get("mimeType") or "video/mp4",
+                   "width": t.get("width"), "height": t.get("height")}
+                  for t in (dash.get("video") or [])
+                  if t.get("id", 0) <= want]
+        return {"code": 0, "quality": v.get("id"), "tracks": tracks,
+                "video": {"url": v.get("baseUrl") or v.get("base_url"),
+                          "codecs": v.get("codecs"),
+                          "mime": v.get("mimeType") or "video/mp4"},
+                "audio": {"url": a.get("baseUrl") or a.get("base_url"),
+                          "codecs": a.get("codecs"),
+                          "mime": a.get("mimeType") or "audio/mp4"}}
     if route == "danmaku":
         return {"list": danmaku(q.get("cid", ""))}
     if route == "qrgen":
@@ -767,6 +799,13 @@ def unread():
             "at": data.get("at", 0), "like": data.get("like", 0), "dm": dm}
 
 
+def _bv_of(item):
+    m = re.search(r"BV[0-9A-Za-z]+",
+                  str(item.get("uri", "")) + " "
+                  + str(item.get("business_id", "")))
+    return m.group(0) if m else ""
+
+
 def msg_feed(kind):
     if kind not in ("reply", "at", "like"):
         kind = "reply"
@@ -792,7 +831,7 @@ def msg_feed(kind):
             "content": item.get("source_content", ""),
             "target": item.get("target_reply_content", ""),
             "uri": item.get("uri", ""),
-            "bvid": item.get("business_id", "") if item.get("type") == "reply" else "",
+            "bvid": _bv_of(item),
             "time": it.get("reply_time") or it.get("like_time")
                     or it.get("at_time") or 0,
             "count": it.get("counts", 0)})
@@ -1040,6 +1079,27 @@ class Handler(BaseHTTPRequestHandler):
                 self.proxy_stream(url, self.headers.get("Range"))
             except (BrokenPipeError, ConnectionResetError):
                 pass  # viewer seeked away / closed the page
+            except Exception as e:
+                try:
+                    self.send_json({"error": str(e)}, status=502)
+                except Exception:
+                    pass
+            return
+        if parsed.path == "/api/proxy":
+            import base64
+            q = {k: v[0] for k, v in
+                 urllib.parse.parse_qs(parsed.query).items()}
+            try:
+                url = base64.urlsafe_b64decode(
+                    q.get("u", "") + "==").decode()
+                host = urllib.parse.urlparse(url).hostname or ""
+                if not (host.endswith("bilivideo.com")
+                        or host.endswith("bilivideo.cn")
+                        or host.endswith("akamaized.net")):
+                    raise ValueError("bad host")
+                self.proxy_stream(url, self.headers.get("Range"))
+            except (BrokenPipeError, ConnectionResetError):
+                pass
             except Exception as e:
                 try:
                     self.send_json({"error": str(e)}, status=502)
