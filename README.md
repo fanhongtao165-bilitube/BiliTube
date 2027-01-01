@@ -17,7 +17,7 @@ YouTube 风格的 Bilibili 第三方 Android 客户端。非官方应用，与�
 - 首次打开用户协议与免责声明确认、自动检查更新
 - 联系作者：fanhongtao165@gmail.com
 - 官网：https://fanhongtao165-bilitube.github.io/BiliTube/
-- TV 版（BiliTubeTV.apk）：横屏大屏 + 遥控器方向键导航
+- ~~TV 版~~：已于 2027-01-01 下架。维护精力有限且使用人数较少，为集中精力做好手机版，TV 版停止维护并移除下载；已安装的 TV 版不受影响，但不再更新。
 - 弹幕：观看、发送、字号与透明度调节
 - 横屏全屏：倍速、清晰度、弹幕开关、评论侧栏
 - 视频 / 番剧 / 影视搜索，PGC 剧集页
