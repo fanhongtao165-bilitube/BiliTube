@@ -69,11 +69,16 @@ public class BiliApi {
     /** Save session cookies captured from a Cookie header string. */
     public synchronized void setCookiesFromString(String cookieString) {
         SharedPreferences.Editor e = prefs.edit();
+        java.util.Set<String> allowed = new java.util.HashSet<>(
+                java.util.Arrays.asList("SESSDATA", "bili_jct",
+                        "DedeUserID", "DedeUserID__ckMd5", "sid"));
         for (String pair : cookieString.split(";")) {
             int eq = pair.indexOf('=');
             if (eq > 0) {
-                e.putString(pair.substring(0, eq).trim(),
-                        pair.substring(eq + 1).trim());
+                String key = pair.substring(0, eq).trim();
+                if (allowed.contains(key)) {
+                    e.putString(key, pair.substring(eq + 1).trim());
+                }
             }
         }
         e.apply();
@@ -93,7 +98,9 @@ public class BiliApi {
     // ---------- low level ----------
 
     private String buvid3(boolean refresh) throws Exception {
-        if (buvid3 != null && !refresh) return buvid3;
+        String buvid4 = prefs.getString("buvid4", "");
+        if (buvid3 != null && buvid4 != null && !buvid4.isEmpty()
+                && !refresh) return buvid3;
         JSONObject d = rawGet("https://api.bilibili.com/x/frontend/finger/spi", null);
         buvid3 = d.getJSONObject("data").getString("b_3");
         prefs.edit().putString("buvid3", buvid3)
@@ -162,6 +169,19 @@ public class BiliApi {
             }
         }
         throw new IllegalStateException("unreachable");
+    }
+
+    /** Empty-string query params count as not passed. */
+    private static String param(Map<String, String> q, String key) {
+        String v = q.get(key);
+        return v == null || v.isEmpty() ? null : v;
+    }
+
+    /** Upstream "message" may be JSON null; never surface "null". */
+    private static String messageOf(JSONObject d, String fallback) {
+        if (d == null || d.isNull("message")) return fallback;
+        String m = d.optString("message", "");
+        return m.isEmpty() || m.equals("null") ? fallback : m;
     }
 
     private static Map<String, String> params(String... kv) {
@@ -253,6 +273,30 @@ public class BiliApi {
                 out.put("list", normList(d.getJSONObject("data").optJSONArray("list")));
                 return out;
             }
+            case "recommend": {
+                String idx = q.getOrDefault("pn", "1");
+                JSONObject d = bili(
+                        "/x/web-interface/index/top/feed/rcmd",
+                        params("fresh_type", "4", "ps", "24",
+                                "fresh_idx", idx, "fresh_idx_1h", idx,
+                                "fetch_row", "1"));
+                JSONObject data = d.optJSONObject("data");
+                JSONArray items = data == null ? null
+                        : data.optJSONArray("item");
+                JSONArray list = new JSONArray();
+                if (items != null) {
+                    for (int i = 0; i < items.length(); i++) {
+                        JSONObject v = items.getJSONObject(i);
+                        if ("av".equals(v.optString("goto"))
+                                && !v.optString("bvid").isEmpty()) {
+                            list.put(normVideo(v));
+                        }
+                    }
+                }
+                out.put("code", d.optInt("code", 0));
+                out.put("list", list);
+                return out;
+            }
             case "ranking": {
                 JSONObject d = bili("/x/web-interface/ranking/v2",
                         params("rid", q.getOrDefault("rid", "0"), "type", "all"));
@@ -314,9 +358,9 @@ public class BiliApi {
             }
             case "season": {
                 Map<String, String> p = new HashMap<>();
-                if (q.containsKey("season_id")) {
+                if (param(q, "season_id") != null) {
                     p.put("season_id", q.get("season_id"));
-                } else if (q.containsKey("ep_id")) {
+                } else if (param(q, "ep_id") != null) {
                     p.put("ep_id", q.get("ep_id"));
                 }
                 JSONObject d = bili("/pgc/view/web/season", p);
@@ -409,6 +453,16 @@ public class BiliApi {
                                     : m.optString("avatar")));
                             c.put("message", content == null ? ""
                                     : content.optString("message"));
+                            JSONArray pics = new JSONArray();
+                            JSONArray rawPics = content == null ? null
+                                    : content.optJSONArray("pictures");
+                            if (rawPics != null) {
+                                for (int k = 0; k < rawPics.length(); k++) {
+                                    pics.put(https(rawPics.getJSONObject(k)
+                                            .optString("img_src")));
+                                }
+                            }
+                            c.put("pictures", pics);
                             c.put("like", r.optLong("like"));
             JSONObject mlv = m == null ? null
                     : m.optJSONObject("level_info");
@@ -461,7 +515,7 @@ public class BiliApi {
                 return out;
             }
             case "qualities": {
-                if (q.containsKey("ep_id")) {
+                if (param(q, "ep_id") != null) {
                     JSONObject d = bili("/pgc/player/web/playurl", params(
                             "ep_id", q.get("ep_id"), "qn", "127",
                             "fnval", "4048", "fnver", "0", "fourk", "1"));
@@ -472,6 +526,15 @@ public class BiliApi {
                     if (accept != null) {
                         for (int i = 0; i < accept.length(); i++) {
                             int qn = accept.optInt(i);
+                            if (qn <= 0) continue;
+                            JSONObject item = new JSONObject();
+                            item.put("qn", qn);
+                            item.put("label", qnLabel(qn));
+                            list.put(item);
+                        }
+                    }
+                    if (list.length() == 0) {
+                        for (int qn : new int[]{64, 32, 16}) {
                             JSONObject item = new JSONObject();
                             item.put("qn", qn);
                             item.put("label", qnLabel(qn));
@@ -497,16 +560,24 @@ public class BiliApi {
                         new java.util.TreeSet<>(
                                 java.util.Collections.reverseOrder());
                 if (accept != null) {
-                    for (int i = 0; i < accept.length(); i++)
-                        qns.add(accept.optInt(i));
+                    for (int i = 0; i < accept.length(); i++) {
+                        int qn = accept.optInt(i);
+                        if (qn > 0) qns.add(qn);
+                    }
                 }
                 JSONObject dash = data == null ? null
                         : data.optJSONObject("dash");
                 JSONArray dv = dash == null ? null
                         : dash.optJSONArray("video");
                 if (dv != null) {
-                    for (int i = 0; i < dv.length(); i++)
-                        qns.add(dv.getJSONObject(i).optInt("id"));
+                    for (int i = 0; i < dv.length(); i++) {
+                        int qn = dv.getJSONObject(i).optInt("id");
+                        if (qn > 0) qns.add(qn);
+                    }
+                }
+                if (qns.isEmpty()) {
+                    qns.add(64);
+                    qns.add(16);
                 }
                 JSONArray list = new JSONArray();
                 for (int qn : qns) {
@@ -537,7 +608,8 @@ public class BiliApi {
                 if (vids != null) {
                     for (int i = 0; i < vids.length(); i++) {
                         JSONObject v = vids.getJSONObject(i);
-                        if (v.optInt("id") > want) continue;
+                        if (v.optInt("id") <= 0
+                                || v.optInt("id") > want) continue;
                         if (bestV == null
                                 || v.optInt("id") > bestV.optInt("id")
                                 || (v.optInt("id") == bestV.optInt("id")
@@ -559,20 +631,21 @@ public class BiliApi {
                     return out;
                 }
                 JSONObject vo = new JSONObject(), ao = new JSONObject();
-                vo.put("url", bestV.optString("baseUrl"));
+                vo.put("url", dashUrl(bestV));
                 vo.put("codecs", bestV.optString("codecs"));
                 vo.put("mime", bestV.optString("mimeType", "video/mp4"));
-                ao.put("url", bestA.optString("baseUrl"));
+                ao.put("url", dashUrl(bestA));
                 ao.put("codecs", bestA.optString("codecs"));
                 ao.put("mime", bestA.optString("mimeType", "audio/mp4"));
                 JSONArray tracks = new JSONArray();
                 if (vids != null) {
                     for (int i = 0; i < vids.length(); i++) {
                         JSONObject t = vids.getJSONObject(i);
-                        if (t.optInt("id") > want) continue;
+                        if (t.optInt("id") <= 0
+                                || t.optInt("id") > want) continue;
                         JSONObject to = new JSONObject();
                         to.put("id", t.optInt("id"));
-                        to.put("url", t.optString("baseUrl"));
+                        to.put("url", dashUrl(t));
                         to.put("codecs", t.optString("codecs"));
                         to.put("mime", t.optString("mimeType", "video/mp4"));
                         to.put("width", t.optInt("width"));
@@ -626,6 +699,8 @@ public class BiliApi {
             }
             case "postcomment":
                 return postComment(q);
+            case "uploadimg":
+                return uploadImage(q);
             case "upseasons": {
                 JSONObject d = bili(
                         "/x/polymer/web-space/seasons_series_list",
@@ -868,10 +943,10 @@ public class BiliApi {
             case "myhistory":
                 return myHistory(q);
             case "favfolders": {
-                String mid = q.getOrDefault("mid",
-                        prefs.getString("DedeUserID", ""));
+                String mid = param(q, "mid");
+                if (mid == null) mid = prefs.getString("DedeUserID", "");
                 Map<String, String> fp = params("up_mid", mid);
-                if (q.containsKey("rid")) {
+                if (param(q, "rid") != null) {
                     fp.put("rid", q.get("rid"));
                     fp.put("type", "2");
                 }
@@ -913,8 +988,8 @@ public class BiliApi {
                 return out;
             }
             case "followings": {
-                String mid = q.getOrDefault("mid",
-                        prefs.getString("DedeUserID", ""));
+                String mid = param(q, "mid");
+                if (mid == null) mid = prefs.getString("DedeUserID", "");
                 JSONObject d = bili("/x/relation/followings", params(
                         "vmid", mid, "pn", q.getOrDefault("pn", "1"),
                         "ps", "50", "order_type", "attention"));
@@ -1085,7 +1160,27 @@ public class BiliApi {
     }
 
     private static String unescapeXml(String s) {
-        return s.replace("&lt;", "<").replace("&gt;", ">")
+        Matcher num = Pattern.compile("&#(x[0-9a-fA-F]+|\\d+);")
+                .matcher(s);
+        StringBuffer sb = new StringBuffer();
+        while (num.find()) {
+            String body = num.group(1);
+            int cp;
+            try {
+                cp = body.startsWith("x")
+                        ? Integer.parseInt(body.substring(1), 16)
+                        : Integer.parseInt(body);
+            } catch (NumberFormatException e) {
+                cp = -1;
+            }
+            String rep = cp > 0 && cp <= 0x10FFFF
+                    ? new String(Character.toChars(cp))
+                    : num.group(0);
+            num.appendReplacement(sb,
+                    Matcher.quoteReplacement(rep));
+        }
+        num.appendTail(sb);
+        return sb.toString().replace("&lt;", "<").replace("&gt;", ">")
                 .replace("&quot;", "\"").replace("&apos;", "'")
                 .replace("&amp;", "&");
     }
@@ -1111,6 +1206,7 @@ public class BiliApi {
         c.setDoOutput(true);
         c.setRequestProperty("User-Agent", UA);
         c.setRequestProperty("Referer", "https://www.bilibili.com/");
+        c.setRequestProperty("Origin", "https://www.bilibili.com");
         c.setRequestProperty("Content-Type",
                 "application/x-www-form-urlencoded");
         String login = cookieHeader();
@@ -1227,7 +1323,7 @@ public class BiliApi {
                 return out;
         }
         out.put("code", d.optInt("code", -1));
-        out.put("message", d.optString("message", ""));
+        out.put("message", messageOf(d, "操作失败"));
         return out;
     }
 
@@ -1256,11 +1352,92 @@ public class BiliApi {
                 }
             }
             c.put("pictures", pics);
+            JSONObject mlv = m == null ? null
+                    : m.optJSONObject("level_info");
+            c.put("level", mlv == null ? 0
+                    : mlv.optInt("current_level"));
             c.put("like", r.optLong("like"));
             c.put("ctime", r.optLong("ctime"));
             c.put("rcount", r.optLong("rcount"));
             out.put(c);
         }
+        return out;
+    }
+
+    private JSONObject uploadImage(Map<String, String> q) throws Exception {
+        JSONObject out = new JSONObject();
+        if (!isLoggedIn()) {
+            out.put("code", -101);
+            out.put("message", "未登录");
+            return out;
+        }
+        byte[] raw = android.util.Base64.decode(
+                q.getOrDefault("__body", ""), android.util.Base64.DEFAULT);
+        if (raw.length == 0) {
+            out.put("code", -400);
+            out.put("message", "没有图片数据");
+            return out;
+        }
+        String boundary = "----BiliTube" + System.currentTimeMillis();
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        for (String[] f : new String[][]{
+                {"category", "daily"}, {"biz", "new_dyn"}}) {
+            body.write(("--" + boundary + "\r\n"
+                    + "Content-Disposition: form-data; name=\""
+                    + f[0] + "\"\r\n\r\n" + f[1] + "\r\n")
+                    .getBytes(StandardCharsets.UTF_8));
+        }
+        body.write(("--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"file_up\"; "
+                + "filename=\"comment.jpg\"\r\n"
+                + "Content-Type: image/jpeg\r\n\r\n")
+                .getBytes(StandardCharsets.UTF_8));
+        body.write(raw);
+        body.write(("\r\n--" + boundary + "--\r\n")
+                .getBytes(StandardCharsets.UTF_8));
+        String csrf = prefs.getString("bili_jct", "");
+        HttpURLConnection c = (HttpURLConnection) new URL(
+                "https://api.bilibili.com/x/dynamic/feed/draw/upload_bfs"
+                        + "?csrf=" + csrf).openConnection();
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(30000);
+        c.setRequestMethod("POST");
+        c.setDoOutput(true);
+        c.setRequestProperty("User-Agent", UA);
+        c.setRequestProperty("Referer", "https://www.bilibili.com/");
+        c.setRequestProperty("Origin", "https://www.bilibili.com");
+        c.setRequestProperty("Content-Type",
+                "multipart/form-data; boundary=" + boundary);
+        String login = cookieHeader();
+        try {
+            String fp = "buvid3=" + buvid3(false) + "; buvid4="
+                    + prefs.getString("buvid4", "");
+            login = login == null ? fp : login + "; " + fp;
+        } catch (Exception ignored) {}
+        if (login != null) c.setRequestProperty("Cookie", login);
+        try (OutputStream os = c.getOutputStream()) {
+            os.write(body.toByteArray());
+        }
+        StringBuilder sb = new StringBuilder();
+        InputStream in = c.getResponseCode() >= 400
+                ? c.getErrorStream() : c.getInputStream();
+        try (BufferedReader r = new BufferedReader(
+                new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line);
+        } finally {
+            c.disconnect();
+        }
+        JSONObject d = new JSONObject(sb.toString());
+        JSONObject data = d.optJSONObject("data");
+        out.put("code", d.optInt("code", -1));
+        out.put("message", messageOf(d, "上传失败"));
+        out.put("image_url", data == null ? ""
+                : https(data.optString("image_url")));
+        out.put("image_width", data == null ? 0
+                : data.optInt("image_width"));
+        out.put("image_height", data == null ? 0
+                : data.optInt("image_height"));
         return out;
     }
 
@@ -1273,17 +1450,21 @@ public class BiliApi {
         }
         Map<String, String> form = params(
                 "type", "1", "oid", q.getOrDefault("oid", ""),
-                "message", q.getOrDefault("message", ""), "plat", "1",
+                "message", q.getOrDefault("message", ""), "plat", "2",
                 "csrf", prefs.getString("bili_jct", ""));
-        if (q.containsKey("root") && !q.get("root").isEmpty()) {
+        if (param(q, "root") != null) {
             form.put("root", q.get("root"));
-            form.put("parent", q.getOrDefault("parent", q.get("root")));
+            String parent = param(q, "parent");
+            form.put("parent", parent == null ? q.get("root") : parent);
+        }
+        if (param(q, "pictures") != null) {
+            form.put("pictures", q.get("pictures"));
         }
         JSONObject d = biliPost("/x/v2/reply/add", form);
         JSONObject data = d.optJSONObject("data");
         JSONObject reply = data == null ? null : data.optJSONObject("reply");
         out.put("code", d.optInt("code", -1));
-        out.put("message", d.optString("message"));
+        out.put("message", messageOf(d, "评论失败"));
         if (reply != null) {
             JSONArray one = new JSONArray();
             one.put(reply);
@@ -1308,7 +1489,7 @@ public class BiliApi {
                 "mode", "1", "plat", "1",
                 "csrf", prefs.getString("bili_jct", "")));
         out.put("code", d.optInt("code", -1));
-        out.put("message", d.optString("message"));
+        out.put("message", messageOf(d, "弹幕发送失败"));
         return out;
     }
 
@@ -1667,7 +1848,7 @@ public class BiliApi {
                 "build", "0", "mobi_app", "web"),
                 "api.vc.bilibili.com");
         out.put("code", d.optInt("code", -1));
-        out.put("message", d.optString("message"));
+        out.put("message", messageOf(d, "发送失败"));
         return out;
     }
 
@@ -1687,6 +1868,11 @@ public class BiliApi {
         JSONObject out = new JSONObject();
         out.put("list", list);
         return out;
+    }
+
+    private static String dashUrl(JSONObject track) {
+        String url = track.optString("baseUrl");
+        return url.isEmpty() ? track.optString("base_url") : url;
     }
 
     private static String qnLabel(int qn) {
@@ -1749,7 +1935,7 @@ public class BiliApi {
         }
         if (durl == null || durl.length() == 0) {
             throw new IllegalStateException(
-                    d.optString("message", "no playable stream"));
+                    messageOf(d, "no playable stream"));
         }
         String url = durl.getJSONObject(0).getString("url");
         streamCache.put(key, new Object[]{url,

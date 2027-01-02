@@ -121,6 +121,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void downloadImage(String url) {
             runOnUiThread(() -> {
+                if (url == null || !url.startsWith("https://")) {
+                    Toast.makeText(MainActivity.this, "下载失败",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 try {
                     android.app.DownloadManager dm =
                             (android.app.DownloadManager)
@@ -151,6 +156,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openExternal(String url) {
             runOnUiThread(() -> {
+                String scheme = url == null ? null
+                        : Uri.parse(url).getScheme();
+                if (!"https".equals(scheme) && !"mailto".equals(scheme)) {
+                    Toast.makeText(MainActivity.this, "打不开链接",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 } catch (Exception e) {
@@ -178,24 +190,44 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 setRequestedOrientation(landscape
                         ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                        : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                        : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
                 applyImmersive(landscape);
             });
         }
 
         @JavascriptInterface
         public void vibrate(int ms) {
+            final int clamped = Math.max(1, Math.min(ms, 200));
             runOnUiThread(() -> {
                 try {
                     android.os.Vibrator v = (android.os.Vibrator)
                             getSystemService(VIBRATOR_SERVICE);
-                    if (v != null) {
+                    if (v == null) return;
+                    if (android.os.Build.VERSION.SDK_INT >= 26) {
                         v.vibrate(android.os.VibrationEffect
-                                .createOneShot(ms,
+                                .createOneShot(clamped,
                                         android.os.VibrationEffect
                                                 .DEFAULT_AMPLITUDE));
+                    } else {
+                        v.vibrate(clamped);
                     }
                 } catch (Exception ignored) {}
+            });
+        }
+
+        /** Pick a picture for a comment; result via __pickedImage. */
+        @JavascriptInterface
+        public void pickImage() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.setType("image/*");
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                try {
+                    startActivityForResult(intent, 4101);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "打不开相册",
+                            Toast.LENGTH_SHORT).show();
+                }
             });
         }
 
@@ -214,22 +246,57 @@ public class MainActivity extends Activity {
     }
 
     private void applyImmersive(boolean immersive) {
-        WindowInsetsController controller =
-                getWindow().getInsetsController();
-        if (controller == null) return;
-        if (immersive) {
-            controller.hide(WindowInsets.Type.statusBars()
-                    | WindowInsets.Type.navigationBars());
-            controller.setSystemBarsBehavior(WindowInsetsController
-                    .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller =
+                    getWindow().getInsetsController();
+            if (controller == null) return;
+            if (immersive) {
+                controller.hide(WindowInsets.Type.statusBars()
+                        | WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(WindowInsetsController
+                        .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            } else {
+                controller.show(WindowInsets.Type.statusBars()
+                        | WindowInsets.Type.navigationBars());
+            }
         } else {
-            controller.show(WindowInsets.Type.statusBars()
-                    | WindowInsets.Type.navigationBars());
+            View decor = getWindow().getDecorView();
+            if (immersive) {
+                decor.setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                | View.SYSTEM_UI_FLAG_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            } else {
+                decor.setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            }
         }
+    }
+
+    private String cookieValue(String cookies, String name) {
+        if (cookies == null) return null;
+        for (String pair : cookies.split(";")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0 && pair.substring(0, eq).trim().equals(name)) {
+                return pair.substring(eq + 1).trim();
+            }
+        }
+        return null;
     }
 
     private void showLogin() {
         if (loginOverlay != null) return;
+        // Clear any stale session first and record the baseline, so a
+        // leftover SESSDATA cannot fake an instant "login success".
+        CookieManager.getInstance().removeAllCookies(null);
+        CookieManager.getInstance().flush();
+        final String baselineSess = cookieValue(
+                CookieManager.getInstance()
+                        .getCookie("https://www.bilibili.com"),
+                "SESSDATA");
         loginOverlay = new LinearLayout(this);
         loginOverlay.setOrientation(LinearLayout.VERTICAL);
         loginOverlay.setBackgroundColor(Color.WHITE);
@@ -265,8 +332,11 @@ public class MainActivity extends Activity {
                 if (loginOverlay == null) return;
                 String cookies = CookieManager.getInstance()
                         .getCookie("https://www.bilibili.com");
-                if (cookies != null && cookies.contains("SESSDATA=")
-                        && cookies.contains("bili_jct=")) {
+                String sess = cookieValue(cookies, "SESSDATA");
+                String jct = cookieValue(cookies, "bili_jct");
+                if (sess != null && !sess.isEmpty()
+                        && !sess.equals(baselineSess)
+                        && jct != null && !jct.isEmpty()) {
                     api.setCookiesFromString(cookies);
                     hideLogin();
                     Toast.makeText(MainActivity.this, "登录成功",
@@ -338,13 +408,115 @@ public class MainActivity extends Activity {
             webView.setVisibility(View.VISIBLE);
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
             setRequestedOrientation(
-                    ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
             applyImmersive(false);
             if (customCallback != null) {
                 customCallback.onCustomViewHidden();
                 customCallback = null;
             }
         }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode,
+                                    Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != 4101) return;
+        if (resultCode != RESULT_OK || data == null
+                || data.getData() == null) {
+            // Tell the page the pick was cancelled so it can clean up.
+            webView.evaluateJavascript(
+                    "window.__pickedImage&&window.__pickedImage(null)",
+                    null);
+            return;
+        }
+        Uri uri = data.getData();
+        new Thread(() -> {
+            try {
+                int maxSide = 1280;
+                // Bounds first, then sample down during decode so a
+                // huge photo cannot OOM the app.
+                android.graphics.BitmapFactory.Options bounds =
+                        new android.graphics.BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                try (InputStream in = getContentResolver()
+                        .openInputStream(uri)) {
+                    android.graphics.BitmapFactory.decodeStream(
+                            in, null, bounds);
+                }
+                int sample = 1;
+                while (Math.max(bounds.outWidth, bounds.outHeight)
+                        / (sample * 2) >= maxSide) {
+                    sample *= 2;
+                }
+                android.graphics.BitmapFactory.Options opts =
+                        new android.graphics.BitmapFactory.Options();
+                opts.inSampleSize = sample;
+                android.graphics.Bitmap bmp;
+                try (InputStream in = getContentResolver()
+                        .openInputStream(uri)) {
+                    bmp = android.graphics.BitmapFactory.decodeStream(
+                            in, null, opts);
+                }
+                if (bmp == null) throw new Exception("decode");
+                // Honour EXIF orientation (camera photos are often
+                // stored rotated).
+                try (InputStream in = getContentResolver()
+                        .openInputStream(uri)) {
+                    android.media.ExifInterface exif =
+                            new android.media.ExifInterface(in);
+                    int orient = exif.getAttributeInt(
+                            android.media.ExifInterface.TAG_ORIENTATION,
+                            android.media.ExifInterface.ORIENTATION_NORMAL);
+                    android.graphics.Matrix m = new android.graphics.Matrix();
+                    switch (orient) {
+                        case android.media.ExifInterface.ORIENTATION_ROTATE_90:
+                            m.postRotate(90); break;
+                        case android.media.ExifInterface.ORIENTATION_ROTATE_180:
+                            m.postRotate(180); break;
+                        case android.media.ExifInterface.ORIENTATION_ROTATE_270:
+                            m.postRotate(270); break;
+                        case android.media.ExifInterface.ORIENTATION_FLIP_HORIZONTAL:
+                            m.postScale(-1, 1); break;
+                        case android.media.ExifInterface.ORIENTATION_FLIP_VERTICAL:
+                            m.postScale(1, -1); break;
+                        default: break;
+                    }
+                    if (!m.isIdentity()) {
+                        bmp = android.graphics.Bitmap.createBitmap(
+                                bmp, 0, 0, bmp.getWidth(),
+                                bmp.getHeight(), m, true);
+                    }
+                } catch (Exception ignored) {}
+                int w = bmp.getWidth(), h = bmp.getHeight();
+                if (Math.max(w, h) > maxSide) {
+                    float scale = (float) maxSide / Math.max(w, h);
+                    bmp = android.graphics.Bitmap.createScaledBitmap(
+                            bmp, Math.round(w * scale),
+                            Math.round(h * scale), true);
+                    w = bmp.getWidth(); h = bmp.getHeight();
+                }
+                java.io.ByteArrayOutputStream bos =
+                        new java.io.ByteArrayOutputStream();
+                bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG,
+                        85, bos);
+                String b64 = android.util.Base64.encodeToString(
+                        bos.toByteArray(), android.util.Base64.NO_WRAP);
+                final int fw = w, fh = h;
+                runOnUiThread(() -> webView.evaluateJavascript(
+                        "window.__pickedImage&&window.__pickedImage('"
+                                + b64 + "'," + fw + "," + fh + ")",
+                        null));
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this,
+                            "图片读取失败", Toast.LENGTH_SHORT).show();
+                    webView.evaluateJavascript(
+                            "window.__pickedImage&&window.__pickedImage(null)",
+                            null);
+                });
+            }
+        }).start();
     }
 
     @Override
@@ -372,6 +544,13 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (cookiePoll != null) {
+            handler.removeCallbacks(cookiePoll);
+            cookiePoll = null;
+        }
+        hideLogin();
+        getWindow().clearFlags(
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (server != null) server.stop();
         if (webView != null) webView.destroy();
         super.onDestroy();

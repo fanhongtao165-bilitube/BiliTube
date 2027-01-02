@@ -104,7 +104,7 @@ body.mini main{margin-left:72px}
 @keyframes sh{to{background-position:-200% 0}}
 .empty{padding:80px 24px;text-align:center;color:var(--text2);font-size:16px;line-height:2}
 .dropdown{position:fixed;background:var(--bg2);border-radius:12px;padding:8px 0;min-width:220px;
-  box-shadow:0 4px 24px rgba(0,0,0,.5);z-index:200}
+  box-shadow:0 4px 24px rgba(0,0,0,.5);z-index:400}
 .dropdown button{display:flex;gap:12px;align-items:center;width:100%;padding:0 16px;height:40px;font-size:14px;text-align:left}
 .dropdown button:hover{background:var(--chip)}
 .toast{position:fixed;left:24px;bottom:24px;background:var(--text);color:var(--bg);
@@ -215,7 +215,7 @@ body{overscroll-behavior-y:none}
 .pill,.chip{transition:transform .12s ease,background .15s ease}
 @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #main.page-in{animation:pageIn .22s ease}
-@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .toast{animation:toastIn .2s ease}
 .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.18;
  transform:scale(0);pointer-events:none;animation:rippleAnim .45s ease-out forwards}
@@ -1424,6 +1424,211 @@ body.yt.light .style-opt.active{border-color:#0f0f0f!important}
  padding:14px 16px;text-align:left;font-size:15px;color:var(--text)}
 .about-row .cnt{margin-left:auto;color:var(--text2);font-size:13px;
  max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- v10.5: glass nav, droplet indicator, inputs ---------- */
+@media(max-width:800px){
+ body:not(.yt):not(.md3) #bottomnav{
+  background:
+   radial-gradient(120% 90% at 50% 0%,rgba(251,114,153,.14),transparent 60%),
+   linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.10));
+  backdrop-filter:blur(24px) saturate(190%) brightness(1.12);
+  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.12);
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),
+   inset 0 -1px 0 rgba(0,0,0,.18),inset 0 0 0 2.5px rgba(255,255,255,.06),
+   0 22px 44px rgba(0,0,0,.42)}
+ body:not(.yt):not(.md3) #bottomnav::before{content:'';position:absolute;
+  top:0;left:11%;width:78%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)}
+ body.md3 #bottomnav{box-shadow:0 18px 40px rgba(0,0,0,.30)}
+}
+#bottomnav .nav-indicator{width:76px;height:46px;top:50%;bottom:auto;
+ margin-top:-23px;border-radius:23px;
+ background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.10) 60%,rgba(255,255,255,.04));
+ border:1.15px solid rgba(255,255,255,.55);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),
+  inset 0 -1px 0 rgba(0,0,0,.16),0 10px 24px rgba(0,0,0,.26);
+ will-change:transform;transition:transform .38s cubic-bezier(.3,1.45,.45,1),opacity .25s}
+#bottomnav .nav-indicator::after{content:'';position:absolute;
+ top:3px;left:14%;width:72%;height:38%;border-radius:50%;
+ background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.75),transparent 70%)}
+#bottomnav .nav-drop{position:absolute;top:50%;left:0;width:10px;height:10px;
+ margin-top:-5px;border-radius:50%;pointer-events:none;z-index:0;
+ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),
+  rgba(255,255,255,.35) 55%,rgba(255,255,255,.10));
+ box-shadow:0 4px 10px rgba(0,0,0,.22);
+ will-change:transform;transition:transform .5s cubic-bezier(.3,1.6,.45,1),opacity .25s}
+#bottomnav .nav-bridge{position:absolute;top:50%;left:0;height:6px;
+ margin-top:-3px;border-radius:3px;pointer-events:none;z-index:0;
+ background:linear-gradient(90deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
+ will-change:transform,opacity;transition:transform .42s cubic-bezier(.3,1.3,.45,1),opacity .3s}
+@keyframes navSquash{0%{scale:1 1}18%{scale:.56 1.46}42%{scale:1.19 .84}
+ 68%{scale:.93 1.08}100%{scale:1 1}}
+#bottomnav .nav-indicator.squash{animation:navSquash .64s ease}
+body.yt .nav-drop,body.yt .nav-bridge{display:none!important}
+body.md3 .nav-drop,body.md3 .nav-bridge{display:none!important}
+body.md3 #bottomnav .nav-indicator{background:var(--md-secondary-container);
+ border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ transition:transform .3s cubic-bezier(.2,0,0,1),opacity .25s}
+body.md3 #bottomnav .nav-indicator::after{display:none}
+body.md3 #bottomnav .nav-indicator.squash{animation:none}
+
+nav#sidebar{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.side-foot{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+/* auto-grow textareas + fullscreen editor */
+textarea.grow{flex:1;min-width:0;resize:none;overflow-y:auto;
+ max-height:132px;line-height:1.45;font:inherit;color:var(--text);
+ background:none;border:none;outline:none;
+ border-bottom:1px solid var(--chip);padding:6px 2px}
+textarea.grow:focus{border-bottom-color:#3ea6ff}
+.chat-input textarea.grow{border:1px solid var(--glass-border);
+ border-radius:20px;padding:10px 14px;background:var(--glass-strong)}
+.cm-tools{display:flex;gap:6px;align-items:flex-end}
+.cm-tool{width:40px;height:40px;border-radius:50%;flex:none;
+ display:flex;align-items:center;justify-content:center;
+ background:var(--chip);color:var(--text);font-size:17px}
+.cm-tool svg{width:22px;height:22px;fill:var(--text2);display:block}
+.cm-tool:active svg{fill:#fb7299}
+#cmsend,#chatsend,.cm-input [data-send]{height:40px;padding:0 20px;border-radius:20px;flex:none;align-self:flex-end}
+.cm-input{align-items:flex-end}
+.cm-pic-prev{position:relative;display:inline-block;margin:4px 8px 4px 48px}
+.cm-pic-prev img{max-width:150px;max-height:150px;border-radius:12px;display:block}
+.cm-pic-prev button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;
+ border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:13px}
+.editor-overlay{position:fixed;inset:0;z-index:600;background:var(--bg);
+ display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px
+ calc(14px + env(safe-area-inset-bottom))}
+.editor-overlay .ed-head{display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:12px}
+.editor-overlay textarea{flex:1;resize:none;border:none;outline:none;
+ background:var(--chip);color:var(--text);border-radius:16px;
+ padding:16px;font-size:17px;line-height:1.6;font-family:inherit}
+.back-video{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));
+ z-index:250;padding:11px 18px;border-radius:24px;font-size:14px;font-weight:600;
+ background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08)),rgba(20,20,28,.55);
+ backdrop-filter:blur(20px) saturate(180%);color:#fff;
+ border:1px solid rgba(255,255,255,.38);
+ box-shadow:0 14px 34px rgba(0,0,0,.38);
+ opacity:0;pointer-events:none;transform:translateY(12px);
+ transition:opacity .3s,transform .3s}
+.back-video.show{opacity:1;pointer-events:auto;transform:none}
+body.fs-mode .back-video{display:none}
+
+/* ---------- v10.9 audit fixes ---------- */
+/* 1. MD3 capsule must beat #bottomnav .nav-indicator (margin-top:-23px) */
+body.md3 #bottomnav .nav-indicator{top:5px;height:34px;margin-top:0}
+#bottomnav .nav-drop,#bottomnav .nav-bridge{display:none!important}
+body:not(.md3):not(.yt) #bottomnav .nav-indicator{transition:transform .42s cubic-bezier(.25,1.25,.35,1),opacity .25s}
+body:not(.md3):not(.yt) #bottomnav .nav-indicator.squash{animation:navSquashSoft .5s ease}
+@keyframes navSquashSoft{0%{scale:1 1}35%{scale:1.06 .94}70%{scale:.98 1.02}100%{scale:1 1}}
+
+/* 3. toast text follows theme; mobile toast clears the bottom nav */
+.toast{color:var(--text)}
+@media(max-width:800px){
+ .toast{left:16px;right:16px;
+  bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+/* 4. BA selected state: chips/bottomnav use .active, not .on */
+body.ba .chip.active{background:linear-gradient(135deg,#128afa,#40b4ff)!important;
+ color:#fff!important;border-color:transparent!important;
+ box-shadow:0 8px 20px rgba(18,138,250,.4)}
+body.ba #bottomnav button.active{color:#128afa!important}
+body.ba #bottomnav button.active svg{fill:#128afa!important}
+/* 5. YT chat head: flat black/white, flush under the 56px header */
+body.yt .chat-head{top:56px!important;margin:0;border:none;border-radius:0;
+ background:#0f0f0f;backdrop-filter:none;-webkit-backdrop-filter:none;
+ box-shadow:none;border-bottom:1px solid #272727}
+body.yt.light .chat-head{background:#fff;border-bottom:1px solid #e5e5e5}
+/* 6. chat-input geometry per style */
+@media(max-width:800px){
+ body.md3 .chat-input{bottom:76px;left:0;right:0;border-radius:0;
+  border-left:none;border-right:none;border-bottom:none}
+ body.yt .chat-input{bottom:56px}
+}
+@media(min-width:801px){
+ .chat-input{left:240px}
+ body.mini .chat-input{left:72px}
+}
+/* 7. BA + MD3: blue/white MD color roles instead of pink */
+body.ba.md3{--md-primary:#128afa;--md-on-primary:#ffffff;
+ --md-primary-container:#cfeaff;--md-on-primary-container:#0b3a66;
+ --md-secondary-container:#d9efff;--md-on-secondary-container:#173a5e;
+ --md-tertiary-container:#bfe4ff;--md-on-tertiary-container:#0b3a66;
+ --md-surface-container:#ffffff;--md-surface-high:#e3f2ff;
+ --md-surface-highest:#d9efff}
+/* 8. BA margins/radii must not leak into YT style */
+body.yt .side-item,body.yt .me-item,body.yt .set-item,
+body.yt .me-entry,body.yt .set-row{margin:0!important}
+body.yt .dropdown,body.yt .sheet-item{border-radius:0!important}
+/* 9. light glass: indicator/drop/bridge go dark so they stay visible */
+body.light:not(.md3):not(.yt) #bottomnav .nav-indicator{
+ background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.04) 60%,rgba(0,0,0,.02));
+ border:1.15px solid rgba(0,0,0,.14);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),
+  inset 0 -1px 0 rgba(0,0,0,.08),0 8px 20px rgba(0,0,0,.14)}
+body.light:not(.md3):not(.yt) #bottomnav .nav-indicator::after{
+ background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.85),transparent 70%)}
+body.light:not(.md3):not(.yt) #bottomnav .nav-drop{
+ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),
+  rgba(0,0,0,.18) 55%,rgba(0,0,0,.06));
+ box-shadow:0 4px 10px rgba(0,0,0,.16)}
+body.light:not(.md3):not(.yt) #bottomnav .nav-bridge{
+ background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,.06))}
+/* 2+10. MD3 sticky offsets beat generic !important; softer light shadow;
+   drawer below the 64px MD3 header */
+@media(max-width:800px){
+ body.md3 .chips{top:64px!important}
+ body.md3 .chat-head{top:64px!important}
+ body.md3 nav#sidebar{top:64px}
+ body.md3.light #bottomnav{box-shadow:0 10px 28px rgba(0,0,0,.12)}
+}
+
+
+/* ---------- v11.1 liquid glass nav: lens capsule, drag, levels ----------
+   Refraction technique borrowed from open-source liquid-glass projects
+   (SVG feDisplacementMap via backdrop-filter:url(), MIT examples). */
+#bottomnav .nav-drop,#bottomnav .nav-bridge{display:none!important}
+body:not(.md3):not(.yt) #bottomnav .nav-indicator.squash{animation:none!important}
+body:not(.md3):not(.yt) #bottomnav .nav-indicator{
+ transition:transform .4s cubic-bezier(.22,1.18,.36,1),opacity .25s;
+ backdrop-filter:blur(6px) saturate(165%) brightness(1.16);
+ -webkit-backdrop-filter:blur(6px) saturate(165%) brightness(1.16);
+ background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 55%,rgba(255,255,255,.05));
+ border:1px solid rgba(255,255,255,.5);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),
+  inset 0 -1px 0 rgba(255,255,255,.18),
+  inset 1px 0 0 rgba(255,255,255,.25),inset -1px 0 0 rgba(255,255,255,.25),
+  0 10px 26px rgba(0,0,0,.28)}
+body.glass-off:not(.md3):not(.yt) #bottomnav{
+ background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none;
+ border:1px solid var(--glass-border);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+body.glass-off:not(.md3):not(.yt) #bottomnav::before{display:none}
+body.glass-off:not(.md3):not(.yt) #bottomnav .nav-indicator{
+ background:rgba(251,114,153,.28);backdrop-filter:none;
+ -webkit-backdrop-filter:none;border:1px solid rgba(251,114,153,.45);
+ box-shadow:none}
+body.glass-off:not(.md3):not(.yt) #bottomnav .nav-indicator::after{display:none}
+#bottomnav{touch-action:pan-y}
+#bottomnav.dragging{touch-action:none}
+#bottomnav.dragging .nav-indicator{transition:none!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),
+  inset 0 -1px 0 rgba(255,255,255,.22),0 16px 36px rgba(0,0,0,.4)}
+#bottomnav button.preview{color:#fb7299}
+#bottomnav,#bottomnav *{-webkit-user-select:none;user-select:none;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body:not(.md3):not(.yt) #bottomnav{
+ background:radial-gradient(120% 100% at 50% 0%,rgba(251,114,153,.22),transparent 60%),
+  linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10));
+ backdrop-filter:blur(28px) saturate(210%) brightness(1.18);
+ -webkit-backdrop-filter:blur(28px) saturate(210%) brightness(1.18)}
+body:not(.md3):not(.yt) #bottomnav .nav-indicator{
+ background:linear-gradient(180deg,rgba(255,255,255,.48),rgba(255,255,255,.14) 55%,rgba(255,255,255,.06));
+ backdrop-filter:blur(10px) saturate(190%) brightness(1.22);
+ -webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.22)}
+
+#bottomnav button.preview svg{fill:#fb7299}
+body.ba #bottomnav button.preview{color:#128afa}
+body.ba #bottomnav button.preview svg{fill:#128afa}
 </style>
 </head>
 <body class="ba light"><div id="ba-splash"><div class="halo"></div><div class="play"></div>
@@ -1457,6 +1662,7 @@ body.yt.light .style-opt.active{border-color:#0f0f0f!important}
 <div id="bottomnav"></div>
 <div id="modal"></div>
 <script>
+window.__BT_TOKEN='__BT_TOKEN_PLACEHOLDER__';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={
@@ -1482,6 +1688,8 @@ const I={
  chat:'M5 3.5h14A2.5 2.5 0 0 1 21.5 6v8A2.5 2.5 0 0 1 19 16.5H9.8L5 20.3a1 1 0 0 1-1.6-.8V6A2.5 2.5 0 0 1 5 3.5zm3 5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z',
  person:'M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 11c4.4 0 8 2.2 8 5v.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V19c0-2.8 3.6-5 8-5z',
  gear:'M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5zm9.3 5.1a8.7 8.7 0 0 1-.2 1.8l1.9 1.5a1.4 1.4 0 0 1 .3 1.9l-1.7 2.9a1.4 1.4 0 0 1-1.9.5l-2.2-1a8.7 8.7 0 0 1-1.6.7l-.4 2.4a1.4 1.4 0 0 1-1.4 1.2h-3.4a1.4 1.4 0 0 1-1.4-1.2l-.4-2.4a8.7 8.7 0 0 1-1.6-.7l-2.2 1a1.4 1.4 0 0 1-1.9-.5L1.5 18.8a1.4 1.4 0 0 1 .3-1.9l1.9-1.5a8.7 8.7 0 0 1 0-3.6L1.8 10.3a1.4 1.4 0 0 1-.3-1.9l1.7-2.9a1.4 1.4 0 0 1 1.9-.5l2.2 1a8.7 8.7 0 0 1 1.6-.7l.4-2.4A1.4 1.4 0 0 1 10.7 1.7h3.4a1.4 1.4 0 0 1 1.4 1.2l.4 2.4c.6.2 1.1.4 1.6.7l2.2-1a1.4 1.4 0 0 1 1.9.5l1.7 2.9a1.4 1.4 0 0 1-.3 1.9l-1.9 1.5c.1.6.2 1.2.2 1.8z',
+ image:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 3v9.6l4.2-4.2a1.4 1.4 0 0 1 2 0l2.3 2.3 3-3a1.4 1.4 0 0 1 2 0L20 14.2V7zm4.5 1.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+ expand:'M4 9V5a1 1 0 0 1 1-1h4a1.4 1.4 0 0 1 0 2.8H6.8V9A1.4 1.4 0 0 1 4 9zm11-5h4a1 1 0 0 1 1 1v4a1.4 1.4 0 0 1-2.8 0V6.8H15A1.4 1.4 0 0 1 15 4zM4 15a1.4 1.4 0 0 1 2.8 0v2.2H9a1.4 1.4 0 0 1 0 2.8H5a1 1 0 0 1-1-1zm13.2 0A1.4 1.4 0 0 1 20 15v4a1 1 0 0 1-1 1h-4a1.4 1.4 0 0 1 0-2.8h2.2V15z',
 };
 const icon=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
 function fmt(n){n=+n||0;if(n>=1e8)return (n/1e8).toFixed(1).replace(/\.0$/,'')+'亿';
@@ -1493,16 +1701,108 @@ function ago(ts){if(!ts)return'';let d=(Date.now()/1000-ts)|0;if(d<0)d=0;
  if(d<3600)return Math.max(1,d/60|0)+' 分钟前';if(d<86400)return (d/3600|0)+' 小时前';
  if(d<2592000)return (d/86400|0)+' 天前';if(d<31536000)return (d/2592000|0)+' 个月前';
  return (d/31536000|0)+' 年前'}
-const thumbUrl=(u,w=672,h=378)=>u?u.split('@')[0]+`@${w}w_${h}h_1c.webp`:'';
-const faceUrl=u=>u?u.split('@')[0]+'@72w_72h_1c.webp':'';
-async function api(path){const r=await fetch(path);const d=await r.json();
- if(!r.ok||d.error)throw new Error(d.error||r.status);return d}
+/* Only https image URLs may reach an <img src>; plain-http Bilibili CDN
+   hosts are upgraded, anything else (javascript:, data:, foreign http)
+   is dropped. Quotes/whitespace are rejected so the value can never
+   break out of its attribute. */
+function safeImgUrl(u){
+ if(!u||typeof u!=='string')return '';
+ u=u.trim();
+ if(u.startsWith('//'))u='https:'+u;
+ if(/[\s"'<>\\]/.test(u))return '';
+ let url;
+ try{url=new URL(u)}catch{return ''}
+ if(url.username||url.password)return '';
+ if(url.protocol==='http:'){
+  if(!/(^|\.)(hdslb\.com|bilivideo\.com|bilivideo\.cn)$/
+      .test(url.hostname))return '';
+  u='https://'+u.slice(7);
+ }else if(url.protocol!=='https:')return '';
+ return u;
+}
+const thumbUrl=(u,w=672,h=378)=>{const s=safeImgUrl(u);
+ return s?s.split('@')[0]+`@${w}w_${h}h_1c.webp`:''};
+const faceUrl=u=>{const s=safeImgUrl(u);
+ return s?s.split('@')[0]+'@72w_72h_1c.webp':''};
+/* Local write routes require this token (injected by the local server);
+   a random website cannot read it, so it cannot drive write actions. */
+function btHeaders(){
+ const t=window.__BT_TOKEN;
+ /* placeholder stays unreplaced when served statically: not hex */
+ return t&&/^[a-f0-9]{16,}$/.test(t)?{'X-BT-Token':t}:{};
+}
+async function api(path){
+ const r=await fetch(path,{headers:btHeaders()});
+ let d=null;
+ try{d=await r.json()}catch{/* non-JSON body */}
+ if(!r.ok)throw new Error((d&&d.error)||('HTTP '+r.status));
+ if(!d||typeof d!=='object')throw new Error('接口返回异常');
+ if(d.error)throw new Error(d.error);
+ return d;
+}
+/* Bumped by route() on every navigation; page functions capture it and
+   re-check after each await so a slow response from a page the user
+   already left cannot write into the new page. */
+let routeSeq=0;
 function toast(msg){document.querySelector('.toast')?.remove();
  const t=document.createElement('div');t.className='toast';t.textContent=msg;
  document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+function autoGrow(ta){
+ const fit=()=>{ta.style.height='auto';
+  ta.style.height=Math.min(ta.scrollHeight,132)+'px'};
+ ta.addEventListener('input',fit);fit();return fit;
+}
+function openEditor(ta,onSend){
+ const ov=document.createElement('div');ov.className='editor-overlay';
+ ov.innerHTML=`<div class="ed-head">
+   <button class="pill" data-a="cancel">取消</button>
+   <b>编辑</b><button class="pill on" data-a="send">发送</button></div>
+  <textarea></textarea>`;
+ document.body.appendChild(ov);
+ const big=ov.querySelector('textarea');big.placeholder=ta.placeholder||'';big.value=ta.value;big.focus();
+ big.setSelectionRange(big.value.length,big.value.length);
+ const close=()=>ov.remove();
+ ov.querySelector('[data-a=cancel]').onclick=()=>{
+  ta.value=big.value;ta.dispatchEvent(new Event('input'));close()};
+ ov.querySelector('[data-a=send]').onclick=()=>{
+  ta.value=big.value;ta.dispatchEvent(new Event('input'));
+  close();if(onSend)onSend()};
+}
+let _pickCb=null;
+window.__pickedImage=(b64,w,h)=>{const cb=_pickCb;_pickCb=null;
+ if(cb&&b64)cb({b64,w,h})};
+function pickCommentImage(cb){
+ if(window.AndroidApp&&AndroidApp.pickImage){
+  _pickCb=cb;AndroidApp.pickImage();return}
+ const inp=document.createElement('input');
+ inp.type='file';inp.accept='image/*';
+ inp.onchange=()=>{const f=inp.files[0];if(!f)return;
+  const img=new Image();const url=URL.createObjectURL(f);
+  img.onload=()=>{const max=1280;
+   const sc=Math.min(1,max/Math.max(img.width,img.height));
+   const c=document.createElement('canvas');
+   c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   URL.revokeObjectURL(url);
+   cb({b64:c.toDataURL('image/jpeg',.85).split(',')[1],
+       w:c.width,h:c.height})};
+  img.src=url};
+ inp.click();
+}
+async function uploadCommentImage(pic){
+ const r=await fetch('/api/uploadimg',{method:'POST',body:pic.b64,
+  headers:btHeaders()});
+ let d=null;try{d=await r.json()}catch{}
+ if(!r.ok||!d)throw new Error((d&&d.error)||('HTTP '+r.status));
+ if(d.error)throw new Error(d.error);
+ if(d.code!==0)throw new Error('上传失败 '+d.code+' '+(d.message||''));
+ return {img_src:d.image_url,
+  img_width:d.image_width||pic.w,img_height:d.image_height||pic.h};
+}
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},
- set(k,v){localStorage.setItem(k,JSON.stringify(v))},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},
  add(k,v){const a=store.get(k).filter(x=>x.bvid!==v.bvid);a.unshift(v);
    store.set(k,a.slice(0,200))},
  has(k,bvid){return store.get(k).some(x=>x.bvid===bvid)},
@@ -1624,8 +1924,10 @@ function renderSidebar(active){
    b.classList.toggle('active',b.dataset.navkey===active));
  }else if(!ytMode&&!navEl.querySelector('.nav-indicator')){
   // build once; rebuilding resets the indicator to the far left
-  navEl.innerHTML='<div class="nav-indicator"></div>'+bn.map(([h,ic,l,k])=>
-   `<button data-navkey="${k}" onclick="location.hash='${h}'">
+  navEl.innerHTML='<div class="nav-bridge"></div>'+
+   '<div class="nav-drop"></div><div class="nav-indicator"></div>'+
+   bn.map(([h,ic,l,k])=>
+   `<button data-navkey="${esc(k)}" onclick="location.hash='${h}'">
     ${icon(ic)}${l}${k==='messages'?'<span class="nav-badge"></span>':''}
    </button>`).join('');
   const ind=navEl.querySelector('.nav-indicator');
@@ -1641,11 +1943,17 @@ function renderSidebar(active){
   requestAnimationFrame(moveNavIndicator);
  }
  refreshUnread();
+ navEl.querySelectorAll('[data-navkey="home"]').forEach(b=>{
+  b.onclick=()=>{
+   const cur=(location.hash||'#/')==='#/'||location.hash==='';
+   if(cur){scrollTo({top:0,behavior:'smooth'});route()}
+   else location.hash='#/'};
+ });
 }
 
 /* ---------- cards & grid pages ---------- */
 function cardHTML(v){
- return `<div class="card" data-bvid="${v.bvid}">
+ return `<div class="card" data-bvid="${esc(v.bvid)}">
   <div class="thumb"><img loading="lazy" src="${thumbUrl(v.pic)}" alt="">
    <span class="dur">${dur(v.duration)}</span></div>
   <div class="card-meta">
@@ -1655,7 +1963,7 @@ function cardHTML(v){
     <div class="card-sub"><span class="up">${esc(v.owner.name)}</span><br>
     ${fmt(v.stat.view)} 次观看 • ${ago(v.pubdate)}</div>
    </div>
-   <button class="menu-btn" data-menu="${v.bvid}">${icon('dots')}</button>
+   <button class="menu-btn" data-menu="${esc(v.bvid)}">${icon('dots')}</button>
   </div></div>`;
 }
 function bindCards(root,videos){
@@ -1679,8 +1987,12 @@ function openMenu(btn,v){
  const r=btn.getBoundingClientRect();
  d.style.top=(r.bottom+4)+'px';
  d.style.left=Math.max(8,Math.min(r.left-180,innerWidth-236))+'px';
+ if(window.__menuClose)
+  document.removeEventListener('click',window.__menuClose);
  const close=e=>{if(!d.contains(e.target)){d.remove();
-   document.removeEventListener('click',close)}};
+   document.removeEventListener('click',close);
+   if(window.__menuClose===close)window.__menuClose=null}};
+ window.__menuClose=close;
  setTimeout(()=>document.addEventListener('click',close),0);
  d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
   if(a==='later'){later?store.del('later',v.bvid):store.add('later',v);
@@ -1688,7 +2000,8 @@ function openMenu(btn,v){
   if(a==='copy'){navigator.clipboard?.writeText('https://www.bilibili.com/video/'+v.bvid);
    toast('链接已复制')}
   if(a==='open')open('https://www.bilibili.com/video/'+v.bvid,'_blank');
-  d.remove();document.removeEventListener('click',close)};
+  d.remove();document.removeEventListener('click',close);
+  if(window.__menuClose===close)window.__menuClose=null};
 }
 function skeletonGrid(n=12){
  return `<div class="grid">${Array.from({length:n},()=>
@@ -1701,11 +2014,12 @@ function clearScroll(){if(scrollHandler){removeEventListener('scroll',scrollHand
 /* Generic YouTube-style feed page with chips + infinite scroll.
    fetchPage(page) -> {list:[video]} ; page starts at 1. */
 async function feedPage({title='',chips=null,activeChip=0,fetchPage,infinite=true}){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  main.innerHTML=(title?`<div class="page-title">${esc(title)}</div>`:'')+
   (chips?`<div class="chips">${chips.map(([n,rid])=>
-    `<button class="chip ${rid===activeChip?'active':''}" data-rid="${rid}">${n}</button>`).join('')}</div>`:'')+
+    `<button class="chip ${rid===activeChip?'active':''}" data-rid="${esc(rid)}">${n}</button>`).join('')}</div>`:'')+
   skeletonGrid();
  if(chips)main.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
    const rid=+c.dataset.rid;
@@ -1716,6 +2030,7 @@ async function feedPage({title='',chips=null,activeChip=0,fetchPage,infinite=tru
   if(loading||done)return;loading=true;
   try{
    const {list}=await fetchPage(page);
+   if(seq!==routeSeq)return;
    if(page===1){main.querySelector('.grid')?.remove();main.appendChild(grid)}
    if(!list.length){done=true;
     if(page===1)grid.outerHTML='<div class="empty">这里什么都没有</div>';
@@ -1725,13 +2040,15 @@ async function feedPage({title='',chips=null,activeChip=0,fetchPage,infinite=tru
    bindCards(grid,all);
    page++;if(!infinite)done=true;
   }catch(err){
+   if(seq!==routeSeq)return;
    if(page===1)main.innerHTML=`<div class="empty">加载失败：${esc(err.message)}<br>
     <button class="chip" onclick="route()">重试</button></div>`;
    done=true;
   }finally{loading=false}
  }
  await load();
- if(infinite){scrollHandler=()=>{
+ if(infinite&&seq===routeSeq){scrollHandler=()=>{
+   if(seq!==routeSeq)return;
    if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
   addEventListener('scroll',scrollHandler)}
 }
@@ -1746,12 +2063,13 @@ function localPage(title,key){
 
 /* ---------- search ---------- */
 async function searchPage(keyword,type='video'){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  $('#searchinput').value=keyword;
  const tabs=[['video','视频'],['bili_user','用户'],['media_bangumi','番剧'],['media_ft','影视']];
  main.innerHTML=`<div class="chips" style="padding-top:14px">${tabs.map(([k,l])=>
-   `<button class="chip ${k===type?'active':''}" data-stype="${k}">${l}</button>`).join('')}</div>
+   `<button class="chip ${k===type?'active':''}" data-stype="${esc(k)}">${l}</button>`).join('')}</div>
   <div id="searchbody">${skeletonGrid(6)}</div>`;
  main.querySelectorAll('[data-stype]').forEach(b=>b.onclick=()=>
   location.hash='#/results?search_query='+encodeURIComponent(keyword)
@@ -1763,6 +2081,7 @@ async function searchPage(keyword,type='video'){
   try{
    const {list,numResults}=await api('/api/search?keyword='+
      encodeURIComponent(keyword)+'&page='+page+'&type='+type);
+   if(seq!==routeSeq)return;
    const body=$('#searchbody');if(!body)return;
    if(page===1){body.innerHTML='';body.appendChild(box);
     box.insertAdjacentHTML('beforeend',
@@ -1771,7 +2090,7 @@ async function searchPage(keyword,type='video'){
     if(page===1)box.innerHTML='<div class="empty">没有找到相关内容</div>';return}
    if(type==='video'){
     box.insertAdjacentHTML('beforeend',list.map(v=>`
-     <div class="result" data-bvid="${v.bvid}">
+     <div class="result" data-bvid="${esc(v.bvid)}">
       <div class="thumb"><img loading="lazy" src="${thumbUrl(v.pic,720,405)}">
        <span class="dur">${dur(v.duration)}</span></div>
       <div style="min-width:0">
@@ -1784,7 +2103,7 @@ async function searchPage(keyword,type='video'){
       location.hash='#/watch?v='+r.dataset.bvid);
    }else if(type==='bili_user'){
     box.insertAdjacentHTML('beforeend',list.map(u=>`
-     <div class="up-row" data-mid="${u.mid}" style="padding:12px 4px">
+     <div class="up-row" data-mid="${esc(u.mid)}" style="padding:12px 4px">
       <img src="${faceUrl(u.face)}" style="width:56px;height:56px">
       <div class="msg-main">
        <div class="msg-name">${esc(u.uname)}${lvBadge(u.level)}</div>
@@ -1795,7 +2114,7 @@ async function searchPage(keyword,type='video'){
       location.hash='#/up?mid='+r.dataset.mid);
    }else{
     box.insertAdjacentHTML('beforeend',list.map(m=>`
-     <div class="media-card" data-season="${m.season_id}">
+     <div class="media-card" data-season="${esc(m.season_id)}">
       <img loading="lazy" src="${thumbUrl(m.cover,312,416)}">
       <div style="min-width:0">
        <div class="media-title">${esc(m.title)}</div>
@@ -1810,12 +2129,15 @@ async function searchPage(keyword,type='video'){
    }
    page++;
   }catch(err){done=true;
+   if(seq!==routeSeq)return;
    if(page===1){const body=$('#searchbody');
     if(body)body.innerHTML=`<div class="empty">搜索失败：${esc(err.message)}</div>`}
   }finally{loading=false}
  }
  await load();
- scrollHandler=()=>{if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
+ if(seq!==routeSeq)return;
+ scrollHandler=()=>{if(seq!==routeSeq)return;
+  if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
  addEventListener('scroll',scrollHandler);
 }
 
@@ -2283,7 +2605,7 @@ function startDanmaku(video,canvas,cid){
    return on},
   isOn:()=>on,
   addLocal(text){
-   items.push({t:video.currentTime+0.05,text,mode:1,color:16777215});
+   items.push({t:video.currentTime+0.05,x:text,m:1,c:16777215,s:25});
    items.sort((a,b)=>a.t-b.t);seekReset();
   },
  };
@@ -2291,7 +2613,7 @@ function startDanmaku(video,canvas,cid){
 
 /* ---------- bottom sheet ---------- */
 function bottomSheet(title,bodyHTML){
- closeSheet();
+ document.querySelectorAll('#sheetwrap').forEach(w=>w.remove());
  const wrap=document.createElement('div');
  wrap.id='sheetwrap';
  wrap.innerHTML=`<div class="sheet-back"></div>
@@ -2310,7 +2632,7 @@ function closeSheet(){
 }
 function sheetPick(title,options,current,onPick){
  const wrap=bottomSheet(title,options.map(o=>
-  `<button class="sheet-item ${o.value===current?'sel':''}" data-v="${o.value}">
+  `<button class="sheet-item ${o.value===current?'sel':''}" data-v="${esc(o.value)}">
    <span>${esc(o.label)}</span>${o.value===current?'<span class="sheet-check">✓</span>':''}
   </button>`).join(''));
  wrap.querySelectorAll('.sheet-item').forEach(b=>b.onclick=()=>{
@@ -2349,6 +2671,7 @@ function bindNeedLogin(){
 
 /* ---------- messages ---------- */
 async function messagesPage(tab='dm'){
+ const seq=++routeSeq;
  clearScroll();
  const main=$('#main');
  if(!me.isLogin){
@@ -2360,7 +2683,7 @@ async function messagesPage(tab='dm'){
   return n?`<span class="tab-badge">${n>99?'99+':n}</span>`:''};
  main.innerHTML=`<div class="page-title">消息</div>
   <div class="chips">${tabs.map(([k,l])=>
-   `<button class="chip ${k===tab?'active':''}" data-tab="${k}">${l}${badge(k)}</button>`).join('')}</div>
+   `<button class="chip ${k===tab?'active':''}" data-tab="${esc(k)}">${l}${badge(k)}</button>`).join('')}</div>
   <div id="msglist"><div class="empty">加载中…</div></div>`;
  main.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>
   messagesPage(b.dataset.tab));
@@ -2368,13 +2691,14 @@ async function messagesPage(tab='dm'){
  try{
   if(tab==='dm'){
    const {list}=await api('/api/dmsessions');
+   if(seq!==routeSeq)return;
    if(!list.length){box.innerHTML='<div class="empty">还没有私信</div>';return}
    box.innerHTML=list.map(s=>`
-    <div class="msg-row" data-talker="${s.talker_id}">
+    <div class="msg-row" data-talker="${esc(s.talker_id)}">
      <div class="msg-ava">${s.avatar
        ?`<img src="${faceUrl(s.avatar)}">`:'<div class="ava-fallback">?</div>'}
       ${s.unread?`<span class="nav-badge" style="display:flex">${s.unread}</span>`:''}</div>
-     <div class="msg-main"><div class="msg-name" data-name="${s.talker_id}">
+     <div class="msg-main"><div class="msg-name" data-name="${esc(s.talker_id)}">
        ${esc(s.uname||'用户'+s.talker_id)}</div>
       <div class="msg-last">${esc(s.last)}</div></div>
      <div class="msg-time">${s.time?ago(s.time):''}</div>
@@ -2384,15 +2708,17 @@ async function messagesPage(tab='dm'){
    // fill in names/avatars the session list did not include
    list.filter(s=>!s.uname).slice(0,20).forEach(s=>{
     api('/api/card?mid='+s.talker_id).then(c=>{
+     if(seq!==routeSeq)return;
      const el=box.querySelector(`[data-name="${s.talker_id}"]`);
      if(el&&c.name)el.textContent=c.name;
     }).catch(()=>{})});
   }else{
    const {list}=await api('/api/msgfeed?type='+tab);
+   if(seq!==routeSeq)return;
    if(!list.length){box.innerHTML='<div class="empty">暂时没有</div>';return}
    const verb={reply:'回复了你',at:'@了你',like:'赞了你的评论'}[tab];
    box.innerHTML=list.map(m=>`
-    <div class="msg-row" ${m.bvid?`data-bvid="${m.bvid}"`:''}>
+    <div class="msg-row" ${m.bvid?`data-bvid="${esc(m.bvid)}"`:''}>
      <div class="msg-ava"><img src="${faceUrl(m.avatar)}"></div>
      <div class="msg-main">
       <div class="msg-name">${esc(m.uname)} <span class="msg-verb">${verb}${m.count>1?' 等'+m.count+'人':''}</span></div>
@@ -2406,11 +2732,13 @@ async function messagesPage(tab='dm'){
     if(bv)location.hash='#/watch?v='+bv+'&comments=1';
     else toast('这条消息没有对应的视频')});
   }
- }catch(e){box.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
- refreshUnread();
+ }catch(e){if(seq===routeSeq)
+  box.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+ if(seq===routeSeq)refreshUnread();
 }
 
 async function chatPage(talkerId){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  if(!me.isLogin){main.innerHTML=needLoginHTML('私信');bindNeedLogin();return}
@@ -2419,7 +2747,9 @@ async function chatPage(talkerId){
    <div class="chat-name" id="chatname">私信</div></div>
   <div class="chat-body" id="chatbody"><div class="empty">加载中…</div></div>
   <div class="chat-input">
-   <input id="chattext" placeholder="发私信…" autocomplete="off">
+   <textarea id="chattext" class="grow" rows="1"
+    placeholder="发私信…"></textarea>
+   <button class="cm-tool" id="chatexpand" title="放大编辑">${icon('expand')}</button>
    <button class="pill on" id="chatsend">发送</button></div>`;
  $('#chatback').onclick=()=>location.hash='#/messages';
  const chatInputEl=main.querySelector('.chat-input');
@@ -2429,12 +2759,18 @@ async function chatPage(talkerId){
   const vv=window.visualViewport;
   const kb=(typeof kbNative==='number')?kbNative
    :(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0);
-  chatInputEl.style.bottom=(kb>60?kb+10:86)+'px';
+  const base=innerWidth>800?0
+   :document.body.classList.contains('md3')?76
+   :document.body.classList.contains('yt')?56:86;
+  chatInputEl.style.bottom=(kb>60?kb+10:base)+'px';
  }
  window.__kbHeight=h=>placeChatInput(h);
- if(window.visualViewport){
-  visualViewport.addEventListener('resize',placeChatInput);
-  visualViewport.addEventListener('scroll',placeChatInput);
+ window.__placeChatInput=placeChatInput;
+ if(window.visualViewport&&!window.__chatVvBound){
+  window.__chatVvBound=true;
+  const onVv=()=>{if(window.__placeChatInput)window.__placeChatInput()};
+  visualViewport.addEventListener('resize',onVv);
+  visualViewport.addEventListener('scroll',onVv);
  }
  chatTextEl.addEventListener('focus',()=>{
   placeChatInput();
@@ -2444,12 +2780,15 @@ async function chatPage(talkerId){
  chatTextEl.addEventListener('blur',()=>{
   setTimeout(placeChatInput,120)});
  api('/api/card?mid='+talkerId).then(c=>{
-  if(c.name)$('#chatname').textContent=c.name}).catch(()=>{});
+  if(seq!==routeSeq)return;
+  const el=$('#chatname');
+  if(c.name&&el)el.textContent=c.name}).catch(()=>{});
  const body=$('#chatbody');
  async function load(scroll=true){
   try{
    const [{list}]=await Promise.all([
     api('/api/dmmessages?talker_id='+talkerId),loadEmotes()]);
+   if(seq!==routeSeq)return;
    body.innerHTML=list.length?list.map(dmBubbleHTML).join('')
     :'<div class="empty">还没有消息，打个招呼吧</div>';
    body.querySelectorAll('.chat-img').forEach(img=>
@@ -2457,13 +2796,15 @@ async function chatPage(talkerId){
    body.querySelectorAll('.share-card[data-bvid]').forEach(c=>
     c.onclick=()=>location.hash='#/watch?v='+c.dataset.bvid);
    if(scroll)body.scrollTop=body.scrollHeight;
-  }catch(e){body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+  }catch(e){if(seq===routeSeq)
+   body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
  }
  await load();
+ if(seq!==routeSeq)return;
  async function send(){
   const input=$('#chattext');
   const text=input.value.trim();if(!text)return;
-  input.value='';
+  input.value='';input.dispatchEvent(new Event('input'));
   body.insertAdjacentHTML('beforeend',
    `<div class="bubble-row mine"><div class="bubble">${esc(text)}</div></div>`);
   body.scrollTop=body.scrollHeight;
@@ -2474,12 +2815,14 @@ async function chatPage(talkerId){
   }catch(e){toast('发送失败：'+e.message)}
  }
  $('#chatsend').onclick=send;
- $('#chattext').addEventListener('keydown',e=>{
-  if(e.key==='Enter')send()});
+ autoGrow($('#chattext'));
+ const _ce=$('#chatexpand');
+ if(_ce)_ce.onclick=()=>openEditor($('#chattext'),send);
 }
 
 /* ---------- favorites / history / followings / me / up ---------- */
 async function favPage(){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  if(!me.isLogin){
@@ -2490,15 +2833,19 @@ async function favPage(){
   <div id="favfolders" class="chips"></div><div id="favbody">${skeletonGrid(8)}</div>`;
  let folders=[];
  try{folders=(await api('/api/favfolders')).list}catch(e){
-  $('#favbody').innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;
+  if(seq===routeSeq)
+   $('#favbody').innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;
   return}
+ if(seq!==routeSeq)return;
  if(!folders.length){
   $('#favbody').innerHTML='<div class="empty">还没有收藏夹</div>';return}
  const chipsBox=$('#favfolders');
  chipsBox.innerHTML=folders.map((f,i)=>
-  `<button class="chip ${i===0?'active':''}" data-id="${f.id}">
+  `<button class="chip ${i===0?'active':''}" data-id="${esc(f.id)}">
    ${esc(f.title)}（${f.count}）</button>`).join('');
+ let favSeq=0;
  async function loadFolder(id){
+  const fseq=++favSeq;
   chipsBox.querySelectorAll('.chip').forEach(c=>
    c.classList.toggle('active',+c.dataset.id===id));
   const body=$('#favbody');body.innerHTML=skeletonGrid(8);
@@ -2509,6 +2856,7 @@ async function favPage(){
    try{
     const {list,has_more}=await api(
      `/api/favlist?media_id=${id}&pn=${pn}`);
+    if(seq!==routeSeq||fseq!==favSeq)return;
     if(pn===1){body.innerHTML='';body.appendChild(grid)}
     if(!list.length){done=true;
      if(pn===1)grid.outerHTML='<div class="empty">这个收藏夹是空的</div>';
@@ -2518,11 +2866,14 @@ async function favPage(){
     bindCards(grid,all);
     pn++;if(!has_more)done=true;
    }catch(e){done=true;
+    if(seq!==routeSeq||fseq!==favSeq)return;
     if(pn===1)body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;
    }finally{loading=false}
   }
   clearScroll();await load();
+  if(seq!==routeSeq||fseq!==favSeq)return;
   scrollHandler=()=>{
+   if(seq!==routeSeq||fseq!==favSeq)return;
    if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
   addEventListener('scroll',scrollHandler);
  }
@@ -2532,6 +2883,7 @@ async function favPage(){
 }
 
 async function historyPage(){
+ const seq=routeSeq;
  if(!me.isLogin){localPage('历史记录（本地）','history');return}
  clearScroll();
  const main=$('#main');
@@ -2542,6 +2894,7 @@ async function historyPage(){
   if(loading||done)return;loading=true;
   try{
    const r=await api(`/api/myhistory?max=${cursor.max}&view_at=${cursor.view_at}`);
+   if(seq!==routeSeq)return;
    if(r.code!==0)throw new Error('历史记录获取失败');
    if(!all.length){main.querySelector('.grid')?.remove();
     main.appendChild(grid)}
@@ -2554,16 +2907,20 @@ async function historyPage(){
    cursor=r.cursor;
    if(!cursor.max)done=true;
   }catch(e){done=true;
+   if(seq!==routeSeq)return;
    if(!all.length)localPage('历史记录（本地）','history');
   }finally{loading=false}
  }
  await load();
+ if(seq!==routeSeq)return;
  scrollHandler=()=>{
+  if(seq!==routeSeq)return;
   if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
  addEventListener('scroll',scrollHandler);
 }
 
 async function followingPage(){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  if(!me.isLogin){
@@ -2574,31 +2931,35 @@ async function followingPage(){
   <div class="empty">加载中…</div>`;
  try{
   const {list,total}=await api('/api/followings?pn=1&mid='+me.mid);
+  if(seq!==routeSeq)return;
   main.innerHTML=`<div class="page-title">我的关注（${total}）</div>
    <div class="up-list">${list.map(u=>`
-    <div class="up-row" data-mid="${u.mid}">
+    <div class="up-row" data-mid="${esc(u.mid)}">
      <img src="${faceUrl(u.face)}">
      <div class="msg-main"><div class="msg-name">${esc(u.uname)}</div>
       <div class="msg-last">${esc(u.sign||'')}</div></div>
     </div>`).join('')||'<div class="empty">还没有关注的 UP 主</div>'}</div>`;
   main.querySelectorAll('.up-row').forEach(r=>r.onclick=()=>
    location.hash='#/up?mid='+r.dataset.mid);
- }catch(e){main.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+ }catch(e){if(seq===routeSeq)
+  main.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
 }
 
 async function upPage(mid){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  main.innerHTML=`<div class="up-head" id="uphead">
    <div class="empty">加载中…</div></div>`;
  api('/api/card?mid='+mid).then(c=>{
+  if(seq!==routeSeq)return;
   const head=$('#uphead');if(!head)return;
   head.innerHTML=`<img class="up-ava" src="${faceUrl(c.face)}">
    <div><div class="up-name">${esc(c.name)}${lvBadge(c.level)}</div>
    <div class="msg-last up-sign" id="upsign">${fmt(c.follower)} 粉丝 · ${esc(c.sign||'这个 UP 还没有简介')} <span style="color:var(--accent,#fb7299)">展开</span></div></div>
    <button class="sub-btn ${c.following?'done':''}" id="upfollow">${c.following?'已关注':'关注'}</button>
    <div class="yt-tabs">${['首页','视频','播放列表','收藏夹','帖子'].map((t,i)=>
-     `<span class="${i===0?'on':''}" data-tab="${i}">${t}</span>`).join('')}</div>`;
+     `<span class="${i===0?'on':''}" data-tab="${esc(i)}">${t}</span>`).join('')}</div>`;
   head.querySelectorAll('.yt-tabs span').forEach(el=>el.onclick=()=>{
    head.querySelectorAll('.yt-tabs span').forEach(x=>
     x.classList.toggle('on',x===el));
@@ -2614,7 +2975,14 @@ async function upPage(mid){
      btn.textContent='关注';btn.classList.remove('done')}}
    else if(await doAction('follow',{mid},null,'已关注 '+c.name)){
     btn.textContent='已关注';btn.classList.add('done')}};
- }).catch(()=>{});
+ }).catch(e=>{
+  if(seq!==routeSeq)return;
+  const head=$('#uphead');if(!head)return;
+  head.innerHTML=`<div class="empty">UP 主信息加载失败：${esc(e.message)}<br><br>
+   <button class="pill on" id="upheadretry">重试</button></div>`;
+  const rb=head.querySelector('#upheadretry');
+  if(rb)rb.onclick=()=>upPage(mid);
+ });
  const body=document.createElement('div');body.id='upbody';
  main.appendChild(body);
  window.__upVideos=async()=>{
@@ -2626,6 +2994,7 @@ async function upPage(mid){
    if(loading||done)return;loading=true;
    try{
     const {list}=await api(`/api/upvideos?mid=${mid}&pn=${pn}`);
+    if(seq!==routeSeq)return;
     if(pn===1){body.innerHTML='';body.appendChild(grid)}
    if(!list.length){
     if(pn===1&&!all.length){
@@ -2638,16 +3007,31 @@ async function upPage(mid){
     all.push(...list);
     grid.insertAdjacentHTML('beforeend',list.map(cardHTML).join(''));
     bindCards(grid,all);pn++;
-   }catch{done=true}finally{loading=false}
+   }catch(e){done=true;
+    if(seq!==routeSeq)return;
+    if(pn===1&&!all.length){
+     body.innerHTML='';
+     grid.innerHTML=`<div class="empty">视频加载失败：${esc(e.message)}<br><br>
+      <button class="pill on" id="upretry2">重试</button></div>`;
+     body.appendChild(grid);
+     const rb=grid.querySelector('#upretry2');
+     if(rb)rb.onclick=()=>{grid.innerHTML='';done=false;load()};
+    }
+   }finally{loading=false}
   }
   await load();
+  if(seq!==routeSeq)return;
   scrollHandler=()=>{
+   if(seq!==routeSeq)return;
    if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
   addEventListener('scroll',scrollHandler);
  };
  window.__upVideos();
 }
+let upTabSeq=0;
 async function upTab(mid,tab){
+ const seq=routeSeq;
+ const tseq=++upTabSeq;
  const body=$('#upbody');if(!body)return;
  if(tab<=1){window.__upVideos&&window.__upVideos();return}
  clearScroll();
@@ -2655,8 +3039,9 @@ async function upTab(mid,tab){
   body.innerHTML='<div class="empty">加载中…</div>';
   try{
    const seasons=(await api('/api/upseasons?mid='+mid)).list||[];
+   if(seq!==routeSeq||tseq!==upTabSeq)return;
    body.innerHTML=seasons.length?seasons.map(s=>`
-    <div class="yt-librow" data-season="${s.id}" data-kind="${s.kind}"
+    <div class="yt-librow" data-season="${esc(s.id)}" data-kind="${esc(s.kind)}"
      style="padding:10px 16px;cursor:pointer">
      <span class="yt-stack"><img class="cover" loading="lazy"
        src="${thumbUrl(s.cover)}"></span>
@@ -2668,52 +3053,60 @@ async function upTab(mid,tab){
     body.innerHTML=skeletonGrid(8);
     const r=await api('/api/upseasonvideos?mid='+mid+'&id='
      +el.dataset.season+'&kind='+el.dataset.kind);
+    if(seq!==routeSeq)return;
     const grid=document.createElement('div');grid.className='grid';
     grid.innerHTML=(r.list||[]).map(cardHTML).join('')
      ||'<div class="empty">合集是空的</div>';
     body.innerHTML='';body.appendChild(grid);
     bindCards(grid,r.list||[])});
-  }catch(e){body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+  }catch(e){if(seq===routeSeq&&tseq===upTabSeq)
+   body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
   return;
  }
  if(tab===3){
   body.innerHTML='<div class="empty">加载中…</div>';
   try{
    const folders=(await api('/api/favfolders?mid='+mid)).list||[];
+   if(seq!==routeSeq||tseq!==upTabSeq)return;
    body.innerHTML=folders.length?folders.map(f=>`
-    <div class="up-row" data-folder="${f.id}" style="padding:14px 16px">
+    <div class="up-row" data-folder="${esc(f.id)}" style="padding:14px 16px">
      <div class="msg-main"><div class="msg-name">${esc(f.title)}</div>
       <div class="msg-last">${f.count} 个视频</div></div></div>`).join('')
     :'<div class="empty">这个 UP 没有公开收藏夹</div>';
    body.querySelectorAll('[data-folder]').forEach(el=>el.onclick=async()=>{
     body.innerHTML=skeletonGrid(8);
     const r=await api('/api/favlist?media_id='+el.dataset.folder+'&pn=1');
+    if(seq!==routeSeq)return;
     const grid=document.createElement('div');grid.className='grid';
     grid.innerHTML=(r.list||[]).map(cardHTML).join('')
      ||'<div class="empty">这个收藏夹是空的</div>';
     body.innerHTML='';body.appendChild(grid);
     bindCards(grid,r.list||[])});
-  }catch(e){body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+  }catch(e){if(seq===routeSeq&&tseq===upTabSeq)
+   body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
   return;
  }
  body.innerHTML='<div class="empty">加载中…</div>';
  try{
   const r=await api('/api/updynamic?mid='+mid);
+  if(seq!==routeSeq||tseq!==upTabSeq)return;
   body.innerHTML=(r.list||[]).map(d=>`
    <div class="dyn-item"><div class="dyn-time">${esc(d.time)}</div>
     ${d.text?`<div class="dyn-text">${esc(d.text)}</div>`:''}
     ${d.pics&&d.pics.length?`<div class="dyn-pics">${d.pics.map(p=>
       `<img loading="lazy" src="${thumbUrl(p,320,320)}">`).join('')}</div>`:''}
-    ${d.bvid?`<div class="card" data-bvid="${d.bvid}" style="margin-top:10px">
+    ${d.bvid?`<div class="card" data-bvid="${esc(d.bvid)}" style="margin-top:10px">
       <div class="thumb"><img loading="lazy" src="${thumbUrl(d.cover)}"></div>
       <div class="card-title" style="padding:8px 0">${esc(d.title)}</div></div>`:''}
    </div>`).join('')||'<div class="empty">暂无动态（可能需要登录或 UP 没发过）</div>';
   body.querySelectorAll('[data-bvid]').forEach(el=>el.onclick=()=>
    location.hash='#/watch?v='+el.dataset.bvid);
- }catch(e){body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
+ }catch(e){if(seq===routeSeq&&tseq===upTabSeq)
+  body.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`}
 }
 
 function mePage(){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  if(!me.isLogin){
@@ -2742,7 +3135,7 @@ function mePage(){
    <div class="yt-libchips"><span>最近 ▾</span><span>播放列表</span><span>收藏</span></div>
    ${[['#/fav','bookmark','我的收藏','私享'],['#/later','clock','稍后再看','私享'],
       ['#/following','thumb','我的关注',''],['#/messages','chat','消息','']]
-     .map(([h,ic,n,sub])=>`<a class="yt-librow" href="${h}" data-lib="${n}">
+     .map(([h,ic,n,sub])=>`<a class="yt-librow" href="${h}" data-lib="${esc(n)}">
       <span class="yt-stack">${icon(ic)}</span>
       <span><div class="yt-libname">${n}</div>
       <div class="yt-libsub">${sub}</div></span>
@@ -2792,7 +3185,7 @@ function mePage(){
  // library covers: first fav / later / following face
  (async()=>{
   const setCover=(name,url)=>{
-   if(!url)return;
+   if(!url||seq!==routeSeq)return;
    const row=main.querySelector(`[data-lib="${name}"] .yt-stack`);
    if(row)row.innerHTML=`<img class="cover" src="${thumbUrl(url)}">`};
   try{
@@ -2815,8 +3208,8 @@ function mePage(){
   try{const r=await api('/api/myhistory?max=0&view_at=0');
    if(r.code===0)list=r.list||[]}catch(e){}
   if(!list.length)list=store.get('history');
-  if(!document.body.contains(box))return;
-  box.innerHTML=list.slice(0,10).map(v=>`<div class="yt-scard" data-bvid="${v.bvid}">
+  if(seq!==routeSeq||!document.body.contains(box))return;
+  box.innerHTML=list.slice(0,10).map(v=>`<div class="yt-scard" data-bvid="${esc(v.bvid)}">
    <div class="thumb"><img loading="lazy" src="${thumbUrl(v.pic)}">
    <span class="dur">${dur(v.duration)}</span></div>
    <div class="yt-stitle">${esc(v.title)}</div>
@@ -2915,6 +3308,7 @@ function stopLiveDm(){
  if(liveWs){try{liveWs.close()}catch(e){}liveWs=null}
 }
 async function livePage(){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  main.innerHTML=`<div class="page-title">直播</div>`+skeletonGrid(8);
@@ -2924,10 +3318,11 @@ async function livePage(){
   if(loading||done)return;loading=true;
   try{
    const {list}=await api('/api/livelist?pn='+pn);
+   if(seq!==routeSeq)return;
    if(pn===1){main.querySelector('.grid')?.remove();main.appendChild(grid)}
    if(!list.length){done=true;return}
    grid.insertAdjacentHTML('beforeend',list.map(r=>`
-    <div class="card" data-room="${r.roomid}">
+    <div class="card" data-room="${esc(r.roomid)}">
      <div class="thumb"><img loading="lazy" src="${thumbUrl(r.cover)}">
       <span class="live-badge">● 直播中</span></div>
      <div class="card-meta"><img class="ava" loading="lazy"
@@ -2940,16 +3335,20 @@ async function livePage(){
     location.hash='#/liveroom?roomid='+el.dataset.room);
    pn++;
   }catch(e){done=true;
+   if(seq!==routeSeq)return;
    if(pn===1)main.innerHTML=`<div class="page-title">直播</div>
     <div class="empty">直播加载失败：${esc(e.message)}</div>`}
   finally{loading=false}
  }
  await load();
+ if(seq!==routeSeq)return;
  scrollHandler=()=>{
+  if(seq!==routeSeq)return;
   if(innerHeight+scrollY>document.body.scrollHeight-1200)load()};
  addEventListener('scroll',scrollHandler);
 }
 async function liveRoomPage(roomid){
+ const seq=routeSeq;
  clearScroll();
  const main=$('#main');
  main.innerHTML=`<div class="watch"><div class="live-wrap">
@@ -2965,6 +3364,7 @@ async function liveRoomPage(roomid){
   <div class="empty" id="livehint"></div></div>`;
  try{
   const r=await api('/api/liveroom?roomid='+roomid);
+  if(seq!==routeSeq)return;
   $('#livetitle').textContent=r.title||'直播间 '+roomid;
   $('#livemeta').textContent=fmt(r.online)+' 人气';
   if(r.live_status!==1||!r.url){
@@ -2985,23 +3385,25 @@ async function liveRoomPage(roomid){
   $('#liveinput').addEventListener('keydown',e=>{
    if(e.key==='Enter')sendLive()});
  }catch(e){
-  $('#livehint').textContent='直播加载失败：'+e.message}
+  if(seq!==routeSeq)return;
+  const hint=$('#livehint');
+  if(hint)hint.textContent='直播加载失败：'+e.message}
 }
 
 /* ---------- comments with replies ---------- */
 function commentHTML(c,isSub=false){
- return `<div class="comment" data-rpid="${c.rpid}">
+ return `<div class="comment" data-rpid="${esc(c.rpid)}">
   <img loading="lazy" src="${faceUrl(c.avatar)}">
   <div style="flex:1;min-width:0">
    <div class="cm-head">@${esc(c.uname)}${lvBadge(c.level)}<span>${ago(c.ctime)}</span></div>
    <div class="cm-body">${renderEmotes(c.message)}</div>
    ${(c.pictures&&c.pictures.length)?`<div class="cm-pics">${c.pictures.map(p=>
-     `<img class="cm-pic" loading="lazy" src="${thumbUrl(p,320,320)}" data-full="${p}">`).join('')}</div>`:''}
+     `<img class="cm-pic" loading="lazy" src="${esc(thumbUrl(p,320,320))}" data-full="${esc(safeImgUrl(p))}">`).join('')}</div>`:''}
    <div class="cm-actions">
-    <button class="cm-like" data-like="${c.rpid}">${icon('thumb')} <span>${fmt(c.like)}</span></button>
-    <button class="cm-reply" data-reply="${c.rpid}"
+    <button class="cm-like" data-like="${esc(c.rpid)}">${icon('thumb')} <span>${fmt(c.like)}</span></button>
+    <button class="cm-reply" data-reply="${esc(c.rpid)}"
      data-uname="${esc(c.uname)}">回复</button>
-    ${!isSub&&c.rcount?`<button class="cm-expand" data-expand="${c.rpid}">
+    ${!isSub&&c.rcount?`<button class="cm-expand" data-expand="${esc(c.rpid)}">
      ${fmt(c.rcount)} 条回复 ▾</button>`:''}
    </div>
    <div class="cm-sub"></div>
@@ -3045,6 +3447,7 @@ function closeCommentsSheet(){
  },380);
 }
 async function renderComments(v){
+ const seq=routeSeq;
  const box=$('#comments');if(!box)return;
  const cmCount=(v.stat&&v.stat.reply)?fmt(v.stat.reply):'';
  box.classList.toggle('collapsed',innerWidth<=800);
@@ -3055,10 +3458,15 @@ async function renderComments(v){
   <div class="cm-input">
    ${me.isLogin&&me.face?`<img src="${faceUrl(me.face)}">`
      :'<div class="ava-fallback">宽</div>'}
-   <input id="cmtext" placeholder="${me.isLogin?'发一条友善的评论':'登录后发表评论'}"
-    autocomplete="off">
-   <button class="pill on" id="cmsend">发送</button>
+   <textarea id="cmtext" class="grow" rows="1"
+    placeholder="${me.isLogin?'发一条友善的评论':'登录后发表评论'}"></textarea>
+   <div class="cm-tools">
+    <button class="cm-tool" id="cmpic" title="发图片">${icon('image')}</button>
+    <button class="cm-tool" id="cmexpand" title="放大编辑">${icon('expand')}</button>
+    <button class="pill on" id="cmsend">发送</button>
+   </div>
   </div>
+  <div id="cmpicprev"></div>
   <div id="cmlist"><div style="color:var(--text2)">加载中…</div></div>`;
  if(window.__openComments){window.__openComments=false;
   setTimeout(()=>{if(innerWidth<=800&&!fsActive)openCommentsSheet(box);
@@ -3069,26 +3477,49 @@ async function renderComments(v){
   const t=box.querySelector('.cm-toggle');
   if(t)t.textContent=box.classList.contains('collapsed')?'展开 ▾':'收起 ▴';
  };
- async function post(message,root,parent){
+ async function post(message,root,parent,pictures){
   if(!me.isLogin){toast('先登录 B 站账号');openLogin();return null}
   const qs=new URLSearchParams({oid:v.aid,message});
   if(root){qs.set('root',root);qs.set('parent',parent||root)}
-  const r=await api('/api/postcomment?'+qs);
-  if(r.code!==0){toast(r.message||'评论失败');return null}
+  if(pictures&&pictures.length)
+   qs.set('pictures',JSON.stringify(pictures));
+  let r;
+  try{r=await api('/api/postcomment?'+qs)}
+  catch(e){toast('评论失败：'+e.message);return null}
+  if(r.code!==0){
+   toast('评论失败 '+r.code+' '+(r.message||''));return null}
   toast('评论已发送');
   if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(30);
   return r.reply;
  }
+ let pendingPic=null;
+ const cmInput=$('#cmtext');autoGrow(cmInput);
+ $('#cmexpand').onclick=()=>openEditor(cmInput,()=>$('#cmsend').click());
+ $('#cmpic').onclick=()=>{
+  if(!me.isLogin){toast('先登录 B 站账号');openLogin();return}
+  pickCommentImage(pic=>{
+   pendingPic=pic;
+   $('#cmpicprev').innerHTML=`<span class="cm-pic-prev">
+    <img src="data:image/jpeg;base64,${pic.b64}">
+    <button id="cmpicdel">✕</button></span>`;
+   $('#cmpicdel').onclick=()=>{pendingPic=null;
+    $('#cmpicprev').innerHTML=''};
+  })};
  $('#cmsend').onclick=async()=>{
   const input=$('#cmtext');const text=input.value.trim();
-  if(!text)return;
-  const reply=await post(text);
-  if(reply){input.value='';
+  if(!text&&!pendingPic)return;
+  let pictures=null;
+  if(pendingPic){
+   toast('图片上传中…');
+   try{pictures=[await uploadCommentImage(pendingPic)]}
+   catch(e){toast(e.message);return}
+  }
+  const reply=await post(text||' ',null,null,pictures);
+  if(reply){input.value='';input.dispatchEvent(new Event('input'));
+   pendingPic=null;$('#cmpicprev').innerHTML='';
    $('#cmlist').insertAdjacentHTML('afterbegin',commentHTML(reply));
    bindCommentActions($('#cmlist'));}
  };
- $('#cmtext').addEventListener('keydown',e=>{
-  if(e.key==='Enter')$('#cmsend').click()});
  function bindCommentActions(rootEl){
   rootEl.querySelectorAll('[data-like]').forEach(btn=>{
    if(btn.dataset.bound)return;btn.dataset.bound=1;
@@ -3126,9 +3557,14 @@ async function renderComments(v){
     const boxEl=wrap.querySelector('.cm-box');
     if(boxEl.innerHTML){boxEl.innerHTML='';return}
     boxEl.innerHTML=`<div class="cm-input">
-      <input placeholder="回复 @${btn.dataset.uname}" autocomplete="off">
-      <button class="pill on">发送</button></div>`;
-    const input=boxEl.querySelector('input');input.focus();
+      <textarea class="grow" rows="1"
+       placeholder="回复 @${esc(btn.dataset.uname)}"></textarea>
+      <div class="cm-tools">
+       <button class="cm-tool" data-expand title="放大编辑">${icon('expand')}</button>
+       <button class="pill on" data-send>发送</button>
+      </div></div>`;
+    const input=boxEl.querySelector('textarea');autoGrow(input);
+    input.focus();
     const rootRpid=wrap.closest('[data-rpid]')===wrap
       ?(wrap.parentElement.closest('.comment')?.dataset.rpid
         ||btn.dataset.reply):btn.dataset.reply;
@@ -3143,19 +3579,21 @@ async function renderComments(v){
       bindCommentActions(sub);
      }
     }
-    boxEl.querySelector('button').onclick=sendReply;
-    input.addEventListener('keydown',e=>{
-     if(e.key==='Enter')sendReply()});
+    boxEl.querySelector('[data-send]').onclick=sendReply;
+    boxEl.querySelector('[data-expand]').onclick=
+     ()=>openEditor(input,sendReply);
    }});
  }
  try{
   const {list,all_count}=await api('/api/comments?oid='+v.aid);
+  if(seq!==routeSeq)return;
   const listBox=$('#cmlist');if(!listBox)return;
   box.querySelector('h2').textContent=fmt(all_count)+' 条评论';
   listBox.innerHTML=list.length?list.map(c=>commentHTML(c)).join('')
    :'<div style="color:var(--text2)">还没有评论</div>';
   bindCommentActions(listBox);
  }catch{
+  if(seq!==routeSeq)return;
   const listBox=$('#cmlist');
   if(listBox)listBox.innerHTML=
    '<div style="color:var(--text2)">评论加载失败</div>';
@@ -3168,14 +3606,15 @@ function loadEmotes(){
  if(emoteMap)return Promise.resolve(emoteMap);
  if(!emoteLoading)emoteLoading=api('/api/emotes')
   .then(r=>{emoteMap=r.map||{};return emoteMap})
-  .catch(()=>{emoteMap={};return emoteMap});
+  .catch(()=>{emoteLoading=null;return{}});
  return emoteLoading;
 }
 function renderEmotes(text){
  let html=esc(text||'');
  if(emoteMap)html=html.replace(/\[[^\[\]]{1,24}\]/g,m=>{
   const url=emoteMap[m];
-  return url?`<img class="emote-img" src="${url}" alt="${m}">`:m;
+  const safe=url?safeImgUrl(url):'';
+  return safe?`<img class="emote-img" src="${esc(safe)}" alt="${esc(m)}">`:m;
  });
  return html;
 }
@@ -3259,13 +3698,13 @@ function dmBubbleHTML(m){
  if(m.image){
   return `<div class="bubble-row ${m.mine?'mine':''}">
    <div class="bubble img-bubble">
-   <img class="chat-img" loading="lazy" src="${m.image}"
-    data-full="${m.image}"></div></div>`;
+   <img class="chat-img" loading="lazy" src="${esc(safeImgUrl(m.image))}"
+    data-full="${esc(safeImgUrl(m.image))}"></div></div>`;
  }
  if(m.cover||m.bvid){
   return `<div class="bubble-row ${m.mine?'mine':''}">
    <div class="bubble"><div class="share-card"
-    ${m.bvid?`data-bvid="${m.bvid}"`:''}>
+    ${m.bvid?`data-bvid="${esc(m.bvid)}"`:''}>
     ${m.cover?`<img loading="lazy" src="${thumbUrl(m.cover,368,230)}">`:''}
     <div><div class="share-title">${esc(m.title||'分享')}</div>
     <div class="share-sub">哔哩哔哩分享</div></div>
@@ -3274,6 +3713,134 @@ function dmBubbleHTML(m){
  const text=[m.title,m.content].filter(Boolean).join('\n');
  return `<div class="bubble-row ${m.mine?'mine':''}">
   <div class="bubble" style="white-space:pre-wrap">${renderEmotes(text||'[消息]')}</div></div>`;
+}
+
+
+/* ---------- true liquid-glass refraction (v11.3) ----------
+   Adapted from xenitV1/liquid-glass-skill assets/refraction.js (MIT):
+   per-element canvas displacement map (neutral centre, bezel band samples
+   inward along the rounded-rect distance field, smoothstep curve),
+   feImage + feGaussianBlur + feDisplacementMap with RGB dispersion,
+   filterUnits=userSpaceOnUse, applied via backdrop-filter:url(#id). */
+const _lgState={};
+let _lgDefs=null;
+function _lgEnsureDefs(){
+ if(_lgDefs)return _lgDefs;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('aria-hidden','true');svg.setAttribute('width','0');
+ svg.setAttribute('height','0');
+ svg.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+ _lgDefs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+ svg.appendChild(_lgDefs);document.body.appendChild(svg);return _lgDefs;
+}
+function _lgField(x,y,hw,hh,r){
+ const qx=Math.abs(x)-(hw-r),qy=Math.abs(y)-(hh-r);
+ const sx=x<0?-1:1,sy=y<0?-1:1;let d,nx,ny;
+ if(qx>0&&qy>0){const len=Math.sqrt(qx*qx+qy*qy)||1;d=len-r;nx=qx/len*sx;ny=qy/len*sy}
+ else if(qx>qy){d=qx-r;nx=sx;ny=0}else{d=qy-r;nx=0;ny=sy}
+ return{d,nx,ny};
+}
+function _lgBuildMap(w,hh,radius,bezel){
+ const c=document.createElement('canvas');c.width=w;c.height=hh;
+ const ctx=c.getContext('2d'),img=ctx.createImageData(w,hh),data=img.data;
+ const hw=w/2,h2=hh/2;
+ for(let py=0;py<hh;py++)for(let px=0;px<w;px++){
+  const x=px+.5-hw,y=py+.5-h2,f=_lgField(x,y,hw,h2,radius);
+  const inside=-f.d;let vx=0,vy=0;
+  if(inside<bezel&&inside>-1){
+   const t=1-Math.max(0,inside)/bezel;
+   let m=t*t*(3-2*t);m=Math.pow(m,1.6);
+   vx=-f.nx*m;vy=-f.ny*m;
+  }
+  const i=(py*w+px)*4;
+  data[i]=Math.round(128+Math.max(-1,Math.min(1,vx))*127);
+  data[i+1]=Math.round(128+Math.max(-1,Math.min(1,vy))*127);
+  data[i+2]=128;data[i+3]=255;
+ }
+ ctx.putImageData(img,0,0);return c.toDataURL('image/png');
+}
+function _lgClear(el,key){
+ const st=_lgState[key];
+ if(st){const f=document.getElementById(st.id);if(f)f.remove();delete _lgState[key]}
+ if(el){el.style.removeProperty('backdrop-filter');
+  el.style.removeProperty('-webkit-backdrop-filter')}
+}
+function _lgApply(el,key,bezel,strength,blur,dispersion,saturate){
+ if(!el)return;
+ const w=Math.round(el.offsetWidth),hh=Math.round(el.offsetHeight);
+ if(w<8||hh<8){_lgClear(el,key);return}
+ let radius=parseFloat(getComputedStyle(el).borderTopLeftRadius)||0;
+ radius=Math.min(radius,w/2,hh/2);
+ bezel=Math.min(bezel,Math.min(w,hh)*.45);
+ const scale=Math.round(bezel*1.2*strength*10)/10;
+ const cacheKey=[w,hh,radius,bezel,scale,blur,dispersion,saturate].join('|');
+ const st=_lgState[key];
+ if(st&&st.key===cacheKey)return;
+ const id='lg-'+key;
+ const old=document.getElementById(id);if(old)old.remove();
+ const NS='http://www.w3.org/2000/svg';
+ const filter=document.createElementNS(NS,'filter');
+ filter.setAttribute('id',id);filter.setAttribute('x','0');
+ filter.setAttribute('y','0');filter.setAttribute('width',String(w));
+ filter.setAttribute('height',String(hh));
+ filter.setAttribute('filterUnits','userSpaceOnUse');
+ filter.setAttribute('color-interpolation-filters','sRGB');
+ const node=(tag,attrs)=>{const n=document.createElementNS(NS,tag);
+  Object.keys(attrs).forEach(k=>n.setAttribute(k,String(attrs[k])));
+  filter.appendChild(n);return n};
+ node('feImage',{href:_lgBuildMap(w,hh,radius,bezel),x:0,y:0,width:w,
+  height:hh,preserveAspectRatio:'none',result:'raw'});
+ node('feGaussianBlur',{in:'raw',
+  stdDeviation:Math.max(1.5,bezel*.25).toFixed(1),result:'map'});
+ if(dispersion>0){
+  [['r',scale,'1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+   ['g',scale*(1-dispersion),'0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+   ['b',scale*(1-2*dispersion),'0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']]
+  .forEach(([c,s,m])=>{
+   node('feDisplacementMap',{in:'SourceGraphic',in2:'map',
+    scale:s.toFixed(2),xChannelSelector:'R',yChannelSelector:'G',result:'d'+c});
+   node('feColorMatrix',{in:'d'+c,type:'matrix',values:m,result:c});
+  });
+  node('feComposite',{in:'r',in2:'g',operator:'arithmetic',k1:0,k2:1,k3:1,k4:0,result:'rg'});
+  node('feComposite',{in:'rg',in2:'b',operator:'arithmetic',k1:0,k2:1,k3:1,k4:0});
+ }else{
+  node('feDisplacementMap',{in:'SourceGraphic',in2:'map',scale:scale,
+   xChannelSelector:'R',yChannelSelector:'G'});
+ }
+ _lgEnsureDefs().appendChild(filter);
+ const value='url(#'+id+') blur('+blur+'px) saturate('+saturate+'%) brightness(1.12)';
+ el.style.setProperty('backdrop-filter',value);
+ el.style.setProperty('-webkit-backdrop-filter',value);
+ _lgState[key]={key:cacheKey,id};
+}
+function refreshGlassRefraction(){
+ const nav=$('#bottomnav');
+ const ind=nav?nav.querySelector('.nav-indicator'):null;
+ const glassStyle=!document.body.classList.contains('md3')&&
+  !document.body.classList.contains('yt');
+ const level=localStorage.getItem('glass_level')||'std';
+ if(!glassStyle||level==='off'||!nav||!nav.offsetWidth){
+  _lgClear(nav,'nav');_lgClear(ind,'capsule');return;
+ }
+ if(level==='max'){
+  _lgApply(nav,'nav',18,1.6,3,.08,200);
+  _lgApply(ind,'capsule',16,1.8,1,.08,210);
+ }else{ /* std: weak capsule refraction, bar keeps CSS blur */
+  _lgClear(nav,'nav');
+  _lgApply(ind,'capsule',15,1.1,2,.06,200);
+ }
+}
+let _lgRO=null;
+function _lgObserve(){
+ if(_lgRO||typeof ResizeObserver!=='function')return;
+ const nav=$('#bottomnav');if(!nav)return;
+ let raf=0;
+ _lgRO=new ResizeObserver(()=>{
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(refreshGlassRefraction)});
+ _lgRO.observe(nav);
+ const ind=nav.querySelector('.nav-indicator');
+ if(ind)_lgRO.observe(ind);
 }
 
 /* ---------- style / theme prefs ---------- */
@@ -3286,25 +3853,96 @@ function applyPrefs(){
  const light=localStorage.getItem('ba_theme')==='1'||theme==='light'||(theme==='auto'&&
   matchMedia('(prefers-color-scheme: light)').matches);
  document.body.classList.toggle('light',light);
+ const gl=localStorage.getItem('glass_level')||'std';
+ document.body.classList.toggle('glass-off',gl==='off');
+ document.body.classList.toggle('glass-std',gl==='std');
+ document.body.classList.toggle('glass-max',gl==='max');
+ requestAnimationFrame(()=>{moveNavIndicator();_lgObserve();refreshGlassRefraction()});
 }
+let _navX=null,_navDragging=false;
 function moveNavIndicator(){
- const nav=$('#bottomnav');if(!nav)return;
+ const nav=$('#bottomnav');if(!nav||_navDragging)return;
  const ind=nav.querySelector('.nav-indicator');
  const act=nav.querySelector('button.active');
  if(!ind)return;
  if(!act||!act.offsetWidth){ind.style.opacity='0';return}
  ind.style.opacity='1';
- if(document.body.classList.contains('md3')){
-  const w=64;
-  ind.style.width=w+'px';
-  ind.style.transform='translateX('+
-   (act.offsetLeft+(act.offsetWidth-w)/2)+'px)';
- }else{
-  ind.style.width=act.offsetWidth+'px';
-  ind.style.transform='translateX('+(act.offsetLeft)+'px)';
- }
+ const md3=document.body.classList.contains('md3');
+ const w=md3?64:Math.min(76,act.offsetWidth);
+ const x=act.offsetLeft+(act.offsetWidth-w)/2;
+ ind.style.width=w+'px';
+ ind.style.transform='translateX('+x+'px)';
+ _navX=x;
+ refreshGlassRefraction();
 }
 addEventListener('resize',moveNavIndicator);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#bottomnav'))e.preventDefault()});
+/* capsule: tap switches instantly; long-press drags the lens (glass style) */
+const NAV_HASH={home:'#/',hot:'#/hot',messages:'#/messages',fav:'#/fav',me:'#/me'};
+let _press=null,_suppressClickUntil=0;
+document.addEventListener('click',e=>{
+ if(Date.now()<_suppressClickUntil&&e.target.closest('#bottomnav')){
+  e.preventDefault();e.stopPropagation()}
+},true);
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('#bottomnav button[data-navkey]');
+ if(!b||document.body.classList.contains('yt'))return;
+ const nav=$('#bottomnav');
+ nav.querySelectorAll('button').forEach(x=>
+  x.classList.toggle('active',x===b));
+ moveNavIndicator();
+ if(document.body.classList.contains('md3'))return;
+ const ind=nav.querySelector('.nav-indicator');if(!ind)return;
+ _press={btn:b,id:e.pointerId,t:Date.now(),dragging:false};
+ _press.timer=setTimeout(()=>{
+  if(!_press)return;
+  _press.dragging=true;_navDragging=true;
+  nav.classList.add('dragging');
+  try{b.setPointerCapture(e.pointerId)}catch(_){}
+  if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(18);
+ },250);
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+ if(!_press||!_press.dragging||e.pointerId!==_press.id)return;
+ e.preventDefault();
+ const nav=$('#bottomnav'),ind=nav.querySelector('.nav-indicator');
+ const rect=nav.getBoundingClientRect();
+ const w=ind.offsetWidth||76;
+ let x=e.clientX-rect.left-w/2;
+ x=Math.max(4,Math.min(rect.width-w-4,x));
+ ind.style.transform='translateX('+x+'px) scale(1.12,1.1)';
+ const cx=x+w/2;let best=null,bd=1e9;
+ nav.querySelectorAll('button[data-navkey]').forEach(btn=>{
+  const c=btn.offsetLeft+btn.offsetWidth/2;
+  if(Math.abs(c-cx)<bd){bd=Math.abs(c-cx);best=btn}});
+ nav.querySelectorAll('button').forEach(btn=>
+  btn.classList.toggle('preview',btn===best));
+ _press.target=best;
+},{passive:false});
+function endPress(e,cancelled){
+ if(!_press||e.pointerId!==_press.id)return;
+ clearTimeout(_press.timer);
+ const wasDrag=_press.dragging,target=_press.target;
+ _press=null;
+ if(!wasDrag)return;
+ _suppressClickUntil=Date.now()+400;
+ const nav=$('#bottomnav');
+ nav.classList.remove('dragging');
+ nav.querySelectorAll('button').forEach(btn=>btn.classList.remove('preview'));
+ _navDragging=false;
+ if(cancelled||!target){moveNavIndicator();return}
+ nav.querySelectorAll('button').forEach(btn=>
+  btn.classList.toggle('active',btn===target));
+ moveNavIndicator();
+ const hash=NAV_HASH[target.dataset.navkey];
+ if(!hash)return;
+ if(target.dataset.navkey==='home'&&
+    ((location.hash||'#/')==='#/'||location.hash==='')){
+  scrollTo({top:0,behavior:'smooth'});route();
+ }else if(location.hash!==hash)location.hash=hash;
+}
+document.addEventListener('pointerup',e=>endPress(e,false));
+document.addEventListener('pointercancel',e=>endPress(e,true));
 
 /* ---------- settings (mirrors Bilibili structure) ---------- */
 function settingsPage(){
@@ -3350,6 +3988,8 @@ function settingsPage(){
    </div>
    ${row('set-theme','深色模式','深色 / 浅色 / 跟随系统',
      {dark:'深色',light:'浅色',auto:'跟随系统'}[theme]||'深色')}
+   ${row('set-glass','液态玻璃效果','仅液态玻璃风格生效 · 长按底栏可拖动胶囊 · 折射支持:'+(window.CSS&&CSS.supports('backdrop-filter','url(#a)')?'是':'否'),
+     {off:'无',std:'标准',max:'极致'}[localStorage.getItem('glass_level')||'std'])}
   </div>
   <div class="set-sec">主题</div>
   <div class="set-card">
@@ -3398,7 +4038,7 @@ function settingsPage(){
   </div>
   <div class="set-sec">关于</div>
   <div class="set-card">
-   ${row('set-about','关于 BiliTube','非官方第三方客户端','v10.4')}
+   ${row('set-about','关于 BiliTube','非官方第三方客户端','v11.4')}
    ${row('set-update','检查更新','自动检查 GitHub 最新版','')}
    ${row('set-contact','联系作者','fanhongtao165@gmail.com','')}
    ${row('set-repo','项目地址','GitHub 开源仓库','')}
@@ -3421,6 +4061,13 @@ function settingsPage(){
   toast(el.dataset.themeChoice==='ba'?'已切换到蔚蓝档案主题':'已切换到默认主题');
   if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(20);
  });
+ $('#set-glass').onclick=()=>sheetPick('液态玻璃效果',[
+  {value:'off',label:'无（实色导航栏）'},
+  {value:'std',label:'标准（玻璃模糊）'},
+  {value:'max',label:'极致（边缘折射透镜）'}],
+  localStorage.getItem('glass_level')||'std',v=>{
+   localStorage.setItem('glass_level',v);applyPrefs();settingsPage();
+   moveNavIndicator()});
  $('#set-theme').onclick=()=>sheetPick('深色模式',[
   {value:'dark',label:'深色'},{value:'light',label:'浅色'},
   {value:'auto',label:'跟随系统'}],theme,v=>{
@@ -3464,6 +4111,7 @@ function settingsPage(){
  $('#set-clear-local').onclick=()=>{
   localStorage.removeItem('history');
   localStorage.removeItem('later');
+  localStorage.removeItem('search_history');
   toast('本地记录已清除');
  };
  $('#set-clear-cache').onclick=()=>toast('缓存已清除');
@@ -3784,8 +4432,11 @@ function setupPlayer(video,wrap){
 
 /* ---------- bangumi / film / documentary / TV ---------- */
 async function bangumiPage(seasonId,epId){
+ const seq=routeSeq;
  clearScroll();
  exitFs();
+ if(window.AndroidApp&&AndroidApp.setKeepScreenOn)
+  AndroidApp.setKeepScreenOn(false);
  const main=$('#main');
  main.innerHTML=`<div class="watch"><div><div class="player"></div>
   <div class="empty">加载中…</div></div><div></div></div>`;
@@ -3794,9 +4445,11 @@ async function bangumiPage(seasonId,epId){
   season=await api('/api/season?'+(seasonId
    ?'season_id='+seasonId:'ep_id='+epId));
  }catch(e){
-  main.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;
+  if(seq===routeSeq)
+   main.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;
   return;
  }
+ if(seq!==routeSeq)return;
  if(!season.episodes.length){
   main.innerHTML='<div class="empty">没有可播放的剧集</div>';return;
  }
@@ -3828,7 +4481,7 @@ async function bangumiPage(seasonId,epId){
    <h2 style="margin:16px 0 8px">选集</h2>
    <div class="ep-grid">${season.episodes.map(e=>`
      <button class="ep-btn ${e.ep_id===ep.ep_id?'active':''}"
-      data-ep="${e.ep_id}">${esc(e.title)}
+      data-ep="${esc(e.ep_id)}">${esc(e.title)}
       ${e.badge?`<span class="ep-badge">${esc(e.badge)}</span>`:''}
      </button>`).join('')}</div>
    <div class="comments" id="comments"><h2>评论</h2>
@@ -3838,7 +4491,7 @@ async function bangumiPage(seasonId,epId){
   <aside class="upnext"><div class="chips">
    <button class="chip active">剧集列表</button></div>
    <div>${season.episodes.slice(0,30).map(e=>`
-    <div class="mini-card" data-ep="${e.ep_id}">
+    <div class="mini-card" data-ep="${esc(e.ep_id)}">
      <div class="thumb"><img loading="lazy" src="${thumbUrl(e.cover,336,189)}">
       <span class="dur">${dur(e.duration>10000?e.duration/1000:e.duration)}</span></div>
      <div style="min-width:0"><div class="m-title">
@@ -3861,6 +4514,7 @@ async function bangumiPage(seasonId,epId){
  if(window.AndroidApp){
   vidEl.addEventListener('play',()=>AndroidApp.setKeepScreenOn(true));
   vidEl.addEventListener('pause',()=>AndroidApp.setKeepScreenOn(false));
+  vidEl.addEventListener('ended',()=>AndroidApp.setKeepScreenOn(false));
  }
  window.__dmSend={cid:ep.cid,aid:ep.aid||''};
  mountDmSendBar();
@@ -3909,6 +4563,7 @@ async function bangumiPage(seasonId,epId){
   else toast('播放失败，这集可能需要大会员，试试登录或在哔哩哔哩打开');
  },true);
  api('/api/qualities?ep_id='+ep.ep_id).then(({list,quality})=>{
+  if(seq!==routeSeq||!vidEl.isConnected)return;
   if(list&&list.length)qualityList=list;
   const available=qualityList.map(x=>x.qn);
   const chosen=available.includes(currentQn)?currentQn
@@ -3921,9 +4576,19 @@ async function bangumiPage(seasonId,epId){
 
 /* ---------- DASH MSE (1080P+) ---------- */
 function b64url(s){return btoa(s).replace(/\+/g,'-').replace(/\//g,'_')}
+let dashSeq=0;
+function revokeBlob(vidEl){
+ if(vidEl.src&&vidEl.src.startsWith('blob:'))
+  URL.revokeObjectURL(vidEl.src);
+}
 async function loadDash(vidEl,bvid,cid,qn,startAt,playing){
+ const mySeq=++dashSeq;
+ vidEl.dataset.dashQn=String(qn);
+ const stale=()=>mySeq!==dashSeq||!vidEl.isConnected
+  ||vidEl.dataset.dashQn!==String(qn);
  localStorage.setItem('dash_diag','请求中 qn='+qn);
  const r=await api('/api/dash?bvid='+bvid+'&cid='+cid+'&qn='+qn);
+ if(stale())return;
  localStorage.setItem('dash_diag','返回 code='+r.code+' 轨='
    +((r.tracks||[]).map(t=>t.id+':'+t.codecs).join(',')||'无'));
  if(r.code!==0||!r.audio)throw new Error(r.message||'no dash');
@@ -3940,9 +4605,12 @@ async function loadDash(vidEl,bvid,cid,qn,startAt,playing){
  toast('DASH '+chosen.id+'P轨 '+(chosen.width||'')+'×'+(chosen.height||''));
  if(!window.MediaSource)throw new Error('MSE unsupported');
  const ms=new MediaSource();
- vidEl.src=URL.createObjectURL(ms);
+ const blobUrl=URL.createObjectURL(ms);
+ revokeBlob(vidEl);
+ vidEl.src=blobUrl;
  await new Promise((res,rej)=>{ms.addEventListener('sourceopen',res,{once:true});
   setTimeout(()=>rej(new Error('MSE timeout')),8000)});
+ if(stale()){URL.revokeObjectURL(blobUrl);return}
  const mk=async(track)=>{
   const mime=track.mime+'; codecs="'+track.codecs+'"';
   if(!MediaSource.isTypeSupported(mime))throw new Error('codec '+mime);
@@ -3960,7 +4628,7 @@ async function loadDash(vidEl,bvid,cid,qn,startAt,playing){
    sb.addEventListener('error',bad);
    try{sb.appendBuffer(buf)}catch(e){bad(e)}});
   while(offset<total){
-   if(!vidEl.isConnected||vidEl.dataset.dashQn!=String(qn))return;
+   if(stale())return;
    const end=offset+2*1024*1024-1;
    const resp=await fetch(url,{headers:{Range:'bytes='+offset+'-'+end}});
    if(!resp.ok&&resp.status!==206)throw new Error('proxy '+resp.status);
@@ -3976,20 +4644,20 @@ async function loadDash(vidEl,bvid,cid,qn,startAt,playing){
      vidEl.buffered.end(vidEl.buffered.length-1)-vidEl.currentTime>60&&
      offset<total){
     await new Promise(r2=>setTimeout(r2,1000));
-    if(!vidEl.isConnected||vidEl.dataset.dashQn!=String(qn))return;
+    if(stale())return;
    }
   }
  };
- vidEl.dataset.dashQn=String(qn);
  const pumps=Promise.all([mk(r.video),mk(r.audio)]);
  vidEl.onloadedmetadata=()=>{vidEl.currentTime=startAt||0;
   if(playing)vidEl.play().catch(()=>{})};
  pumps.then(()=>{try{if(ms.readyState==='open')ms.endOfStream()}catch(e){}})
   .catch(e=>{localStorage.setItem('dash_diag','泵送失败: '+e.message);
    console.warn('dash pump',e);
-   if(vidEl.dataset.dashQn===String(qn)&&vidEl.readyState<2){
+   if(!stale()&&vidEl.readyState<2){
      vidEl.dataset.dashQn='';
      toast('高清流加载失败（'+e.message+'），已切回 720P');
+     revokeBlob(vidEl);
      vidEl.src='/api/stream?bvid='+bvid+'&cid='+cid+'&qn=64';
      vidEl.onloadedmetadata=()=>{vidEl.currentTime=startAt||0;
        if(playing)vidEl.play().catch(()=>{})}}});
@@ -3998,18 +4666,23 @@ async function loadDash(vidEl,bvid,cid,qn,startAt,playing){
 
 
 async function watchPage(bvid,pageNum=1){
+ const seq=++routeSeq;
  clearScroll();
+ if(window.AndroidApp&&AndroidApp.setKeepScreenOn)
+  AndroidApp.setKeepScreenOn(false);
  const main=$('#main');
  main.innerHTML=`<div class="watch"><div><div class="player"></div>
   <div class="skel"><div class="line" style="width:80%"></div>
   <div class="line" style="width:40%"></div></div></div><div></div></div>`;
  let v;
  try{v=await api('/api/view?bvid='+encodeURIComponent(bvid))}
- catch(err){main.innerHTML=`<div class="empty">视频加载失败：${esc(err.message)}</div>`;return}
+ catch(err){if(seq===routeSeq)
+  main.innerHTML=`<div class="empty">视频加载失败：${esc(err.message)}</div>`;return}
+ if(seq!==routeSeq)return;
  store.add('history',v);
  document.title=v.title+' - BiliTube';
  const parts=(v.pages||[]).length>1?`<div class="parts">${v.pages.map(p=>
-   `<button class="chip ${p.page===pageNum?'active':''}" data-page="${p.page}">
+   `<button class="chip ${p.page===pageNum?'active':''}" data-page="${esc(p.page)}">
     P${p.page} ${esc(p.part)}</button>`).join('')}</div>`:'';
  main.innerHTML=`<div class="watch">
   <div class="w-main">
@@ -4059,6 +4732,19 @@ async function watchPage(bvid,pageNum=1){
   </aside></div>`;
  main.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>
    watchPage(bvid,+b.dataset.page));
+ document.querySelector('.back-video')?.remove();
+ const backBtn=document.createElement('button');
+ backBtn.className='back-video';backBtn.textContent='▲ 回到视频';
+ document.body.appendChild(backBtn);
+ const onWatchScroll=()=>{
+  if(!backBtn.isConnected){removeEventListener('scroll',onWatchScroll);
+   return}
+  backBtn.classList.toggle('show',scrollY>innerHeight*.9)};
+ addEventListener('scroll',onWatchScroll,{passive:true});
+ backBtn.onclick=()=>{
+  scrollTo({top:0,behavior:'smooth'});
+  const ve=$('#video');
+  if(ve&&ve.paused)ve.play().catch(()=>{})};
  $('#descbox').onclick=()=>{const d=$('#descbox');
    d.classList.toggle('clamped');
    $('#desctoggle').textContent=d.classList.contains('clamped')?'...展开':'收起'};
@@ -4086,6 +4772,7 @@ async function watchPage(bvid,pageNum=1){
    sp.textContent=fmt(Math.round(parseFloat(m[1])*unit)+delta)};
  const likeBtn=$('#likebtn'),coinBtn=$('#coinbtn'),favBtn=$('#favbtn');
  if(me.isLogin)api('/api/actionstate?aid='+v.aid).then(st=>{
+  if(seq!==routeSeq)return;
   if(st.liked)likeBtn.classList.add('on');
   if(st.coined)coinBtn.classList.add('on');
   if(st.faved)favBtn.classList.add('on');
@@ -4133,7 +4820,7 @@ async function watchPage(bvid,pageNum=1){
    catch(e){toast('收藏夹加载失败：'+e.message);return}
    if(!folders.length){toast('还没有收藏夹');return}
    const wrap=bottomSheet('选择收藏夹',folders.map(f=>
-    `<button class="fav-folder ${f.faved?'sel':''}" data-id="${f.id}"
+    `<button class="fav-folder ${f.faved?'sel':''}" data-id="${esc(f.id)}"
       data-was="${f.faved?1:0}"><span class="box">${f.faved?'✓':''}</span>
       <span>${esc(f.title)}</span><span class="cnt">${f.count} 个视频</span>
      </button>`).join('')+
@@ -4220,13 +4907,16 @@ async function watchPage(bvid,pageNum=1){
    if(+qn>=80){
      toast('正在加载高清流…');
      loadDash(vidEl,v.bvid,cid,+qn,t,playing).catch(e=>{
+       if(!vidEl.isConnected)return;
        localStorage.setItem('dash_diag','失败: '+e.message);
        console.warn('dash failed',e);
        toast('高清加载失败（'+e.message+'），已切回 720P');
        vidEl.dataset.dashQn='';
        switchQuality(64,false)});
    }else{
+     dashSeq++;
      vidEl.dataset.dashQn='';
+     revokeBlob(vidEl);
      vidEl.src='/api/stream?bvid='+v.bvid+'&cid='+cid+'&qn='+qn;
      vidEl.onloadedmetadata=()=>{vidEl.currentTime=t;
        if(playing)vidEl.play().catch(()=>{})};
@@ -4236,6 +4926,11 @@ async function watchPage(bvid,pageNum=1){
      toast('已切换到 '+(item?item.label:qn));
      if(window.AndroidApp&&AndroidApp.vibrate)AndroidApp.vibrate(20);
    }
+ }
+ if(window.AndroidApp){
+  vidEl.addEventListener('play',()=>AndroidApp.setKeepScreenOn(true));
+  vidEl.addEventListener('pause',()=>AndroidApp.setKeepScreenOn(false));
+  vidEl.addEventListener('ended',()=>AndroidApp.setKeepScreenOn(false));
  }
  if(window.AndroidApp){const ve=$('#video');
   ve.addEventListener('play',()=>AndroidApp.setKeepScreenOn(true));
@@ -4260,6 +4955,7 @@ async function watchPage(bvid,pageNum=1){
      toast('当前清晰度加载失败，已自动降低')}
    else toast('视频加载失败，试试「在哔哩哔哩打开」')},true);
  api('/api/qualities?bvid='+v.bvid+'&cid='+cid).then(({list})=>{
+   if(seq!==routeSeq||!vidEl.isConnected)return;
    if(!list||!list.length)return;
    qualityList=list;
    const pref=+(localStorage.getItem('pref_qn')||64);
@@ -4276,14 +4972,17 @@ async function watchPage(bvid,pageNum=1){
    navigator.clipboard?.writeText('https://www.bilibili.com/video/'+v.bvid);
    toast('视频链接已复制')};
  api('/api/card?mid='+v.owner.mid).then(c=>{
+   if(seq!==routeSeq)return;
    const el=$('#follower');if(el)el.textContent=fmt(c.follower)+' 位订阅者';
    if(c.following){sub.classList.add('done');sub.textContent='已订阅'}
  }).catch(()=>{});
- api('/api/related?bvid='+encodeURIComponent(bvid)).then(({list})=>{
+ const loadRelated=()=>api('/api/related?bvid='+encodeURIComponent(bvid))
+  .then(({list})=>{
+   if(seq!==routeSeq)return;
    const box=$('#upnext');if(!box)return;
    box.querySelectorAll('div:not(.chips)').forEach(e=>e.remove());
    box.insertAdjacentHTML('beforeend',list.map(r=>`
-    <div class="mini-card" data-bvid="${r.bvid}">
+    <div class="mini-card" data-bvid="${esc(r.bvid)}">
      <div class="thumb"><img loading="lazy" src="${thumbUrl(r.pic,336,189)}">
       <span class="dur">${dur(r.duration)}</span></div>
      <div style="min-width:0"><div class="m-title">${esc(r.title)}</div>
@@ -4292,7 +4991,18 @@ async function watchPage(bvid,pageNum=1){
     </div>`).join(''));
    box.querySelectorAll('.mini-card').forEach(c=>c.onclick=()=>
      location.hash='#/watch?v='+c.dataset.bvid);
- }).catch(()=>{});
+  }).catch(e=>{
+   if(seq!==routeSeq)return;
+   const box=$('#upnext');if(!box)return;
+   box.querySelectorAll('div:not(.chips)').forEach(el=>el.remove());
+   box.insertAdjacentHTML('beforeend',
+    `<div class="empty">相关视频加载失败：${esc(e.message)}<br><br>
+     <button class="pill on" id="relatedretry">重试</button></div>`);
+   const rb=box.querySelector('#relatedretry');
+   if(rb)rb.onclick=()=>{rb.disabled=true;rb.textContent='加载中…';
+    loadRelated()};
+  });
+ loadRelated();
  renderComments(v);
  scrollTo(0,0);
 }
@@ -4305,8 +5015,8 @@ async function watchPage(bvid,pageNum=1){
  ptr.id='ptr';ptr.textContent='下拉刷新';
  document.body.appendChild(ptr);
  let startY=0,startX=0,pulling=false;
- const PTR_ROUTES=['','#/','#/popular','#/ranking','#/live',
-  '#/following','#/favorites','#/history','#/messages'];
+ const PTR_ROUTES=['','#/','#/hot','#/ranking','#/live',
+  '#/following','#/fav','#/history','#/messages'];
  addEventListener('touchstart',e=>{
   const t=e.target;
   const hash=location.hash.split('?')[0];
@@ -4410,7 +5120,7 @@ async function watchPage(bvid,pageNum=1){
 })();
 
 /* ---------- agreement / about / auto update ---------- */
-const APP_VERSION='10.4';
+const APP_VERSION='11.4';
 const AGREEMENT_HTML=`
  <h3>用户协议</h3>
  <p>1. BiliTube 是非官方第三方客户端，与哔哩哔哩（Bilibili）及其关联公司无任何隶属、授权或合作关系。应用内出现的名称、商标归其权利人所有。</p>
@@ -4442,7 +5152,7 @@ function showAgreement(first){
   else back.remove()};
 }
 function showAbout(){
- const open=u=>window.AndroidApp?AndroidApp.openExternal(u):open(u,'_blank');
+ const open=u=>window.AndroidApp?AndroidApp.openExternal(u):window.open(u,'_blank');
  const wrap=bottomSheet('关于 BiliTube',`
   <div class="about-row"><span>版本</span><span class="cnt">v${APP_VERSION}</span></div>
   <button class="about-row" id="ab-contact"><span>联系作者</span>
@@ -4494,9 +5204,26 @@ async function checkUpdate(manual){
 }
 
 function route(){
+ routeSeq++;
+ document.querySelector('.back-video')?.remove();
+ document.querySelectorAll('.editor-overlay').forEach(e=>e.remove());
  document.body.classList.remove('search-open','drawer-open');
  if(typeof closeCommentsSheet==='function')closeCommentsSheet();
  if(typeof fsActive!=='undefined'&&fsActive)exitFs();
+ document.querySelectorAll('#sheetwrap,.dropdown,.lightbox')
+  .forEach(e=>e.remove());
+ if(window.__menuClose){
+  document.removeEventListener('click',window.__menuClose);
+  window.__menuClose=null;
+ }
+ window.__qnControl=null;window.__dmControl=null;
+ window.__dmLocal=null;window.__dmSend=null;
+ window.__syncDmBtn=null;window.__syncPlayerQn=null;
+ window.__closeFsComments=null;window.__closeFsDm=null;
+ window.__upVideos=null;window.__placeChatInput=null;
+ window.__kbHeight=null;
+ if(window.AndroidApp&&AndroidApp.setKeepScreenOn)
+  AndroidApp.setKeepScreenOn(false);
  const mainEl=$('#main');
  mainEl.classList.remove('page-in');void mainEl.offsetWidth;
  mainEl.classList.add('page-in');
@@ -4539,7 +5266,7 @@ function route(){
    liveRoomPage(q.get('roomid')||'')}
  else{renderSidebar('home');
    feedPage({chips:CHIPS,activeChip:0,
-     fetchPage:p=>api('/api/popular?pn='+p)})}
+     fetchPage:p=>api('/api/recommend?pn='+p)})}
 }
 addEventListener('hashchange',route);
 route();

@@ -16,8 +16,13 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -29,14 +34,28 @@ import java.util.concurrent.Executors;
  * reliably route <video> media requests through the interceptor.
  */
 public class MiniServer {
+    private static final int MAX_BODY = 10 * 1024 * 1024;
+    private static final Set<String> WRITE_ROUTES = new HashSet<>(
+            Arrays.asList("action", "postcomment", "postdanmaku",
+                    "dmsend", "logout", "uploadimg"));
+
     private final Context ctx;
     private final BiliApi api;
+    private final String token;
     private ServerSocket socket;
     private ExecutorService pool;
 
     public MiniServer(Context ctx, BiliApi api) {
         this.ctx = ctx;
         this.api = api;
+        // Random per-startup token injected into index.html; write
+        // routes require it so another app/page on the device cannot
+        // drive local write actions through this server.
+        byte[] raw = new byte[16];
+        new SecureRandom().nextBytes(raw);
+        StringBuilder sb = new StringBuilder();
+        for (byte b : raw) sb.append(String.format("%02x", b));
+        token = sb.toString();
     }
 
     public int start() throws IOException {
@@ -75,6 +94,12 @@ public class MiniServer {
         if (pool != null) pool.shutdownNow();
     }
 
+    private boolean tokenOk(String given) {
+        return given != null && MessageDigest.isEqual(
+                given.getBytes(StandardCharsets.UTF_8),
+                token.getBytes(StandardCharsets.UTF_8));
+    }
+
     private void handle(Socket client) {
         try {
             client.setSoTimeout(30000);
@@ -85,41 +110,108 @@ public class MiniServer {
             if (head == null) return;
             String[] lines = head.split("\r\n");
             String[] first = lines[0].split(" ");
-            if (first.length < 2) return;
+            if (first.length < 2) {
+                respond(out, 400, "Bad Request", "text/plain",
+                        "bad request".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            String method = first[0];
+            if (!method.equals("GET") && !method.equals("POST")) {
+                respond(out, 405, "Method Not Allowed", "text/plain",
+                        "method not allowed".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
             String path = first[1];
             String range = null;
+            String reqToken = null;
+            long contentLength = 0;
             for (int i = 1; i < lines.length; i++) {
                 int colon = lines[i].indexOf(':');
-                if (colon > 0 && lines[i].substring(0, colon)
-                        .trim().equalsIgnoreCase("Range")) {
-                    range = lines[i].substring(colon + 1).trim();
+                if (colon <= 0) continue;
+                String name = lines[i].substring(0, colon).trim();
+                String value = lines[i].substring(colon + 1).trim();
+                if (name.equalsIgnoreCase("Range")) {
+                    range = value;
+                } else if (name.equalsIgnoreCase("X-BT-Token")) {
+                    reqToken = value;
+                } else if (name.equalsIgnoreCase("Content-Length")) {
+                    try {
+                        contentLength = Long.parseLong(value);
+                    } catch (NumberFormatException e) {
+                        contentLength = -1;
+                    }
+                    if (contentLength < 0) {
+                        respond(out, 400, "Bad Request", "text/plain",
+                                "bad content-length"
+                                        .getBytes(StandardCharsets.UTF_8));
+                        return;
+                    }
+                    if (contentLength > MAX_BODY) {
+                        respond(out, 413, "Payload Too Large", "text/plain",
+                                "body too large"
+                                        .getBytes(StandardCharsets.UTF_8));
+                        return;
+                    }
                 }
+            }
+            String reqBody = null;
+            if (contentLength > 0) {
+                byte[] buf = new byte[(int) contentLength];
+                int got = 0;
+                while (got < contentLength) {
+                    int n = in.read(buf, got, (int) contentLength - got);
+                    if (n < 0) break;
+                    got += n;
+                }
+                reqBody = new String(buf, 0, got, StandardCharsets.UTF_8);
             }
 
             Uri uri = Uri.parse(path);
             String route = uri.getPath() == null ? "/" : uri.getPath();
             if (route.equals("/") || route.equals("/index.html")) {
-                byte[] body = readAll(ctx.getAssets().open("index.html"));
-                respond(out, 200, "OK", "text/html; charset=utf-8", body);
+                try {
+                    String html = new String(
+                            readAll(ctx.getAssets().open("index.html")),
+                            StandardCharsets.UTF_8);
+                    byte[] body = html.replace("__BT_TOKEN_PLACEHOLDER__",
+                            token).getBytes(StandardCharsets.UTF_8);
+                    respond(out, 200, "OK", "text/html; charset=utf-8", body);
+                } catch (Exception e) {
+                    respondJsonError(out, e);
+                }
             } else if (route.equals("/api/stream")) {
-                stream(out, uri, range);
+                try {
+                    stream(out, uri, range);
+                } catch (Exception e) {
+                    respondJsonError(out, e);
+                }
             } else if (route.equals("/api/proxy")) {
-                proxy(out, uri, range);
+                try {
+                    proxy(out, uri, range);
+                } catch (Exception e) {
+                    respondJsonError(out, e);
+                }
             } else if (route.startsWith("/api/")) {
+                if (WRITE_ROUTES.contains(route.substring(5))
+                        && !tokenOk(reqToken)) {
+                    JSONObject err = new JSONObject();
+                    err.put("error", "forbidden");
+                    respond(out, 403, "Forbidden",
+                            "application/json; charset=utf-8",
+                            err.toString().getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
                 Map<String, String> q = new HashMap<>();
                 for (String name : uri.getQueryParameterNames()) {
                     q.put(name, uri.getQueryParameter(name));
                 }
+                if (reqBody != null) q.put("__body", reqBody);
                 try {
                     JSONObject result = api.api(route.substring(5), q);
                     respond(out, 200, "OK", "application/json; charset=utf-8",
                             result.toString().getBytes(StandardCharsets.UTF_8));
                 } catch (Exception e) {
-                    JSONObject err = new JSONObject();
-                    err.put("error", String.valueOf(e.getMessage()));
-                    respond(out, 502, "Bad Gateway",
-                            "application/json; charset=utf-8",
-                            err.toString().getBytes(StandardCharsets.UTF_8));
+                    respondJsonError(out, e);
                 }
             } else {
                 respond(out, 404, "Not Found", "text/plain",
@@ -134,51 +226,45 @@ public class MiniServer {
         }
     }
 
+    private void respondJsonError(OutputStream out, Exception e) {
+        try {
+            JSONObject err = new JSONObject();
+            String msg = e.getMessage();
+            err.put("error", msg == null || msg.isEmpty()
+                    ? e.getClass().getSimpleName() : msg);
+            respond(out, 502, "Bad Gateway",
+                    "application/json; charset=utf-8",
+                    err.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+            // Response head may already be on the wire; just close.
+        }
+    }
+
     private void proxy(OutputStream out, Uri uri, String range)
             throws Exception {
         String enc = uri.getQueryParameter("u");
         String url = new String(android.util.Base64.decode(enc,
                 android.util.Base64.URL_SAFE), StandardCharsets.UTF_8);
-        String host = Uri.parse(url).getHost();
-        if (host == null || !(host.endsWith("bilivideo.com")
-                || host.endsWith("bilivideo.cn")
-                || host.endsWith("akamaized.net"))) {
+        Uri target = Uri.parse(url);
+        String scheme = target.getScheme();
+        String host = target.getHost();
+        boolean allowed = false;
+        if (host != null) {
+            String h = host.toLowerCase();
+            for (String d : new String[]{"bilivideo.com", "bilivideo.cn",
+                    "akamaized.net"}) {
+                if (h.equals(d) || h.endsWith("." + d)) allowed = true;
+            }
+        }
+        if (!allowed || !("http".equals(scheme) || "https".equals(scheme))) {
             respond(out, 403, "Forbidden", "text/plain",
                     "bad host".getBytes(StandardCharsets.UTF_8));
             return;
         }
-        forward(out, url, range);
-    }
-
-    private void forward(OutputStream out, String url, String range)
-            throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(10000);
-        c.setReadTimeout(30000);
-        c.setRequestProperty("User-Agent", BiliApi.UA);
-        c.setRequestProperty("Referer", "https://www.bilibili.com/");
-        if (range != null) c.setRequestProperty("Range", range);
-        int code = c.getResponseCode();
-        StringBuilder h = new StringBuilder();
-        h.append("HTTP/1.1 ").append(code).append(' ')
-                .append(code == 206 ? "Partial Content" : "OK").append("\r\n");
-        String type = c.getContentType();
-        h.append("Content-Type: ")
-                .append(type == null ? "video/mp4" : type).append("\r\n");
-        for (String name : new String[]{"Content-Length", "Content-Range",
-                "Accept-Ranges"}) {
-            String v = c.getHeaderField(name);
-            if (v != null) h.append(name).append(": ").append(v).append("\r\n");
-        }
-        h.append("Connection: close\r\n\r\n");
-        out.write(h.toString().getBytes(StandardCharsets.UTF_8));
-        try (InputStream body = c.getInputStream()) {
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = body.read(buf)) != -1) out.write(buf, 0, n);
-        } finally {
-            c.disconnect();
-        }
+        // Never follow redirects server-side: the target was checked
+        // against the whitelist, a redirect could leave it. The 3xx
+        // status and Location are passed through instead.
+        forward(out, url, range, false);
     }
 
     private void stream(OutputStream out, Uri uri, String range)
@@ -189,34 +275,69 @@ public class MiniServer {
                 uri.getQueryParameter("qn") == null
                         ? "64" : uri.getQueryParameter("qn"),
                 uri.getQueryParameter("ep_id"));
+        // The stream URL comes from Bilibili's API, not the client,
+        // so following its redirects stays server-side as before.
+        forward(out, url, range, true);
+    }
+
+    private void forward(OutputStream out, String url, String range,
+                         boolean followRedirects) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(followRedirects);
         c.setConnectTimeout(10000);
         c.setReadTimeout(30000);
         c.setRequestProperty("User-Agent", BiliApi.UA);
         c.setRequestProperty("Referer", "https://www.bilibili.com/");
         if (range != null) c.setRequestProperty("Range", range);
         int code = c.getResponseCode();
+        InputStream body = code >= 400 ? c.getErrorStream()
+                : c.getInputStream();
+        if (body == null) {
+            c.disconnect();
+            respond(out, 502, "Bad Gateway", "text/plain",
+                    "upstream error".getBytes(StandardCharsets.UTF_8));
+            return;
+        }
         StringBuilder h = new StringBuilder();
         h.append("HTTP/1.1 ").append(code).append(' ')
-                .append(code == 206 ? "Partial Content" : "OK").append("\r\n");
+                .append(reason(code)).append("\r\n");
         String type = c.getContentType();
         h.append("Content-Type: ")
                 .append(type == null ? "video/mp4" : type).append("\r\n");
         for (String name : new String[]{"Content-Length", "Content-Range",
-                "Accept-Ranges"}) {
+                "Accept-Ranges", "Location"}) {
             String v = c.getHeaderField(name);
             if (v != null) h.append(name).append(": ").append(v).append("\r\n");
         }
         h.append("Connection: close\r\n\r\n");
-        out.write(h.toString().getBytes(StandardCharsets.UTF_8));
-        try (InputStream body = c.getInputStream()) {
+        try {
+            out.write(h.toString().getBytes(StandardCharsets.UTF_8));
             byte[] buf = new byte[65536];
             int n;
-            while ((n = body.read(buf)) != -1) {
-                out.write(buf, 0, n);
-            }
+            while ((n = body.read(buf)) != -1) out.write(buf, 0, n);
         } finally {
+            try { body.close(); } catch (IOException ignored) {}
             c.disconnect();
+        }
+    }
+
+    private static String reason(int code) {
+        switch (code) {
+            case 200: return "OK";
+            case 206: return "Partial Content";
+            case 301: return "Moved Permanently";
+            case 302: return "Found";
+            case 303: return "See Other";
+            case 307: return "Temporary Redirect";
+            case 308: return "Permanent Redirect";
+            case 400: return "Bad Request";
+            case 403: return "Forbidden";
+            case 404: return "Not Found";
+            case 416: return "Range Not Satisfiable";
+            case 500: return "Internal Server Error";
+            case 502: return "Bad Gateway";
+            case 503: return "Service Unavailable";
+            default: return code < 400 ? "OK" : "Error";
         }
     }
 

@@ -8,8 +8,10 @@ The server proxies Bilibili's public web APIs (adding the headers/cookies
 they require) and normalizes responses for the frontend in index.html.
 Video playback uses Bilibili's official embedded player.
 """
+import hmac
 import html
 import json
+import secrets
 import time
 import uuid
 import re
@@ -25,6 +27,11 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 _buvid3 = None
 _buvid4 = None
+# Random per-startup token injected into index.html; write routes
+# require it so a random website cannot drive local write actions.
+BT_TOKEN = secrets.token_hex(16)
+WRITE_ROUTES = {"action", "postcomment", "postdanmaku", "dmsend",
+                "logout", "uploadimg"}
 COOKIE_FILE = HERE / ".bilitube_cookies.json"
 _cookies = {}
 
@@ -65,7 +72,7 @@ def cookie_header():
 def buvid3(refresh=False):
     """Bilibili's search/view APIs reject requests without a buvid3 cookie."""
     global _buvid3, _buvid4
-    if _buvid3 and not refresh:
+    if _buvid3 and _buvid4 and not refresh:
         return _buvid3
     req = urllib.request.Request(
         "https://api.bilibili.com/x/frontend/finger/spi",
@@ -176,6 +183,15 @@ def api(route, q):
     if route == "popular":
         d = bili("/x/web-interface/popular", {"ps": 24, "pn": q.get("pn", 1)})
         return {"list": [norm_video(v) for v in d["data"]["list"]]}
+    if route == "recommend":
+        idx = int(q.get("pn", 1) or 1)
+        d = bili("/x/web-interface/index/top/feed/rcmd", {
+            "fresh_type": 4, "ps": 24, "fresh_idx": idx,
+            "fresh_idx_1h": idx, "fetch_row": 1})
+        items = ((d.get("data") or {}).get("item")) or []
+        return {"code": d.get("code", 0), "list": [
+            norm_video(v) for v in items
+            if v.get("goto") == "av" and v.get("bvid")]}
     if route == "ranking":
         d = bili("/x/web-interface/ranking/v2",
                  {"rid": q.get("rid", 0), "type": "all"})
@@ -259,6 +275,8 @@ def api(route, q):
             "pictures": [https(p.get("img_src", ""))
                          for p in ((r.get("content") or {})
                                    .get("pictures") or [])],
+                "level": ((m.get("level_info") or {})
+                          .get("current_level", 0)),
                 "like": r.get("like", 0),
                 "ctime": r.get("ctime", 0),
                 "rcount": r.get("rcount", 0),
@@ -360,6 +378,8 @@ def api(route, q):
                 "count": ((d.get("data") or {}).get("page") or {}).get("count", 0)}
     if route == "postcomment":
         return post_comment(q)
+    if route == "uploadimg":
+        return upload_image(q)
     if route == "upseasons":
         d = bili("/x/polymer/web-space/seasons_series_list",
                  {"mid": q.get("mid", ""), "page_num": 1,
@@ -718,6 +738,9 @@ def norm_comments(replies):
             "uname": m.get("uname", ""),
             "avatar": https(m.get("avatar", "")),
             "message": (r.get("content") or {}).get("message", ""),
+            "pictures": [https(p.get("img_src", ""))
+                         for p in ((r.get("content") or {})
+                                   .get("pictures") or [])],
             "like": r.get("like", 0), "ctime": r.get("ctime", 0),
             "level": ((m.get("level_info") or {})
                       .get("current_level", 0)),
@@ -725,15 +748,61 @@ def norm_comments(replies):
     return out
 
 
+def upload_image(q):
+    """Upload a comment picture (base64 in __body) to Bilibili BFS."""
+    import base64
+    if not _cookies.get("SESSDATA"):
+        return {"code": -101, "message": "未登录"}
+    raw = base64.b64decode(q.get("__body", ""))
+    if not raw:
+        return {"code": -400, "message": "没有图片数据"}
+    boundary = "----BiliTube" + uuid.uuid4().hex
+    parts = []
+    for name, value in (("category", "daily"), ("biz", "new_dyn")):
+        parts.append(
+            f"--{boundary}\r\nContent-Disposition: form-data; "
+            f'name="{name}"\r\n\r\n{value}\r\n'.encode())
+    parts.append(
+        f"--{boundary}\r\nContent-Disposition: form-data; "
+        f'name="file_up"; filename="comment.jpg"\r\n'
+        "Content-Type: image/jpeg\r\n\r\n".encode() + raw + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode())
+    body = b"".join(parts)
+    csrf = _cookies.get("bili_jct", "")
+    headers = {"User-Agent": UA, "Referer": "https://www.bilibili.com/",
+               "Origin": "https://www.bilibili.com",
+               "Content-Type": f"multipart/form-data; boundary={boundary}"}
+    login = cookie_header()
+    try:
+        fp = f"buvid3={buvid3()}; buvid4={_buvid4 or ''}"
+        login = (login + "; " + fp) if login else fp
+    except Exception:
+        pass
+    if login:
+        headers["Cookie"] = login
+    req = urllib.request.Request(
+        "https://api.bilibili.com/x/dynamic/feed/draw/upload_bfs"
+        f"?csrf={csrf}", data=body, headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        d = json.load(r)
+    data = d.get("data") or {}
+    return {"code": d.get("code", -1), "message": d.get("message", ""),
+            "image_url": https(data.get("image_url", "")),
+            "image_width": data.get("image_width", 0),
+            "image_height": data.get("image_height", 0)}
+
+
 def post_comment(q):
     if not _cookies.get("SESSDATA"):
         return {"code": -101, "message": "未登录"}
     form = {"type": 1, "oid": q.get("oid", ""),
-            "message": q.get("message", ""), "plat": 1,
+            "message": q.get("message", ""), "plat": 2,
             "csrf": _cookies.get("bili_jct", "")}
     if q.get("root"):
         form["root"] = q["root"]
         form["parent"] = q.get("parent") or q["root"]
+    if q.get("pictures"):
+        form["pictures"] = q["pictures"]
     d = bili_post("/x/v2/reply/add", form)
     reply = ((d.get("data") or {}).get("reply")) or {}
     return {"code": d.get("code", -1), "message": d.get("message", ""),
@@ -1008,7 +1077,7 @@ class Handler(BaseHTTPRequestHandler):
         import shutil
         import subprocess
         if shutil.which("curl"):
-            cmd = ["curl", "-s", "-A", UA,
+            cmd = ["curl", "-s", "--connect-timeout", "10", "-A", UA,
                    "-H", "Referer: https://www.bilibili.com/", "-D", "-"]
             if range_header:
                 cmd += ["-H", f"Range: {range_header}"]
@@ -1017,7 +1086,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 status, headers = 200, {}
                 while True:  # header block(s), then body follows on stdout
-                    line = proc.stdout.readline().decode("latin-1").strip()
+                    raw = proc.stdout.readline()
+                    if not raw:  # curl died before/without headers
+                        raise IOError("upstream closed without headers")
+                    line = raw.decode("latin-1").strip()
                     if not line:
                         if status == 200 and not headers:
                             continue  # proxy CONNECT response, real one next
@@ -1027,25 +1099,36 @@ class Handler(BaseHTTPRequestHandler):
                         headers = {}
                     elif ":" in line:
                         k, v = line.split(":", 1)
-                        headers[k.strip()] = v.strip()
+                        headers[k.strip().lower()] = v.strip()
                 self.send_response(status)
                 for h in ("Content-Type", "Content-Length",
-                          "Content-Range", "Accept-Ranges"):
-                    if headers.get(h):
-                        self.send_header(h, headers[h])
+                          "Content-Range", "Accept-Ranges", "Location"):
+                    if headers.get(h.lower()):
+                        self.send_header(h, headers[h.lower()])
                 self.end_headers()
                 shutil.copyfileobj(proc.stdout, self.wfile, 262144)
             finally:
                 proc.kill()
+                proc.wait()
             return
         headers = {"User-Agent": UA, "Referer": "https://www.bilibili.com/"}
         if range_header:
             headers["Range"] = range_header
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=20) as r:
+
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **kw):
+                return None
+
+        opener = urllib.request.build_opener(NoRedirect)
+        try:
+            r = opener.open(req, timeout=20)
+        except urllib.error.HTTPError as e:
+            r = e  # 3xx/4xx/5xx: pass status and body through
+        with r:
             self.send_response(r.status)
             for h in ("Content-Type", "Content-Length",
-                      "Content-Range", "Accept-Ranges"):
+                      "Content-Range", "Accept-Ranges", "Location"):
                 if r.headers.get(h):
                     self.send_header(h, r.headers[h])
             self.end_headers()
@@ -1059,10 +1142,35 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def token_ok(self):
+        given = self.headers.get("X-BT-Token") or ""
+        return hmac.compare_digest(given, BT_TOKEN)
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path.startswith("/api/"):
+            if (parsed.path[5:] in WRITE_ROUTES
+                    and not self.token_ok()):
+                self.send_json({"error": "forbidden"}, status=403)
+                return
+            q = {k: v[0] for k, v in
+                 urllib.parse.parse_qs(parsed.query).items()}
+            length = int(self.headers.get("Content-Length") or 0)
+            if length:
+                q["__body"] = self.rfile.read(length).decode(
+                    "utf-8", "ignore")
+            try:
+                self.send_json(api(parsed.path[5:], q))
+            except Exception as e:
+                self.send_json({"error": str(e)}, status=502)
+            return
+        self.send_json({"error": "not found"}, status=404)
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path in ("/", "/index.html"):
-            body = (HERE / "index.html").read_bytes()
+            body = (HERE / "index.html").read_bytes().replace(
+                b"__BT_TOKEN_PLACEHOLDER__", BT_TOKEN.encode())
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -1092,10 +1200,13 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 url = base64.urlsafe_b64decode(
                     q.get("u", "") + "==").decode()
-                host = urllib.parse.urlparse(url).hostname or ""
-                if not (host.endswith("bilivideo.com")
-                        or host.endswith("bilivideo.cn")
-                        or host.endswith("akamaized.net")):
+                parts = urllib.parse.urlparse(url)
+                host = (parts.hostname or "").lower()
+                allowed = ("bilivideo.com", "bilivideo.cn",
+                           "akamaized.net")
+                if parts.scheme not in ("http", "https") or not any(
+                        host == d or host.endswith("." + d)
+                        for d in allowed):
                     raise ValueError("bad host")
                 self.proxy_stream(url, self.headers.get("Range"))
             except (BrokenPipeError, ConnectionResetError):
@@ -1107,6 +1218,10 @@ class Handler(BaseHTTPRequestHandler):
                     pass
             return
         if parsed.path.startswith("/api/"):
+            if (parsed.path[5:] in WRITE_ROUTES
+                    and not self.token_ok()):
+                self.send_json({"error": "forbidden"}, status=403)
+                return
             q = {k: v[0] for k, v in urllib.parse.parse_qs(parsed.query).items()}
             try:
                 self.send_json(api(parsed.path[5:], q))
